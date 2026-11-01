@@ -1,0 +1,11 @@
+{
+  "LICENSE": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+  "README.md": "7585ccd52b46400dd9608369e4d2a6d06a07a13433720ad7bedd7e9ea6db15ea",
+  "origami/RFFQMOrigami.py": "f9dea63e40b6a50f65f1119e195cf78f1fb9fa67e5743b7c390fb189902c4afb",
+  "origami/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "origami/marchingalgorithm.py": "96d59eadbb2db916bf8e16efe9f0c325ce6bc98e2b3e69855d61c9143215fa93",
+  "origami/quadranglearray.py": "2ec88440ed402cf1d3dd6f89f7b1ed3f2078a8b047488371260b56aad664eaff",
+  "origami/utils/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "origami/utils/linalgutils.py": "2ac18c4f0645232efb845b1407e7a01c3145fc9eef0d3bf73da76e583f0f81e4",
+  "origami/utils/plotutils.py": "33fc06df8677248621256eb95b6b5d78b41067cbf1741867e11f3c3aac938049"
+}

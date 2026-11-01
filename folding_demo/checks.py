@@ -1,0 +1,57 @@
+"""Run independent rigidity, planarity, endpoint, and repeatability checks."""
+
+import json
+
+import numpy as np
+
+from .adapter import MiuraDemo
+from .geometry import TOLERANCE, check_geometry, projected_dimensions
+
+CHECK_ANGLES = np.unique(np.r_[np.linspace(0, np.pi, 17), 1e-6, np.pi - 1e-6])
+
+
+def validate_demo(model):
+    records = []
+    for gamma in CHECK_ANGLES:
+        vertices = model.fold(gamma)
+        record = {"gamma_radians": float(gamma)}
+        record.update(check_geometry(model.flat_vertices, vertices, model.faces))
+        records.append(record)
+
+    flat, partial, folded = [model.fold(g) for g in (0, np.pi / 2, np.pi)]
+    np.testing.assert_allclose(flat, model.flat_vertices, rtol=0, atol=TOLERANCE)
+    # All vertices, not just individual panels, must lie in the anchor plane at
+    # both endpoints. Test the exact pi endpoint, with no partial-fold substitute.
+    for endpoint in (flat, folded):
+        if np.max(np.abs(endpoint[:, 2])) > TOLERANCE:
+            raise ValueError("Endpoint does not lie in the declared folded plane")
+        if min(projected_dimensions(endpoint)[key] for key in
+               ("projected_width", "projected_length")) <= TOLERANCE:
+            raise ValueError("Endpoint has a degenerate projected footprint")
+    if projected_dimensions(partial)["normal_extent"] <= 1e-3:
+        raise ValueError("Partial configuration is unexpectedly flat")
+    repeated = model.fold(np.pi / 2)
+    repeat_error = float(np.max(np.abs(partial - repeated)))
+    if repeat_error > TOLERANCE:
+        raise ValueError("Folding depends on call history")
+    return {
+        "passed": True,
+        "panel_count": len(model.faces),
+        "angle_count": len(records),
+        "tolerance": TOLERANCE,
+        "max_relative_edge_error": max(r["max_relative_edge_error"] for r in records),
+        "max_relative_diagonal_error": max(r["max_relative_diagonal_error"] for r in records),
+        "max_scaled_planarity_error": max(r["max_scaled_planarity_error"] for r in records),
+        "max_repeat_coordinate_error": repeat_error,
+        "max_folded_plane_distance": float(np.max(np.abs(folded[:, 2]))),
+        "states": records,
+        "collision_status": "not screened; endpoint stacking allowed in zero-thickness model",
+    }
+
+
+def main():
+    print(json.dumps(validate_demo(MiuraDemo()), indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
