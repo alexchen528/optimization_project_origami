@@ -1,0 +1,758 @@
+{
+  "configuration": {
+    "initial": [
+      1.0,
+      1.0,
+      1.0471975511965976
+    ],
+    "bounds": [
+      [
+        0.5,
+        2.0
+      ],
+      [
+        0.5,
+        2.0
+      ],
+      [
+        0.5235987755982988,
+        1.3962634015954636
+      ]
+    ],
+    "deployed_gamma": 1.5707963267948966,
+    "folded_gamma": 3.141592653589793,
+    "min_width": 4.0,
+    "min_length": 3.0,
+    "max_material_area": 16.0,
+    "centimeters_per_unit": 10.0,
+    "maxiter": 200,
+    "ftol": 1e-09,
+    "eps": 1e-06,
+    "feasibility_tolerance": 1e-06,
+    "geometry_tolerance": 1e-10,
+    "variable_order": [
+      "a",
+      "b",
+      "alpha_radians"
+    ],
+    "panel_rows": 4,
+    "panel_columns": 4,
+    "sigma_branch": -1,
+    "square_centimeters_per_area_unit": 100.0,
+    "objective": "folded enclosing rectangle / initial folded enclosing rectangle",
+    "bound_normalization": "distance from bound / (upper - lower)",
+    "gamma_meaning": "engine activation parameter, not a common crease dihedral",
+    "frame_rule": "flat panel (3,3): origin corner 0; x along 0->1; y toward 3, orthogonalized; z=x cross y",
+    "footprint_meaning": "enclosing x/y rectangle in candidate's fixed anchor frame, including empty space"
+  },
+  "upstream_commit": "9a9566f0fb0f636c02ac07138a07fa027c78a133",
+  "runtime": {
+    "python": "3.12.16",
+    "dependencies": {
+      "numpy": "2.5.4",
+      "scipy": "1.18.1",
+      "matplotlib": "3.11.2"
+    }
+  },
+  "initial_design": {
+    "parameters": {
+      "a": 1.0,
+      "b": 1.0,
+      "alpha_radians": 1.0471975511965976,
+      "alpha_degrees": 59.99999999999999
+    },
+    "geometry_valid": true,
+    "numerically_feasible": true,
+    "failure_reason": null,
+    "measurements": {
+      "deployed": {
+        "projected_width": 4.4,
+        "projected_length": 3.1176914536239817,
+        "projected_rectangle_area": 13.717842395945521,
+        "normal_extent": 3.117691453623979
+      },
+      "folded": {
+        "projected_width": 3.000000000000001,
+        "projected_length": 0.8660254037844473,
+        "projected_rectangle_area": 2.5980762113533427,
+        "normal_extent": 4.2423009548996212e-16
+      },
+      "material_area": 13.856406460551021,
+      "analytic_material_area": 13.856406460551018
+    },
+    "max_normalized_violation": 0.0,
+    "constraint_margins": {
+      "deployed_width": 0.40000000000000036,
+      "deployed_length": 0.1176914536239817,
+      "material_area": 2.143593539448979
+    },
+    "normalized_constraints": {
+      "deployed_width": 0.10000000000000009,
+      "deployed_length": 0.03923048454132716,
+      "material_area": 0.13397459621556118
+    },
+    "normalized_bound_margins": {
+      "a_lower": 0.3333333333333333,
+      "a_upper": 0.6666666666666666,
+      "b_lower": 0.3333333333333333,
+      "b_upper": 0.6666666666666666,
+      "alpha_lower": 0.6,
+      "alpha_upper": 0.4000000000000001
+    },
+    "residuals": {
+      "states": {
+        "flat": {
+          "max_relative_edge_error": 0.0,
+          "max_relative_diagonal_error": 0.0,
+          "max_scaled_planarity_error": 0.0
+        },
+        "deployed": {
+          "max_relative_edge_error": 1.5543122344752194e-15,
+          "max_relative_diagonal_error": 1.4432899320127043e-15,
+          "max_scaled_planarity_error": 5.127900497022835e-16
+        },
+        "folded": {
+          "max_relative_edge_error": 3.7747582837255314e-15,
+          "max_relative_diagonal_error": 4.440892098500627e-15,
+          "max_scaled_planarity_error": 1.423278299945363e-31
+        }
+      },
+      "scaled_endpoint_plane_distances": {
+        "flat": 0.0,
+        "folded": 2.449293598294698e-16
+      },
+      "relative_material_area_error": 2.563950248511419e-16
+    }
+  },
+  "objective_reference_area": 2.5980762113533427,
+  "solver": {
+    "success": true,
+    "status": 0,
+    "message": "Optimization terminated successfully",
+    "iterations": 10,
+    "function_evaluations": 41,
+    "gradient_evaluations": 10,
+    "normalized_objective": 0.42318660530917623,
+    "returned_point": {
+      "parameters": {
+        "a": 0.5,
+        "b": 1.5343517904809956,
+        "alpha_radians": 1.0237984026290745,
+        "alpha_degrees": 58.659327542881336
+      },
+      "geometry_valid": true,
+      "numerically_feasible": true,
+      "failure_reason": null,
+      "measurements": {
+        "deployed": {
+          "projected_width": 4.564015861836315,
+          "projected_length": 3.0000000000014375,
+          "projected_rectangle_area": 13.692047585515505,
+          "normal_extent": 3.000000000001438
+        },
+        "folded": {
+          "projected_width": 2.5746028588056866,
+          "projected_length": 0.42704491236647363,
+          "projected_rectangle_area": 1.099471052217147,
+          "normal_extent": 4.255694565733204e-16
+        },
+        "material_area": 10.48379401448461,
+        "analytic_material_area": 10.483794014484628
+      },
+      "max_normalized_violation": 0.0,
+      "constraint_margins": {
+        "deployed_width": 0.5640158618363147,
+        "deployed_length": 1.4375167722846527e-12,
+        "material_area": 5.5162059855153895
+      },
+      "normalized_constraints": {
+        "deployed_width": 0.14100396545907867,
+        "deployed_length": 4.791722574282176e-13,
+        "material_area": 0.34476287409471185
+      },
+      "normalized_bound_margins": {
+        "a_lower": 0.0,
+        "a_upper": 1.0,
+        "b_lower": 0.6895678603206638,
+        "b_upper": 0.3104321396793363,
+        "alpha_lower": 0.5731865508576267,
+        "alpha_upper": 0.4268134491423733
+      },
+      "residuals": {
+        "states": {
+          "flat": {
+            "max_relative_edge_error": 0.0,
+            "max_relative_diagonal_error": 0.0,
+            "max_scaled_planarity_error": 0.0
+          },
+          "deployed": {
+            "max_relative_edge_error": 3.552713678800501e-15,
+            "max_relative_diagonal_error": 1.1565322998762033e-15,
+            "max_scaled_planarity_error": 7.693267317712236e-16
+          },
+          "folded": {
+            "max_relative_edge_error": 5.551115123125783e-15,
+            "max_relative_diagonal_error": 1.5649405793199968e-15,
+            "max_scaled_planarity_error": 1.861225979948005e-31
+          }
+        },
+        "scaled_endpoint_plane_distances": {
+          "flat": 0.0,
+          "folded": 2.3071972482410623e-16
+        },
+        "relative_material_area_error": 1.6943835761614534e-15
+      }
+    }
+  },
+  "selected_feasible_candidate": {
+    "parameters": {
+      "a": 0.5,
+      "b": 1.5343517121980934,
+      "alpha_radians": 1.0237989974639174,
+      "alpha_degrees": 58.659361624407346
+    },
+    "geometry_valid": true,
+    "numerically_feasible": true,
+    "failure_reason": null,
+    "measurements": {
+      "deployed": {
+        "projected_width": 4.564018684642794,
+        "projected_length": 2.9999997738038373,
+        "projected_rectangle_area": 13.692055021564869,
+        "normal_extent": 2.999999773803842
+      },
+      "folded": {
+        "projected_width": 2.5746017644378254,
+        "projected_length": 0.42704506706079226,
+        "projected_rectangle_area": 1.0994709831491851,
+        "normal_extent": 4.2556959435702867e-16
+      },
+      "material_area": 10.483797277287488,
+      "analytic_material_area": 10.483797277287493
+    },
+    "max_normalized_violation": 7.539872093342836e-08,
+    "constraint_margins": {
+      "deployed_width": 0.5640186846427939,
+      "deployed_length": -2.261961626892628e-07,
+      "material_area": 5.516202722712512
+    },
+    "normalized_constraints": {
+      "deployed_width": 0.14100467116069848,
+      "deployed_length": -7.539872093342836e-08,
+      "material_area": 0.344762670169532
+    },
+    "normalized_bound_margins": {
+      "a_lower": 0.0,
+      "a_upper": 1.0,
+      "b_lower": 0.6895678081320623,
+      "b_upper": 0.31043219186793775,
+      "alpha_lower": 0.5731872324881468,
+      "alpha_upper": 0.4268127675118531
+    },
+    "residuals": {
+      "states": {
+        "flat": {
+          "max_relative_edge_error": 0.0,
+          "max_relative_diagonal_error": 0.0,
+          "max_scaled_planarity_error": 0.0
+        },
+        "deployed": {
+          "max_relative_edge_error": 3.663735981263015e-15,
+          "max_relative_diagonal_error": 6.019003166185217e-16,
+          "max_scaled_planarity_error": 4.0193253786883294e-16
+        },
+        "folded": {
+          "max_relative_edge_error": 5.7731597280508124e-15,
+          "max_relative_diagonal_error": 1.982626481454396e-15,
+          "max_scaled_planarity_error": 1.4701358980859235e-31
+        }
+      },
+      "scaled_endpoint_plane_distances": {
+        "flat": 0.0,
+        "folded": 2.3071983547917774e-16
+      },
+      "relative_material_area_error": 5.08314914648899e-16
+    }
+  },
+  "solver_returned_point_feasible": true,
+  "selected_source": "evaluated feasible archive",
+  "selected_independently_accepted": true,
+  "selected_path_validation": {
+    "passed": true,
+    "panel_count": 16,
+    "angle_count": 19,
+    "tolerance": 1e-10,
+    "max_relative_edge_error": 6.1062266354383594e-15,
+    "max_relative_diagonal_error": 1.982626481454396e-15,
+    "max_scaled_planarity_error": 1.7338554992149264e-15,
+    "max_repeat_coordinate_error": 0.0,
+    "max_folded_plane_distance": 4.2556959435702867e-16,
+    "states": [
+      {
+        "gamma_radians": 0.0,
+        "max_relative_edge_error": 4.440892098500624e-16,
+        "max_relative_diagonal_error": 3.304377469090656e-16,
+        "max_scaled_planarity_error": 0.0
+      },
+      {
+        "gamma_radians": 1e-06,
+        "max_relative_edge_error": 1.4432899320127031e-15,
+        "max_relative_diagonal_error": 1.6521887345453293e-15,
+        "max_scaled_planarity_error": 1.3140663242074214e-21
+      },
+      {
+        "gamma_radians": 0.19634954084936207,
+        "max_relative_edge_error": 1.3322676295501884e-15,
+        "max_relative_diagonal_error": 4.956566203635988e-16,
+        "max_scaled_planarity_error": 1.650607470279112e-16
+      },
+      {
+        "gamma_radians": 0.39269908169872414,
+        "max_relative_edge_error": 8.881784197001248e-16,
+        "max_relative_diagonal_error": 9.913132407271968e-16,
+        "max_scaled_planarity_error": 3.9123520580203873e-16
+      },
+      {
+        "gamma_radians": 0.5890486225480862,
+        "max_relative_edge_error": 1.5543122344752186e-15,
+        "max_relative_diagonal_error": 1.4869698610907968e-15,
+        "max_scaled_planarity_error": 4.707819567404768e-16
+      },
+      {
+        "gamma_radians": 0.7853981633974483,
+        "max_relative_edge_error": 2.5535129566378596e-15,
+        "max_relative_diagonal_error": 8.260943672726647e-16,
+        "max_scaled_planarity_error": 6.620903482803739e-16
+      },
+      {
+        "gamma_radians": 0.9817477042468103,
+        "max_relative_edge_error": 2.5535129566378596e-15,
+        "max_relative_diagonal_error": 8.260943672726647e-16,
+        "max_scaled_planarity_error": 5.626418507386178e-16
+      },
+      {
+        "gamma_radians": 1.1780972450961724,
+        "max_relative_edge_error": 4.1078251911130784e-15,
+        "max_relative_diagonal_error": 6.608754938181311e-16,
+        "max_scaled_planarity_error": 1.7338554992149264e-15
+      },
+      {
+        "gamma_radians": 1.3744467859455345,
+        "max_relative_edge_error": 3.885780586188047e-15,
+        "max_relative_diagonal_error": 9.913132407271976e-16,
+        "max_scaled_planarity_error": 1.3434509497228227e-15
+      },
+      {
+        "gamma_radians": 1.5707963267948966,
+        "max_relative_edge_error": 3.663735981263015e-15,
+        "max_relative_diagonal_error": 6.019003166185217e-16,
+        "max_scaled_planarity_error": 4.0193253786883294e-16
+      },
+      {
+        "gamma_radians": 1.7671458676442586,
+        "max_relative_edge_error": 5.218048215738235e-15,
+        "max_relative_diagonal_error": 1.15653211418173e-15,
+        "max_scaled_planarity_error": 8.066446941711804e-16
+      },
+      {
+        "gamma_radians": 1.9634954084936207,
+        "max_relative_edge_error": 6.1062266354383594e-15,
+        "max_relative_diagonal_error": 6.60875493818132e-16,
+        "max_scaled_planarity_error": 9.18598939981418e-16
+      },
+      {
+        "gamma_radians": 2.1598449493429825,
+        "max_relative_edge_error": 4.996003610813204e-15,
+        "max_relative_diagonal_error": 1.1565321141817307e-15,
+        "max_scaled_planarity_error": 7.222803799422261e-16
+      },
+      {
+        "gamma_radians": 2.356194490192345,
+        "max_relative_edge_error": 3.996802888650562e-15,
+        "max_relative_diagonal_error": 9.91313240727197e-16,
+        "max_scaled_planarity_error": 8.497040194828111e-16
+      },
+      {
+        "gamma_radians": 2.552544031041707,
+        "max_relative_edge_error": 4.218847493575593e-15,
+        "max_relative_diagonal_error": 1.1565321141817299e-15,
+        "max_scaled_planarity_error": 8.426604432659318e-16
+      },
+      {
+        "gamma_radians": 2.748893571891069,
+        "max_relative_edge_error": 3.774758283725531e-15,
+        "max_relative_diagonal_error": 1.3217509876362635e-15,
+        "max_scaled_planarity_error": 5.417102849566691e-16
+      },
+      {
+        "gamma_radians": 2.945243112740431,
+        "max_relative_edge_error": 4.218847493575593e-15,
+        "max_relative_diagonal_error": 1.982626481454396e-15,
+        "max_scaled_planarity_error": 4.822644434902424e-16
+      },
+      {
+        "gamma_radians": 3.141591653589793,
+        "max_relative_edge_error": 4.884981308350688e-15,
+        "max_relative_diagonal_error": 1.65218873454533e-15,
+        "max_scaled_planarity_error": 2.5843304376079463e-21
+      },
+      {
+        "gamma_radians": 3.141592653589793,
+        "max_relative_edge_error": 5.7731597280508124e-15,
+        "max_relative_diagonal_error": 1.982626481454396e-15,
+        "max_scaled_planarity_error": 1.4701358980859235e-31
+      }
+    ],
+    "collision_status": "not screened; endpoint stacking allowed in zero-thickness model"
+  },
+  "objective_improvement_fraction": 0.5768134212750946,
+  "objective_improved": true,
+  "geometry_failures_prevented_progress": false,
+  "active_normalized_margins": {
+    "deployed_length": -7.539872093342836e-08,
+    "a_lower": 0.0
+  },
+  "assessment": "SLSQP reported convergence; the selected candidate passed independent acceptance.",
+  "collision_status": "not screened",
+  "selection_rule": "minimum footprint among all valid evaluations feasible within independent tolerance; includes finite-difference probes and seed",
+  "evaluation_counts": {
+    "requests": 106,
+    "unique_design_evaluations": 41,
+    "cache_hits": 65,
+    "geometry_failures": 0,
+    "feasible_archive_size": 16,
+    "independent_selected_evaluations": 1,
+    "independent_selected_path_validations": 1
+  },
+  "geometry_failures": [],
+  "feasible_archive": [
+    {
+      "parameters": {
+        "a": 1.0,
+        "b": 1.0,
+        "alpha_radians": 1.0471975511965976,
+        "alpha_degrees": 59.99999999999999
+      },
+      "folded_footprint": 2.5980762113533427,
+      "max_normalized_violation": 0.0
+    },
+    {
+      "parameters": {
+        "a": 1.000001,
+        "b": 1.0,
+        "alpha_radians": 1.0471975511965976,
+        "alpha_degrees": 59.99999999999999
+      },
+      "folded_footprint": 2.598080541482092,
+      "max_normalized_violation": 0.0
+    },
+    {
+      "parameters": {
+        "a": 1.0,
+        "b": 1.000001,
+        "alpha_radians": 1.0471975511965976,
+        "alpha_degrees": 59.99999999999999
+      },
+      "folded_footprint": 2.5980770773787474,
+      "max_normalized_violation": 0.0
+    },
+    {
+      "parameters": {
+        "a": 1.0,
+        "b": 1.0,
+        "alpha_radians": 1.0471985511965975,
+        "alpha_degrees": 60.000057295779506
+      },
+      "folded_footprint": 2.5980747113494247,
+      "max_normalized_violation": 0.0
+    },
+    {
+      "parameters": {
+        "a": 0.5000000000000002,
+        "b": 1.5850191025526226,
+        "alpha_radians": 1.1119635870291502,
+        "alpha_degrees": 63.71082050899832
+      },
+      "folded_footprint": 1.1076329365488058,
+      "max_normalized_violation": 0.0
+    },
+    {
+      "parameters": {
+        "a": 0.5000010000000003,
+        "b": 1.5850191025526226,
+        "alpha_radians": 1.1119635870291502,
+        "alpha_degrees": 63.71082050899832
+      },
+      "folded_footprint": 1.1076359460014207,
+      "max_normalized_violation": 0.0
+    },
+    {
+      "parameters": {
+        "a": 0.5000000000000002,
+        "b": 1.5850201025526225,
+        "alpha_radians": 1.1119635870291502,
+        "alpha_degrees": 63.71082050899832
+      },
+      "folded_footprint": 1.1076333848338513,
+      "max_normalized_violation": 0.0
+    },
+    {
+      "parameters": {
+        "a": 0.5000000000000002,
+        "b": 1.5850191025526226,
+        "alpha_radians": 1.1119645870291501,
+        "alpha_degrees": 63.71087780477782
+      },
+      "folded_footprint": 1.1076326798757665,
+      "max_normalized_violation": 0.0
+    },
+    {
+      "parameters": {
+        "a": 0.5,
+        "b": 1.5343517121980934,
+        "alpha_radians": 1.0237979974639175,
+        "alpha_degrees": 58.65930432862783
+      },
+      "folded_footprint": 1.0994710430605266,
+      "max_normalized_violation": 9.996007466206436e-09
+    },
+    {
+      "parameters": {
+        "a": 0.500001,
+        "b": 1.5343517121980934,
+        "alpha_radians": 1.0237979974639175,
+        "alpha_degrees": 58.65930432862783
+      },
+      "folded_footprint": 1.0994741304726152,
+      "max_normalized_violation": 0.0
+    },
+    {
+      "parameters": {
+        "a": 0.5,
+        "b": 1.5343527121980933,
+        "alpha_radians": 1.0237979974639175,
+        "alpha_degrees": 58.65930432862783
+      },
+      "folded_footprint": 1.099471470105334,
+      "max_normalized_violation": 0.0
+    },
+    {
+      "parameters": {
+        "a": 0.5,
+        "b": 1.5343517121980934,
+        "alpha_radians": 1.0237989974639174,
+        "alpha_degrees": 58.659361624407346
+      },
+      "folded_footprint": 1.0994709831491851,
+      "max_normalized_violation": 7.539872093342836e-08
+    },
+    {
+      "parameters": {
+        "a": 0.5,
+        "b": 1.5343517904809956,
+        "alpha_radians": 1.0237984026290745,
+        "alpha_degrees": 58.659327542881336
+      },
+      "folded_footprint": 1.099471052217147,
+      "max_normalized_violation": 0.0
+    },
+    {
+      "parameters": {
+        "a": 0.500001,
+        "b": 1.5343517904809956,
+        "alpha_radians": 1.0237984026290745,
+        "alpha_degrees": 58.659327542881336
+      },
+      "folded_footprint": 1.0994741396288799,
+      "max_normalized_violation": 0.0
+    },
+    {
+      "parameters": {
+        "a": 0.5,
+        "b": 1.5343527904809955,
+        "alpha_radians": 1.0237984026290745,
+        "alpha_degrees": 58.659327542881336
+      },
+      "folded_footprint": 1.0994714792620572,
+      "max_normalized_violation": 0.0
+    },
+    {
+      "parameters": {
+        "a": 0.5,
+        "b": 1.5343517904809956,
+        "alpha_radians": 1.0237994026290744,
+        "alpha_degrees": 58.65938483866084
+      },
+      "folded_footprint": 1.0994709923048351,
+      "max_normalized_violation": 6.540386399134235e-08
+    }
+  ],
+  "history": [
+    {
+      "iteration": 0,
+      "source": "initial",
+      "a": 1.0,
+      "b": 1.0,
+      "alpha_radians": 1.0471975511965976,
+      "alpha_degrees": 59.99999999999999,
+      "folded_footprint": 2.5980762113533427,
+      "normalized_objective": 1.0,
+      "max_normalized_constraint_violation": 0.0,
+      "max_normalized_violation": 0.0,
+      "geometry_valid": true,
+      "numerically_feasible": true,
+      "failure_reason": null
+    },
+    {
+      "iteration": 1,
+      "source": "callback",
+      "a": 0.5000000000000007,
+      "b": 1.4493747093799063,
+      "alpha_radians": 1.3962634015954636,
+      "alpha_degrees": 80.0,
+      "folded_footprint": 0.8846877970714211,
+      "normalized_objective": 0.3405164918586378,
+      "max_normalized_constraint_violation": 0.350927260587127,
+      "max_normalized_violation": 0.350927260587127,
+      "geometry_valid": true,
+      "numerically_feasible": false,
+      "failure_reason": null
+    },
+    {
+      "iteration": 2,
+      "source": "callback",
+      "a": 0.5000000000000002,
+      "b": 1.5850191025526226,
+      "alpha_radians": 1.1119635870291502,
+      "alpha_degrees": 63.71082050899832,
+      "folded_footprint": 1.1076329365488058,
+      "normalized_objective": 0.4263281160531614,
+      "max_normalized_constraint_violation": 0.0,
+      "max_normalized_violation": 0.0,
+      "geometry_valid": true,
+      "numerically_feasible": true,
+      "failure_reason": null
+    },
+    {
+      "iteration": 3,
+      "source": "callback",
+      "a": 0.5,
+      "b": 1.5721496900892378,
+      "alpha_radians": 1.100526453390726,
+      "alpha_degrees": 63.0555210217895,
+      "folded_footprint": 1.1046814623394143,
+      "normalized_objective": 0.4251920931002958,
+      "max_normalized_constraint_violation": 0.000355540984280478,
+      "max_normalized_violation": 0.000355540984280478,
+      "geometry_valid": true,
+      "numerically_feasible": false,
+      "failure_reason": null
+    },
+    {
+      "iteration": 4,
+      "source": "callback",
+      "a": 0.5000000000000036,
+      "b": 1.5289618781469718,
+      "alpha_radians": 1.0517657420665294,
+      "alpha_degrees": 60.26173805685728,
+      "folded_footprint": 1.094509713076671,
+      "normalized_objective": 0.42127698498364635,
+      "max_normalized_constraint_violation": 0.005899497736220005,
+      "max_normalized_violation": 0.005899497736220005,
+      "geometry_valid": true,
+      "numerically_feasible": false,
+      "failure_reason": null
+    },
+    {
+      "iteration": 5,
+      "source": "callback",
+      "a": 0.5000000000000009,
+      "b": 1.535364331297361,
+      "alpha_radians": 1.035241132490353,
+      "alpha_degrees": 59.31494767004091,
+      "folded_footprint": 1.0990620257608203,
+      "normalized_objective": 0.42302917095273235,
+      "max_normalized_constraint_violation": 0.0005415668356745229,
+      "max_normalized_violation": 0.0005415668356745229,
+      "geometry_valid": true,
+      "numerically_feasible": false,
+      "failure_reason": null
+    },
+    {
+      "iteration": 6,
+      "source": "callback",
+      "a": 0.5000000000000009,
+      "b": 1.5346014656048497,
+      "alpha_radians": 1.02722518564325,
+      "alpha_degrees": 58.85566774690071,
+      "folded_footprint": 1.0993583236682207,
+      "normalized_objective": 0.4231432160704643,
+      "max_normalized_constraint_violation": 0.00013136892246556897,
+      "max_normalized_violation": 0.00013136892246556897,
+      "geometry_valid": true,
+      "numerically_feasible": false,
+      "failure_reason": null
+    },
+    {
+      "iteration": 7,
+      "source": "callback",
+      "a": 0.5000000000000022,
+      "b": 1.534313023558999,
+      "alpha_radians": 1.0238697364028373,
+      "alpha_degrees": 58.66341466705468,
+      "folded_footprint": 1.0994502164094377,
+      "normalized_objective": 0.4231785856030498,
+      "max_normalized_constraint_violation": 2.2747984432469615e-05,
+      "max_normalized_violation": 2.2747984432469615e-05,
+      "geometry_valid": true,
+      "numerically_feasible": false,
+      "failure_reason": null
+    },
+    {
+      "iteration": 8,
+      "source": "callback",
+      "a": 0.5,
+      "b": 1.5343517121980934,
+      "alpha_radians": 1.0237979974639175,
+      "alpha_degrees": 58.65930432862783,
+      "folded_footprint": 1.0994710430605266,
+      "normalized_objective": 0.4231866017847914,
+      "max_normalized_constraint_violation": 9.996007466206436e-09,
+      "max_normalized_violation": 9.996007466206436e-09,
+      "geometry_valid": true,
+      "numerically_feasible": true,
+      "failure_reason": null
+    },
+    {
+      "iteration": 9,
+      "source": "callback",
+      "a": 0.5,
+      "b": 1.5343517904809956,
+      "alpha_radians": 1.0237984026290745,
+      "alpha_degrees": 58.659327542881336,
+      "folded_footprint": 1.099471052217147,
+      "normalized_objective": 0.42318660530917623,
+      "max_normalized_constraint_violation": 0.0,
+      "max_normalized_violation": 0.0,
+      "geometry_valid": true,
+      "numerically_feasible": true,
+      "failure_reason": null
+    },
+    {
+      "iteration": 10,
+      "source": "callback",
+      "a": 0.5,
+      "b": 1.5343517904809956,
+      "alpha_radians": 1.0237984026290745,
+      "alpha_degrees": 58.659327542881336,
+      "folded_footprint": 1.099471052217147,
+      "normalized_objective": 0.42318660530917623,
+      "max_normalized_constraint_violation": 0.0,
+      "max_normalized_violation": 0.0,
+      "geometry_valid": true,
+      "numerically_feasible": true,
+      "failure_reason": null
+    }
+  ],
+  "elapsed_seconds": 0.08856754214502871
+}

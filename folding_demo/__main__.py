@@ -43,7 +43,7 @@ def save_figure(states, faces, path):
                   f"Projected rectangle: {dimensions['projected_rectangle_area']:.3f}",
                   transform=ax.transAxes, ha="center", fontsize=10)
     fig.text(0.5, 0.075,
-             "Same scale and fixed anchor-panel axes in all views. Lengths in arbitrary units.",
+             "Same scale and fixed anchor-panel axes in all views. 1 length unit = 10 cm.",
              ha="center", fontsize=10)
     fig.text(0.5, 0.03,
              "Exact zero-thickness folded endpoint; overlapping panels do not establish a physical layer order.",
@@ -77,6 +77,7 @@ def main():
                   "basis_columns_world": model.basis.tolist(),
                   "rule": "origin corner 0; x along 0->1; y toward 3, orthogonalized; z=x cross y"},
         "material_area": material_area(model.flat_vertices, model.faces),
+        "units": {"centimeters_per_length_unit": 10, "square_centimeters_per_area_unit": 100},
         "configurations": {name: {"gamma_radians": float(gamma),
                                   **projected_dimensions(states[name])}
                            for name, gamma in zip(states, (0, np.pi / 2, np.pi))},

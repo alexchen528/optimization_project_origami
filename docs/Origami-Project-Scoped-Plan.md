@@ -2,6 +2,13 @@
 
 Prepared for Alex Chen, 18-661 Optimization, November 1, 2026.
 
+Milestone update (November 5, 2026): the folding demo and optimized uniform-Miura
+baseline are implemented. The current three-variable formulation, numerical
+endpoint adaptation, validation, and acceptance rules are recorded in
+`Uniform-Miura-Baseline.md` and `folding_demo/config.py`. This original plan also
+describes later work; nonuniform patterns, random-search comparisons, multiple
+budgets/starts, and collision screening remain subsequent milestones.
+
 ## Verdict
 
 Feasible as a one-month MS course project if it reuses a folding engine, fixes mesh topology and panel count, and optimizes a small structured family. An unrestricted RFFQM generator, a new folding engine, certified collision avoidance, and a global optimum are outside this plan.

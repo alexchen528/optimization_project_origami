@@ -42,6 +42,10 @@
     "rule": "origin corner 0; x along 0->1; y toward 3, orthogonalized; z=x cross y"
   },
   "material_area": 13.856406460551021,
+  "units": {
+    "centimeters_per_length_unit": 10,
+    "square_centimeters_per_area_unit": 100
+  },
   "configurations": {
     "flat": {
       "gamma_radians": 0.0,
@@ -52,10 +56,10 @@
     },
     "partial": {
       "gamma_radians": 1.5707963267948966,
-      "projected_width": 4.400000000000001,
-      "projected_length": 3.117691453623981,
-      "projected_rectangle_area": 13.71784239594552,
-      "normal_extent": 3.1176914536239804
+      "projected_width": 4.4,
+      "projected_length": 3.1176914536239817,
+      "projected_rectangle_area": 13.717842395945521,
+      "normal_extent": 3.117691453623979
     },
     "folded": {
       "gamma_radians": 3.141592653589793,
@@ -70,9 +74,9 @@
     "panel_count": 16,
     "angle_count": 19,
     "tolerance": 1e-10,
-    "max_relative_edge_error": 3.7747582837255314e-15,
-    "max_relative_diagonal_error": 4.6629367034256614e-15,
-    "max_scaled_planarity_error": 2.2224651623654375e-11,
+    "max_relative_edge_error": 4.218847493575594e-15,
+    "max_relative_diagonal_error": 4.662936703425658e-15,
+    "max_scaled_planarity_error": 1.2178763680429215e-15,
     "max_repeat_coordinate_error": 0.0,
     "max_folded_plane_distance": 4.2423009548996212e-16,
     "states": [
@@ -86,103 +90,103 @@
         "gamma_radians": 1e-06,
         "max_relative_edge_error": 8.881784197001254e-16,
         "max_relative_diagonal_error": 9.992007221626407e-16,
-        "max_scaled_planarity_error": 2.2224651623654375e-11
+        "max_scaled_planarity_error": 1.0058516248644813e-21
       },
       {
         "gamma_radians": 0.19634954084936207,
-        "max_relative_edge_error": 8.881784197001254e-16,
+        "max_relative_edge_error": 1.1102230246251567e-15,
         "max_relative_diagonal_error": 8.88178419700125e-16,
-        "max_scaled_planarity_error": 9.483155002006515e-16
+        "max_scaled_planarity_error": 2.1279274638648852e-16
       },
       {
         "gamma_radians": 0.39269908169872414,
         "max_relative_edge_error": 1.3322676295501882e-15,
-        "max_relative_diagonal_error": 7.7715611723761e-16,
-        "max_scaled_planarity_error": 3.885780586188037e-16
+        "max_relative_diagonal_error": 9.992007221626407e-16,
+        "max_scaled_planarity_error": 4.070817756958907e-16
       },
       {
         "gamma_radians": 0.5890486225480862,
-        "max_relative_edge_error": 1.1102230246251567e-15,
-        "max_relative_diagonal_error": 9.992007221626407e-16,
-        "max_scaled_planarity_error": 3.204937810639278e-16
+        "max_relative_edge_error": 9.992007221626413e-16,
+        "max_relative_diagonal_error": 6.661338147750941e-16,
+        "max_scaled_planarity_error": 5.55111512312578e-16
       },
       {
         "gamma_radians": 0.7853981633974483,
-        "max_relative_edge_error": 8.881784197001254e-16,
-        "max_relative_diagonal_error": 7.691850745534256e-16,
-        "max_scaled_planarity_error": 4.810966440042346e-16
+        "max_relative_edge_error": 1.1102230246251567e-15,
+        "max_relative_diagonal_error": 1.2212453270876722e-15,
+        "max_scaled_planarity_error": 4.070817756958909e-16
       },
       {
         "gamma_radians": 0.9817477042468103,
-        "max_relative_edge_error": 1.665334536937735e-15,
-        "max_relative_diagonal_error": 7.691850745534254e-16,
-        "max_scaled_planarity_error": 7.031412489292663e-16
+        "max_relative_edge_error": 1.1102230246251565e-15,
+        "max_relative_diagonal_error": 6.409875621278546e-16,
+        "max_scaled_planarity_error": 7.771561172376097e-16
       },
       {
         "gamma_radians": 1.1780972450961724,
-        "max_relative_edge_error": 1.332267629550188e-15,
-        "max_relative_diagonal_error": 8.881784197001254e-16,
-        "max_scaled_planarity_error": 6.476300976980078e-16
+        "max_relative_edge_error": 1.665334536937735e-15,
+        "max_relative_diagonal_error": 8.88178419700125e-16,
+        "max_scaled_planarity_error": 6.846375318521801e-16
       },
       {
         "gamma_radians": 1.3744467859455345,
-        "max_relative_edge_error": 1.776356839400251e-15,
-        "max_relative_diagonal_error": 1.0255800994045672e-15,
-        "max_scaled_planarity_error": 7.123931074678088e-16
+        "max_relative_edge_error": 1.2212453270876724e-15,
+        "max_relative_diagonal_error": 1.6653345369377358e-15,
+        "max_scaled_planarity_error": 6.661338147750932e-16
       },
       {
         "gamma_radians": 1.5707963267948966,
-        "max_relative_edge_error": 2.5535129566378604e-15,
-        "max_relative_diagonal_error": 1.1537776118301382e-15,
-        "max_scaled_planarity_error": 6.551720126011945e-16
+        "max_relative_edge_error": 1.5543122344752194e-15,
+        "max_relative_diagonal_error": 1.4432899320127043e-15,
+        "max_scaled_planarity_error": 5.127900497022835e-16
       },
       {
         "gamma_radians": 1.7671458676442586,
-        "max_relative_edge_error": 2.7755575615628917e-15,
-        "max_relative_diagonal_error": 1.281975124255709e-15,
-        "max_scaled_planarity_error": 6.661338147750938e-16
+        "max_relative_edge_error": 1.665334536937735e-15,
+        "max_relative_diagonal_error": 1.2212453270876728e-15,
+        "max_scaled_planarity_error": 1.0547118733938987e-15
       },
       {
         "gamma_radians": 1.9634954084936207,
-        "max_relative_edge_error": 2.997602166487923e-15,
-        "max_relative_diagonal_error": 1.6665676615324217e-15,
-        "max_scaled_planarity_error": 9.614813431917817e-16
+        "max_relative_edge_error": 1.998401444325282e-15,
+        "max_relative_diagonal_error": 1.4432899320127043e-15,
+        "max_scaled_planarity_error": 7.050863183406392e-16
       },
       {
         "gamma_radians": 2.1598449493429825,
-        "max_relative_edge_error": 2.664535259100376e-15,
-        "max_relative_diagonal_error": 2.6645352591003765e-15,
-        "max_scaled_planarity_error": 1.5383701491068497e-15
+        "max_relative_edge_error": 1.665334536937735e-15,
+        "max_relative_diagonal_error": 2.4424906541753448e-15,
+        "max_scaled_planarity_error": 1.2178763680429215e-15
       },
       {
         "gamma_radians": 2.356194490192345,
-        "max_relative_edge_error": 2.5535129566378604e-15,
+        "max_relative_edge_error": 1.9984014443252818e-15,
         "max_relative_diagonal_error": 2.8865798640254078e-15,
-        "max_scaled_planarity_error": 1.6024689053196348e-15
+        "max_scaled_planarity_error": 8.973825869789918e-16
       },
       {
         "gamma_radians": 2.552544031041707,
-        "max_relative_edge_error": 2.109423746787798e-15,
-        "max_relative_diagonal_error": 3.3306690738754704e-15,
-        "max_scaled_planarity_error": 1.5383701491068485e-15
+        "max_relative_edge_error": 2.4424906541753444e-15,
+        "max_relative_diagonal_error": 3.108624468950439e-15,
+        "max_scaled_planarity_error": 9.99200722162638e-16
       },
       {
         "gamma_radians": 2.748893571891069,
         "max_relative_edge_error": 2.8865798640254062e-15,
-        "max_relative_diagonal_error": 4.440892098500627e-15,
-        "max_scaled_planarity_error": 1.4742713928940624e-15
+        "max_relative_diagonal_error": 3.996802888650564e-15,
+        "max_scaled_planarity_error": 9.614813431917765e-16
       },
       {
         "gamma_radians": 2.945243112740431,
-        "max_relative_edge_error": 3.7747582837255314e-15,
+        "max_relative_edge_error": 3.330669073875469e-15,
         "max_relative_diagonal_error": 4.440892098500627e-15,
-        "max_scaled_planarity_error": 7.050863183406373e-16
+        "max_scaled_planarity_error": 5.448394278086735e-16
       },
       {
         "gamma_radians": 3.141591653589793,
-        "max_relative_edge_error": 3.7747582837255314e-15,
-        "max_relative_diagonal_error": 4.6629367034256614e-15,
-        "max_scaled_planarity_error": 2.188168447073589e-21
+        "max_relative_edge_error": 4.218847493575594e-15,
+        "max_relative_diagonal_error": 4.662936703425658e-15,
+        "max_scaled_planarity_error": 1.7646519734464603e-21
       },
       {
         "gamma_radians": 3.141592653589793,

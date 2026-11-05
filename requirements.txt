@@ -1,6 +1,7 @@
 # Exact dependency snapshot for this milestone on Python 3.12.16.
-# Numerical core needs NumPy; its mesh class also imports Matplotlib.
+# Numerical core needs NumPy; its mesh class also imports Matplotlib. SLSQP uses SciPy.
 numpy==2.5.4
+scipy==1.18.1
 matplotlib==3.11.2
 contourpy==1.4.0
 cycler==0.12.1

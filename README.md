@@ -1,176 +1,194 @@
-# Miura-ori folding demo
+# Uniform Miura folded-footprint optimization
 
-First checkpoint for the CMU optimization course project: a reproducible 4-by-4
-panel Miura pattern, three folding configurations, and independent geometry
-checks. The long-term objective is minimum folded footprint subject to deployed
-width/length, material area, and valid folding. Optimization comes next.
+CMU optimization course project: a reproducible 4-by-4 rigid-panel folding demo
+and a constrained SLSQP baseline for a **uniform Miura pattern**. The demo remains
+available with its original defaults. Nonuniform designs, random-search
+comparisons, and collision screening are subsequent milestones.
 
-## Environment and setup
+## Environment and commands
 
-Use a terminal in this repository's root on macOS. The existing conda environment
-`origami` was verified with **Python 3.12.16**. NumPy 2.5.4, Matplotlib 3.11.2,
-and pytest 9.2.0 are the direct runtime/check dependencies; `requirements.txt`
-also pins their transitive dependencies. SciPy, SymPy, and uncertainties are not
-needed for this milestone's vendored subset.
-
-For an existing environment, verify first:
+Run from this repository's root using conda environment `origami`. Tested with
+Python **3.12.16**, NumPy **2.5.4**, SciPy **1.18.1**, Matplotlib **3.11.2**, and
+pytest **9.2.0**. SciPy was already installed and compatible with the existing
+NumPy; no packages were upgraded. `requirements.txt` pins the tested snapshot,
+including transitive dependencies. Verify an existing environment with:
 
 ```sh
 conda run -n origami python --version
 conda run -n origami python -m pip check
 ```
 
-If dependencies are missing or differ, install the recorded snapshot:
-
-```sh
-conda run -n origami python -m pip install -r requirements.txt
-```
-
-To create the environment on another machine (when `origami` does not exist):
-
-```sh
-conda env create -f environment.yml
-```
-
-The version pins record the tested snapshot; they are not a platform-specific
-conda binary lock. Run the checks again on a different platform. No full upstream
-package installation, network access at runtime, or editable install is required.
-In VS Code, use **Python: Select Interpreter** and select the `origami` environment.
-Commands below explicitly select it, independently of terminal activation.
-
-## Run
+If dependencies are missing, use
+`conda run -n origami python -m pip install -r requirements.txt`.
+On another machine, create the environment with `conda env create -f environment.yml`.
+These pins are a tested snapshot, not a platform-specific conda binary lock.
+In VS Code, select the `origami` interpreter.
 
 ```sh
 conda run -n origami python -m folding_demo
 conda run -n origami python -m folding_demo.checks
+conda run -n origami python -m folding_demo.optimize
 conda run -n origami python -m pytest -q
 ```
 
-The demo runs validation before writing:
+Plotting uses the headless Agg backend and a repository-local `.cache/matplotlib`
+directory. No GUI, full upstream installation, editable install, or runtime
+network access is required. Numerical results are deterministic; PNG/NPZ bytes
+can differ across platforms or library versions.
 
-- `outputs/miura_states.png`: flat, partially folded, and fully folded, with a
-  common view scale and reference axes.
-- `outputs/miura_states.npz`: vertex arrays of shape `(25, 3)`, cyclic face indices
-  `(16, 4)`, activation angles, and the origin/basis used for measurements.
-- `outputs/miura_report.json`: seed, engine commit, runtime versions, frame,
-  dimensions, material area, and residuals for all sampled angles.
+## Formulation and configuration
 
-Use `--output-dir PATH` to change the output directory. Plotting uses the headless
-Agg backend by default and a repository-local `.cache/matplotlib` directory, so
-no macOS GUI or writable home cache is required. `MPLBACKEND` and `MPLCONFIGDIR`
-can override those defaults. The numerical results are deterministic; PNG/NPZ
-files need not be byte-identical across library or platform versions.
+The mesh always has 16 quadrilateral panels and 25 vertices, with the existing
+Miura mountain-valley branch (`sigma=-1`). Optimize three continuous variables:
 
-## Architecture and execution flow
+| Variable | Meaning | Initial | Bounds |
+|---|---|---:|---:|
+| `a` | Uniform left-boundary crease length | 1.0 | [0.5, 2.0] |
+| `b` | Uniform bottom-boundary crease length | 1.0 | [0.5, 2.0] |
+| `alpha` | Base angle supplied to `create_miura_angles` | 60 degrees | [30, 80] degrees |
 
-The current milestone generates and validates a fixed 4-by-4 Miura fold. The
-optimizer and collision screening are later project work and are not part of
-this pipeline.
+Calculations use float64, radians, and normalized units. **1 length unit = 10 cm;
+1 area unit = 100 cm².** Physical-unit conversion never enters the solver.
+The engine activation parameter `gamma` is used directly: deployed is `pi/2`,
+fully folded is **exactly `pi`**, and 0 is the flat reference. Gamma is not a
+common dihedral angle for every crease.
 
-```mermaid
-flowchart LR
-    subgraph Entrypoints
-        DEMO["python -m folding_demo"]
-        CHECK["python -m folding_demo.checks"]
-        TEST["python -m pytest"]
-    end
+Minimize folded enclosing projected rectangle area `A_f`, subject to:
 
-    subgraph Demo["folding_demo/"]
-        MAIN["__main__.py<br/>orchestrates demo and writes artifacts"]
-        ADAPTER["adapter.py<br/>builds seed and adapts fold coordinates"]
-        VALIDATE["checks.py<br/>samples folding path and validates"]
-        GEOMETRY["geometry.py<br/>independent rigidity, planarity,<br/>frame, and metric calculations"]
-    end
+- Deployed projected width `W_d >= 4.0`.
+- Deployed projected length `L_d >= 3.0`.
+- Total panel material area `M <= 16.0`.
+- Variable bounds and finite, nondegenerate, rigid, planar geometry.
 
-    subgraph Engine["third_party/RFFQMOrigami/ (pinned, unchanged)"]
-        MARCH["MarchingAlgorithm<br/>constructs 5 x 5 vertices"]
-        RFFQM["RFFQM<br/>folds for activation gamma"]
-    end
+`folding_demo/config.py` contains the single `UniformMiuraConfig` object with all
+requirements, bounds, initial parameters, units, prescribed states, and settings.
+Angles can be entered there with `math.radians(degrees)`. SLSQP uses numerical
+derivatives (`jac=None`), explicit bounds, and defaults `maxiter=200`, `ftol=1e-9`,
+`eps=1e-6`. The objective is `A_f / A_f(initial)`. Inequality values are feasible
+when nonnegative:
 
-    OUTPUTS["outputs/<br/>miura_states.png<br/>miura_states.npz<br/>miura_report.json"]
-    REGRESSION["tests/test_folding.py<br/>regressions and vendored checksums"]
-
-    DEMO --> MAIN
-    CHECK --> VALIDATE
-    TEST --> REGRESSION
-    MAIN --> ADAPTER
-    MAIN --> VALIDATE
-    ADAPTER --> MARCH --> RFFQM
-    ADAPTER --> GEOMETRY
-    VALIDATE --> ADAPTER
-    VALIDATE --> GEOMETRY
-    MAIN --> OUTPUTS
-    REGRESSION --> ADAPTER
-    REGRESSION --> GEOMETRY
+```text
+W_d / 4.0 - 1
+L_d / 3.0 - 1
+1 - M / 16.0
 ```
 
-```mermaid
-flowchart TD
-    START([Run demo]) --> INIT["Create MiuraDemo"]
-    INIT --> SEED["Build fixed 4 x 4 seed<br/>unit crease lengths, angle pi/3, sigma = -1"]
-    SEED --> FRAME["Set reference frame from fixed panel (3, 3)"]
-    FRAME --> SWEEP["Fold and check 19 gamma values<br/>from 0 through exactly pi"]
-    SWEEP --> GEOMETRY{"All panel edges, diagonals,<br/>and planarity within 1e-10?<br/>Endpoints and repeatability valid?"}
-    GEOMETRY -- No --> FAIL(["Raise validation error; write no demo outputs"])
-    GEOMETRY -- Yes --> STATES["Generate flat, partial (pi/2),<br/>and fully folded (pi) states"]
-    STATES --> SAVE["Write figure, coordinate arrays,<br/>and JSON report"]
-    SAVE --> DONE([Complete])
+Independent numerical feasibility accepts normalized constraint and bound
+violations up to **1e-6**, separately from solver settings. Bound margins are
+divided by the variable's bound interval. Geometry tolerance remains **1e-10**.
+Override only solver settings/output location from the command line, for example:
 
-    NOTE["Collision freedom, layer ordering,<br/>and manufacturability are not certified"]
-    DONE -. scope note .-> NOTE
+```sh
+conda run -n origami python -m folding_demo.optimize --maxiter 200 --ftol 1e-9 --eps 1e-6 --output-dir outputs/uniform_miura
 ```
 
-## Mathematical conventions
+For programmatic use, call `evaluate_design((a, b, alpha_radians), config)` from
+`folding_demo.evaluate` or `optimize_uniform(config)` from `folding_demo.optimize`.
+The evaluator returns measurements, physical and normalized margins, bound
+margins, geometry residuals, validity/feasibility flags, and a failure reason.
+It rebuilds each design and cross-checks geometric material area against
+`16*a*b*sin(alpha)`.
 
-The fixed seed has 16 parallelogram panels and 25 shared vertices, unit boundary
-crease lengths, base sector angle `pi/3`, and the Miura `sigma=-1` branch. Angles
-are in radians and lengths in arbitrary units. Upstream activation `gamma` is
-used directly: 0 is the flat crease pattern, `pi/2` is the selected partial
-configuration, and **exactly `pi`** is the fully flat-folded endpoint. Different
-crease families generally have different dihedral angles at a given gamma.
+## Reference frame and validation
 
-Every fold uses `should_center=False`. The last panel (zero-based row 3, column 3)
-stays fixed. Its cyclic corners are `(3,3), (3,4), (4,4), (4,3)` on the vertex grid.
-The frame origin is its first corner; x follows the first edge; y is the direction
-toward its fourth corner with the x component removed; z is x cross y. The frame
-is constructed once from the flat seed and reused in every state. If `B` holds
-those orthonormal basis vectors as columns, row-vector coordinates are
-`(vertices_world - origin) @ B`. Frame metadata is saved in the report.
+Every `set_gamma` call uses `should_center=False`. For **each candidate**, construct
+a frame once from its flat last panel (zero-based row 3, column 3). Cyclic corners
+are `(3,3), (3,4), (4,4), (4,3)`. Origin is corner 0; x follows 0→1; y points
+toward corner 3 with the x component removed; z is x cross y. Reuse this frame
+for every state of that candidate. With basis columns `B`, row-vector coordinates
+are `(vertices_world - origin) @ B`. The same construction rule applies across
+designs; neither the frame nor the rectangle is optimized over rotations.
 
-Width and length are bounding extents along x and y. Their product is an enclosing
-projected rectangle in these declared axes, not a minimum-area rectangle over
-rotations or the union area of projected panels. In the partial state it measures
-projection onto the anchor plane. In the folded endpoint all vertices must lie
-in that plane before interpreting it as a folded footprint. Material area is
-the sum of all panel areas, counting stacked panels separately.
+Width/length are x/y bounding extents, including empty space. Footprint is their
+product, not projected panel union area. All vertices must be coplanar at the
+exact folded endpoint before it is interpreted as a footprint. Material area
+sums all panels, including stacked panels separately.
 
-Independent checks compare **all four edges and both diagonals of every panel**
-against the flat seed. Planarity is the fourth corner's distance from the plane
-through the first three, divided by the longest diagonal. The dimensionless
-tolerance is `1e-10`; degeneracy and nonfinite coordinates are rejected. Nineteen
-states include 17 evenly spaced angles on `[0, pi]` plus `1e-6` and `pi-1e-6`.
-Checks also cover endpoint coplanarity, positive projected footprint, a nonflat
-partial state, the stationary anchor, and repeatability after intervening folds.
-Regression tests verify that diagonal changes and warped panels are detected
-and that the declared frame recovers the footprint after a rigid world rotation.
+Independent NumPy checks compare all four edges and both diagonals of each panel
+against that candidate's flat seed, and test dimensionless panel planarity.
+The selected candidate is rebuilt outside the evaluation cache and rechecked
+against exact requirements and bounds. Its folding path is then validated at
+19 angles: 17 evenly spaced values on `[0, pi]`, plus `1e-6` and `pi-1e-6`.
+The checks include finite coordinates, nondegeneracy, endpoint coplanarity,
+anchor stationarity, a nonflat deployed state, and repeatability.
 
-These checks establish numerical panel rigidity and planarity for this seed at
-the sampled angles. They do **not** screen collisions, certify continuous-path
-nonintersection, determine layer ordering, or model finite thickness. Exact
-endpoint panel stacking is allowed in this ideal zero-thickness model. This demo
-is a pipeline checkpoint, not the final optimization contribution.
+The adapter explicitly converts marching's 5-by-5 sigma array into folding's
+6-by-6 convention. It also evaluates the engine's crease-angle relation with an
+equivalent half-angle `atan2` expression. The original `arccos` calculation loses
+precision near endpoints for some sector angles, producing planarity errors
+around `1e-10` to `4e-10`. The adapted arithmetic reduces tested residuals to
+around `1e-15`, without angle substitution, tolerance relaxation, or upstream
+source changes. See `docs/Uniform-Miura-Baseline.md` for the derivation.
 
-## Engine and attribution
+## Results and saved artifacts
 
-The adapter uses Alon Sardas's
-[RFFQMOrigami](https://github.com/AlonSardas/RFFQMOrigami) at commit
-`9a9566f0fb0f636c02ac07138a07fa027c78a133`. The numerical core and its required
-utilities are vendored unchanged so a clone of this project is self-contained.
-See `third_party/RFFQMOrigami/UPSTREAM.md` for provenance and the file manifest,
-and its `LICENSE` for the preserved GPLv3 license. New demo code uses the same
-GPL-3.0-only license; see the root `LICENSE`.
+The tested default run reported SLSQP success in 10 iterations with 41 unique
+design evaluations and zero geometry failures. These counts are observations,
+not required regression targets.
 
-The upstream core cites Feng, Dang, James, and Plucinsky, *The designs and
-deformations of rigidly and flat-foldable quadrilateral mesh origami*,
-https://doi.org/10.1016/j.jmps.2020.104018. Project formulation and scope are in
-`docs/`; contributor conventions and commands are in `AGENTS.md`.
+| Quantity | Initial | Selected feasible archive candidate |
+|---|---:|---:|
+| `a` | 1.000000 | 0.500000 |
+| `b` | 1.000000 | 1.534352 |
+| `alpha` (degrees) | 60.000000 | 58.659362 |
+| Deployed width | 4.400000 | 4.564019 |
+| Deployed length | 3.117691 | 2.999999774 |
+| Material area | 13.856406 | 10.483797 |
+| Folded width | 3.000000 | 2.574602 |
+| Folded length | 0.866025 | 0.427045 |
+| Folded rectangle area | 2.598076 | 1.099471 |
+
+The folded area decreases by **57.68%**. The selected candidate passes a fresh
+evaluation and all 19 path samples. Its active requirements are deployed length
+and the lower bound on `a`; width and material constraints have slack.
+Its deployed-length shortfall of about `2.26e-7` length units corresponds to a
+normalized violation of `7.54e-8`, within the independent `1e-6` tolerance.
+
+The archive includes all valid evaluations feasible within that tolerance,
+including the seed and finite-difference probes. The selected point here is a
+probe with slightly smaller area than SLSQP's returned point. The latter has
+deployed length `3.000000000001` and folded area `1.099471052`. Both points and
+their unmodified residuals are saved separately. An archived seed or feasible
+fallback never changes the solver's success flag. Failed solves still write
+reports; the command exits nonzero if the solver fails, its return is infeasible,
+the selected candidate fails acceptance, or geometry failures prevent progress.
+
+Optimization writes to `outputs/uniform_miura/` by default:
+
+- `report.json`: configuration, versions, seed, solver return/termination,
+  selected candidate, margins, geometry/path residuals, archive, failure reasons,
+  evaluation counts, elapsed solve/validation time, and collision status.
+- `history.csv`: initial point and **actual callback iterates**, preserving
+  duplicates, objective increases, and infeasible iterates. Line searches and
+  finite-difference probes are not inserted as iterations.
+- `convergence.png`: actual footprint and maximum normalized violation over
+  callback indices. No best-so-far curve replaces the history.
+- `comparison.png`: initial/selected deployed 3D views and folded plan views
+  with enclosing rectangles, consistent scales, and fixed anchor axes.
+- `initial_coordinates.npz`, `selected_coordinates.npz`: flat, deployed, and
+  folded `(25,3)` coordinates in each design's frame; cyclic `faces` `(16,4)`;
+  parameters, exact activation angles, and world frame origin/basis.
+
+The original demo still writes `outputs/miura_states.png`, `miura_states.npz`,
+and `miura_report.json`. Both commands accept `--output-dir PATH`.
+
+## Scope, engine, and attribution
+
+**Collision status: not screened.** Numerical rigidity, planarity, and sampled
+path validation do not certify collision freedom, layer ordering, continuous-path
+nonintersection, or finite-thickness manufacturability. Exact endpoint panel
+stacking is allowed in this ideal zero-thickness model. Enclosing deployed
+dimensions do not establish a completely filled coverage rectangle. SLSQP is
+a local method; this single-start baseline makes no global-optimum claim.
+
+The adapter reuses Alon Sardas's
+[RFFQMOrigami](https://github.com/AlonSardas/RFFQMOrigami), pinned at
+`9a9566f0fb0f636c02ac07138a07fa027c78a133`. The vendored numerical core remains
+byte-for-byte unchanged; tests verify `third_party/RFFQMOrigami/SHA256SUMS.json`.
+See its `UPSTREAM.md` and preserved GPLv3 `LICENSE` for provenance. New project
+code is GPL-3.0-only under the root `LICENSE`.
+
+The core cites Feng, Dang, James, and Plucinsky, *The designs and deformations of
+rigidly and flat-foldable quadrilateral mesh origami*,
+https://doi.org/10.1016/j.jmps.2020.104018. Project scope and the numerical
+integration note are in `docs/`; contributor conventions are in `AGENTS.md`.

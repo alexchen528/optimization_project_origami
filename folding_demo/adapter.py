@@ -5,36 +5,80 @@ import sys
 
 import numpy as np
 
-from .geometry import reference_frame
+from .geometry import GeometryError, reference_frame
 
 UPSTREAM_COMMIT = "9a9566f0fb0f636c02ac07138a07fa027c78a133"
 VENDOR_ROOT = Path(__file__).resolve().parents[1] / "third_party" / "RFFQMOrigami"
 # Upstream uses absolute `origami` imports. Prefer this checkout's exact snapshot.
 sys.path.insert(0, str(VENDOR_ROOT))
-from origami.marchingalgorithm import MarchingAlgorithm, create_miura_angles
+from origami.marchingalgorithm import IncompatibleError, MarchingAlgorithm, create_miura_angles
 from origami.quadranglearray import QuadrangleArray
 from origami.RFFQMOrigami import RFFQM
 
 
+def _stable_gamma2(sigma, omega, alpha, beta):
+    """Same Eq. 10/branch as upstream, avoiding arccos cancellation near 0/pi.
+
+    Write its cosine ratio as (C-D*t²)/(C+D*t²), t=tan(omega/2),
+    C=cos(alpha-beta)-sigma, D=cos(alpha+beta)-sigma. Half-angle
+    identities give sqrt(abs(C/2)), sqrt(abs(D/2)) without subtraction.
+    atan2 retains small angles and evaluates the exact endpoints directly.
+    """
+    trig = np.cos if sigma == -1 else np.sin
+    numerator = abs(trig((alpha + beta) / 2))
+    denominator = abs(trig((alpha - beta) / 2))
+    sign = np.sign((sigma * np.cos(beta) - np.cos(alpha)) * omega)
+    return sign * 2 * np.arctan2(
+        numerator * np.sin(abs(omega) / 2),
+        denominator * np.cos(omega / 2),
+    )
+
+
+class _StableMiuraRFFQM(RFFQM):
+    """Keep upstream marching/rotations; adapt only crease-angle arithmetic."""
+
+    @staticmethod
+    def _calc_angles_right(alpha, beta, sigma, gamma_1):
+        gamma_3 = gamma_1
+        gamma_1 = -sigma * gamma_3
+        gamma_2 = _stable_gamma2(sigma, gamma_1, alpha, beta)
+        return gamma_1, gamma_2, gamma_3, sigma * gamma_2
+
+    @staticmethod
+    def _calc_angles_up(alpha, beta, sigma, gamma_2):
+        gamma_4 = gamma_2
+        gamma_2 = sigma * gamma_4
+        gamma_1 = _stable_gamma2(-sigma, gamma_2, alpha, np.pi - beta)
+        return gamma_1, gamma_2, -sigma * gamma_1, gamma_4
+
+
 class MiuraDemo:
-    """Fixed 4x4 panels, unit crease lengths, sector angle pi/3, sigma=-1.
+    """Uniform 4x4 panels; defaults reproduce the original unit Miura demo.
 
     gamma is the upstream activation parameter (radians), not a common dihedral
     angle for all creases. The last panel stays fixed under uncentered folding.
     """
 
-    def __init__(self):
-        lengths = np.ones(4)
-        with np.errstate(invalid="raise", divide="raise", over="raise"):
-            marching = MarchingAlgorithm(
-                *create_miura_angles(lengths, lengths, np.pi / 3)
-            )
-            dots, indexes = marching.create_dots(lengths, lengths)
-            # Marching has 5x5 vertex sigmas; folding requires a padded 6x6 array.
-            # Only interior entries are used by folding; retain marching's values.
-            sigmas = np.full((6, 6), -1.0)
-            sigmas[:5, :5] = marching.sigmas
-            self._engine = RFFQM(QuadrangleArray(dots, 5, 5), sigmas=sigmas)
+    def __init__(self, a=1.0, b=1.0, alpha=np.pi / 3):
+        parameters = np.asarray([a, b, alpha], dtype=np.float64)
+        if not np.all(np.isfinite(parameters)) or a <= 0 or b <= 0 or not 0 < alpha < np.pi / 2:
+            raise GeometryError("Require finite a, b > 0 and 0 < alpha < pi/2")
+        self.a, self.b, self.alpha = parameters
+        lengths_left = np.full(4, a, dtype=np.float64)
+        lengths_bottom = np.full(4, b, dtype=np.float64)
+        try:
+            with np.errstate(invalid="raise", divide="raise", over="raise"):
+                marching = MarchingAlgorithm(
+                    *create_miura_angles(lengths_left, lengths_bottom, alpha)
+                )
+                dots, indexes = marching.create_dots(lengths_left, lengths_bottom)
+                # Marching has 5x5 sigmas; folding requires a padded 6x6 array.
+                # Only interior entries are used; retain marching's values.
+                sigmas = np.full((6, 6), -1.0)
+                sigmas[:5, :5] = marching.sigmas
+                self._engine = _StableMiuraRFFQM(QuadrangleArray(dots, 5, 5), sigmas=sigmas)
+        except (IncompatibleError, FloatingPointError) as error:
+            raise GeometryError(f"Seed construction: {error}") from error
         self.faces = np.array([
             [indexes[r, c], indexes[r, c + 1],
              indexes[r + 1, c + 1], indexes[r + 1, c]]
@@ -47,12 +91,15 @@ class MiuraDemo:
     def fold(self, gamma):
         if not np.isfinite(gamma) or not 0 <= gamma <= np.pi:
             raise ValueError("gamma must be finite and in [0, pi]")
-        with np.errstate(invalid="raise", divide="raise", over="raise"):
-            raw = self._engine.set_gamma(float(gamma), should_center=False).dots.T
+        try:
+            with np.errstate(invalid="raise", divide="raise", over="raise"):
+                raw = self._engine.set_gamma(float(gamma), should_center=False).dots.T
+        except FloatingPointError as error:
+            raise GeometryError(f"Folding at gamma={gamma!r}: {error}") from error
         if not np.all(np.isfinite(raw)):
-            raise ValueError("Upstream returned nonfinite coordinates")
+            raise GeometryError("Upstream returned nonfinite coordinates")
         vertices = (raw - self.origin) @ self.basis
         if not np.allclose(vertices[self.faces[-1]],
                            self.flat_vertices[self.faces[-1]], rtol=0, atol=1e-12):
-            raise ValueError("The declared anchor panel moved")
+            raise GeometryError("The declared anchor panel moved")
         return vertices.copy()

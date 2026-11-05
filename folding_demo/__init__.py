@@ -1,4 +1,4 @@
-"""Reproducible Miura-ori folding checkpoint (GPL-3.0-only)."""
+"""Miura-ori folding and uniform-footprint optimization (GPL-3.0-only)."""
 
 import os
 from pathlib import Path
