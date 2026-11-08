@@ -2,12 +2,15 @@
 
 from dataclasses import asdict, dataclass
 import math
+from typing import ClassVar
 
 from .geometry import TOLERANCE
 
 
 @dataclass(frozen=True)
 class UniformMiuraConfig:
+    variable_names: ClassVar[tuple] = ("a", "b", "alpha")
+    design_family: ClassVar[str] = "uniform_miura"
     # Entries always follow (a: left boundary, b: bottom boundary, alpha).
     initial: tuple = (1.0, 1.0, math.pi / 3)
     bounds: tuple = ((0.5, 2.0), (0.5, 2.0), (math.radians(30), math.radians(80)))
@@ -24,8 +27,8 @@ class UniformMiuraConfig:
     feasibility_tolerance: float = 1e-6
 
     def __post_init__(self):
-        if len(self.initial) != 3 or len(self.bounds) != 3:
-            raise ValueError("Expected three variables: a, b, alpha")
+        if len(self.initial) != len(self.variable_names) or len(self.bounds) != len(self.variable_names):
+            raise ValueError(f"Expected variables: {self.variable_names}")
         if any(not math.isfinite(x) for x in self.initial):
             raise ValueError("Initial parameters must be finite")
         if any(not (math.isfinite(lo) and math.isfinite(hi) and lo < hi)
@@ -46,7 +49,9 @@ class UniformMiuraConfig:
     def to_dict(self):
         return {
             **asdict(self), "geometry_tolerance": TOLERANCE,
-            "variable_order": ["a", "b", "alpha_radians"],
+            "design_family": self.design_family,
+            "variable_order": [name + "_radians" if name in ("alpha", "delta") else name
+                               for name in self.variable_names],
             "panel_rows": 4, "panel_columns": 4, "sigma_branch": -1,
             "square_centimeters_per_area_unit": self.centimeters_per_unit**2,
             "objective": "folded enclosing rectangle / initial folded enclosing rectangle",
@@ -55,3 +60,31 @@ class UniformMiuraConfig:
             "frame_rule": "flat panel (3,3): origin corner 0; x along 0->1; y toward 3, orthogonalized; z=x cross y",
             "footprint_meaning": "enclosing x/y rectangle in candidate's fixed anchor frame, including empty space",
         }
+
+
+@dataclass(frozen=True)
+class NonuniformMiuraConfig(UniformMiuraConfig):
+    """One controlled angle perturbation; the runner replaces initial with the
+    saved uniform solver return + delta=0 before solving (never rounded).
+    """
+
+    variable_names: ClassVar[tuple] = ("a", "b", "alpha", "delta")
+    design_family: ClassVar[str] = "nonuniform_miura"
+    initial: tuple = (1.0, 1.0, math.pi / 3, 0.0)
+    bounds: tuple = UniformMiuraConfig.bounds + ((math.radians(-5), math.radians(5)),)
+    min_panel_edge: float = 0.5
+    max_panel_edge: float = 2.0
+    min_corner_angle: float = math.radians(30)
+    max_corner_angle: float = math.radians(80)
+
+    def __post_init__(self):
+        super().__post_init__()
+        if not (0 < self.min_panel_edge < self.max_panel_edge < math.inf
+                and 0 < self.min_corner_angle < self.max_corner_angle < math.pi / 2):
+            raise ValueError("Require positive edge limits and acute corner-angle limits")
+
+    def to_dict(self):
+        return {**super().to_dict(),
+                "boundary_adjustment": "fresh angles_bottom[:, 1] += delta (both entries)",
+                "feature_angle": "min(theta, pi-theta) at every flat panel corner",
+                "feature_normalization": "value/minimum - 1 and 1 - value/maximum"}

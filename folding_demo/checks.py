@@ -4,10 +4,30 @@ import json
 
 import numpy as np
 
-from .adapter import MiuraDemo
-from .geometry import GeometryError, TOLERANCE, check_geometry, projected_dimensions
+from .adapter import MiuraDemo, RFFQM
+from .geometry import GeometryError, TOLERANCE, check_geometry, panel_distances, projected_dimensions
 
 CHECK_ANGLES = np.unique(np.r_[np.linspace(0, np.pi, 17), 1e-6, np.pi - 1e-6])
+
+
+def compare_upstream_interior(model):
+    """Check adapter arithmetic against the intact pinned engine away from endpoints."""
+    original = RFFQM(model._engine.initial_dots.copy(), sigmas=model._engine.sigmas.copy())
+    scale = panel_distances(model.flat_vertices, model.faces)[:, 4:].max()
+    records = []
+    for gamma in (0.15, 0.7, np.pi / 2, 2.8):
+        try:
+            with np.errstate(invalid="raise", divide="raise", over="raise"):
+                raw = original.set_gamma(gamma, should_center=False).dots.T
+        except FloatingPointError as error:
+            raise GeometryError(f"Upstream comparison at gamma={gamma}: {error}") from error
+        reference = (raw - model.origin) @ model.basis
+        error = float(np.max(np.abs(model.fold(gamma) - reference)) / scale)
+        if not np.isfinite(error) or error > TOLERANCE:
+            raise GeometryError(f"Adapter/upstream mismatch at gamma={gamma}: {error}")
+        records.append({"gamma_radians": float(gamma), "max_scaled_coordinate_error": error})
+    return {"passed": True, "tolerance": TOLERANCE, "states": records,
+            "max_scaled_coordinate_error": max(r["max_scaled_coordinate_error"] for r in records)}
 
 
 def validate_demo(model):
@@ -35,7 +55,7 @@ def validate_demo(model):
     repeat_error = float(np.max(np.abs(partial - repeated)))
     if repeat_error > TOLERANCE:
         raise GeometryError("Folding depends on call history")
-    return {
+    report = {
         "passed": True,
         "panel_count": len(model.faces),
         "angle_count": len(records),
@@ -48,6 +68,9 @@ def validate_demo(model):
         "states": records,
         "collision_status": "not screened; endpoint stacking allowed in zero-thickness model",
     }
+    if model.delta != 0:
+        report["upstream_interior_agreement"] = compare_upstream_interior(model)
+    return report
 
 
 def main():

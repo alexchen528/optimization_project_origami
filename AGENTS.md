@@ -1,26 +1,42 @@
 # Origami optimization course project
 
-Read `docs/` before changing the formulation. The current milestone implements
-the optimized uniform-Miura baseline on a fixed 4x4 quadrilateral-panel mesh.
-Nonuniform patterns, random-search comparisons, and collision screening come
-later. Keep code small and readable for an MS optimization student.
+Read `docs/` before changing the formulation. The current milestone adds one
+controlled nonuniform boundary-angle adjustment to the optimized uniform-Miura
+baseline on a fixed 4x4 quadrilateral-panel mesh. Random-search comparisons and
+collision screening come later. Keep code small and readable for an MS student.
 
 Optimize uniform left-boundary length `a`, bottom-boundary length `b`, and base
 sector angle `alpha` passed to `create_miura_angles`, retaining the Miura branch.
 Initial `(a,b,alpha)=(1,1,pi/3)`; length bounds `[0.5,2]`, angle bounds `[30,80]`
 degrees. Keep requirements, bounds, initial guess, units, and solver settings in
-`folding_demo/config.py:UniformMiuraConfig`. All calculations use float64 and
+`folding_demo/config.py` (`UniformMiuraConfig` and `NonuniformMiuraConfig`).
+Nonuniform adds `delta` in [-5,+5] degrees: create fresh boundary arrays with
+`create_miura_angles`, then apply exactly `angles_bottom[:,1] += delta` to both
+entries of the second column before marching. Delta=0 must reproduce uniform
+geometry and measurements. Reuse the fixed Miura branch. The nonuniform runner
+loads the full-precision uniform **solver returned point**, re-evaluates it with
+current code, and starts there with delta=0. Do not use the archived selection
+or rounded parameters as the baseline. All calculations use float64 and
 radians in normalized units: 1 length unit = 10 cm; 1 area unit = 100 cm².
 
 Minimize the fully folded enclosing projected rectangle area at exactly
 `gamma=pi`, with deployed width >= 4 and length >= 3 at `gamma=pi/2`, and material
 area <= 16. Upstream `gamma` is an activation parameter, not every crease's
 dihedral angle. Never replace pi with a partial fold. Material area sums panels;
-cross-check it against `16*a*b*sin(alpha)` for this uniform family.
+cross-check it against `16*a*b*sin(alpha)` only for uniform designs (delta=0).
+Independently check material area using shoelace areas of the flat panel polygons.
+For nonuniform designs, constrain every resulting flat panel edge to [0.5,2]
+and every acute-equivalent corner angle `min(theta,pi-theta)` to [30,80] degrees.
+Do not infer interior feature compliance from the boundary-variable bounds.
+Require convex, nondegenerate panels before interpreting corner angles.
 
 Use SLSQP with numerical derivatives, explicit bounds, objective divided by the
 initial footprint, and dimensionless inequalities >= 0: `width/4-1`,
 `length/3-1`, `1-area/16`. Defaults: maxiter 200, ftol 1e-9, eps 1e-6.
+For each nonuniform flat feature v add `v/minimum-1`, `1-v/maximum` >= 0.
+Supply all 259 inequalities (3 original + 128 edge + 128 corner margins);
+shared panel edges may appear twice. Record every physical and normalized margin
+and include feature violations in the archive and convergence history.
 Independent feasibility tolerance is 1e-6 on normalized constraints and bounds;
 bound margins divide by their interval widths. Geometry tolerance stays 1e-10.
 Cache only exact parameter keys, retaining finite-difference perturbations.
@@ -43,6 +59,8 @@ including explicit marching/folding sigma-array conventions. The adapter's
 equivalent half-angle atan2 relation fixes demonstrated endpoint cancellation
 without changing the branch, endpoint, upstream code, or tolerance; see
 `docs/Uniform-Miura-Baseline.md` before changing that arithmetic.
+Its use for nonzero delta is checked against the original engine at representative
+interior folding angles; preserve this check when extending the family.
 
 Validate four edges and both diagonals against each flat seed, plus planarity,
 with dimensionless tolerance 1e-10. Archive all valid evaluations numerically
@@ -61,12 +79,16 @@ conda run -n origami python -m pip check
 conda run -n origami python -m folding_demo
 conda run -n origami python -m folding_demo.checks
 conda run -n origami python -m folding_demo.optimize
+conda run -n origami python -m folding_demo.optimize_nonuniform
 conda run -n origami python -m pytest -q
 ```
 
 Keep original demo artifacts under `outputs/`; optimization artifacts go under
 `outputs/uniform_miura/`: JSON report, true callback CSV, convergence/comparison
 figures, and NPZ coordinates/connectivity for initial and selected designs.
+Nonuniform artifacts go separately under `outputs/nonuniform_miura/`; compare
+the re-evaluated optimized uniform baseline with the selected nonuniform flat
+crease patterns and folded footprints, and report the material tradeoff.
 Record versions and counts. Failure reports must remain honest even when a
 feasible archive fallback exists. Run focused regression/invariance/failure
 tests and preserve vendored checksum tests when extending the implementation.

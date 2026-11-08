@@ -53,24 +53,31 @@ class _StableMiuraRFFQM(RFFQM):
 
 
 class MiuraDemo:
-    """Uniform 4x4 panels; defaults reproduce the original unit Miura demo.
+    """4x4 Miura family; delta perturbs both angles in bottom column 1.
 
+    delta=0 reproduces the original uniform geometry and demo defaults.
     gamma is the upstream activation parameter (radians), not a common dihedral
     angle for all creases. The last panel stays fixed under uncentered folding.
     """
 
-    def __init__(self, a=1.0, b=1.0, alpha=np.pi / 3):
-        parameters = np.asarray([a, b, alpha], dtype=np.float64)
+    def __init__(self, a=1.0, b=1.0, alpha=np.pi / 3, delta=0.0):
+        parameters = np.asarray([a, b, alpha, delta], dtype=np.float64)
         if not np.all(np.isfinite(parameters)) or a <= 0 or b <= 0 or not 0 < alpha < np.pi / 2:
             raise GeometryError("Require finite a, b > 0 and 0 < alpha < pi/2")
-        self.a, self.b, self.alpha = parameters
+        self.a, self.b, self.alpha, self.delta = parameters
         lengths_left = np.full(4, a, dtype=np.float64)
         lengths_bottom = np.full(4, b, dtype=np.float64)
         try:
             with np.errstate(invalid="raise", divide="raise", over="raise"):
-                marching = MarchingAlgorithm(
-                    *create_miura_angles(lengths_left, lengths_bottom, alpha)
+                angles_left, angles_bottom = create_miura_angles(
+                    lengths_left, lengths_bottom, alpha
                 )
+                # Fresh arrays for every candidate; never mutate cached boundaries.
+                angles_bottom = angles_bottom.copy()
+                angles_bottom[:, 1] += delta
+                marching = MarchingAlgorithm(angles_left, angles_bottom)
+                if not np.all(marching.sigmas[1:4, 1:4] == -1):
+                    raise GeometryError("Marching changed the prescribed Miura branch")
                 dots, indexes = marching.create_dots(lengths_left, lengths_bottom)
                 # Marching has 5x5 sigmas; folding requires a padded 6x6 array.
                 # Only interior entries are used; retain marching's values.

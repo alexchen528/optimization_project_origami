@@ -3,17 +3,60 @@
 import numpy as np
 
 from .adapter import MiuraDemo
-from .config import UniformMiuraConfig
+from .config import NonuniformMiuraConfig, UniformMiuraConfig
 from .geometry import (
-    GeometryError, TOLERANCE, check_geometry, material_area, panel_distances,
-    projected_dimensions,
+    GeometryError, TOLERANCE, check_geometry, flat_polygon_areas, material_area,
+    panel_corner_angles, panel_distances, projected_dimensions,
 )
 
 
 def parameters_dict(x):
-    a, b, alpha = map(float, x)
-    return {"a": a, "b": b, "alpha_radians": alpha,
-            "alpha_degrees": float(np.rad2deg(alpha))}
+    a, b, alpha = map(float, x[:3])
+    result = {"a": a, "b": b, "alpha_radians": alpha,
+              "alpha_degrees": float(np.rad2deg(alpha))}
+    if len(x) == 4:
+        result.update(delta_radians=float(x[3]), delta_degrees=float(np.rad2deg(x[3])))
+    return result
+
+
+def parameters_vector(parameters):
+    """Recover engine arguments without rounding or converting through degrees."""
+    x = (parameters["a"], parameters["b"], parameters["alpha_radians"])
+    return x + (parameters["delta_radians"],) if "delta_radians" in parameters else x
+
+
+def flat_features(vertices, faces):
+    edges = panel_distances(vertices, faces)[:, :4]
+    angles = panel_corner_angles(vertices, faces)
+    acute = np.minimum(angles, np.pi - angles)
+    return {
+        "edge_lengths": edges.tolist(), "corner_angles_radians": angles.tolist(),
+        "acute_corner_angles_radians": acute.tolist(),
+        "minimum_edge_length": float(edges.min()), "maximum_edge_length": float(edges.max()),
+        "minimum_acute_corner_angle_degrees": float(np.rad2deg(acute.min())),
+        "maximum_acute_corner_angle_degrees": float(np.rad2deg(acute.max())),
+    }
+
+
+def feature_constraints(features, config):
+    """Explicit lower/upper margins for all 64 edges and 64 panel corners.
+
+    Shared edges appear for each incident panel; enforcing both is harmless.
+    Physical margins use length units or radians. Normalized margins are >= 0.
+    """
+    physical, normalized = {}, {}
+    for kind, key, low, high in (
+        ("edge", "edge_lengths", config.min_panel_edge, config.max_panel_edge),
+        ("corner", "acute_corner_angles_radians", config.min_corner_angle, config.max_corner_angle),
+    ):
+        for panel, values in enumerate(features[key]):
+            for corner, value in enumerate(values):
+                name = f"panel_{panel}_{kind}_{corner}"
+                physical[f"{name}_lower"] = value - low
+                physical[f"{name}_upper"] = high - value
+                normalized[f"{name}_lower"] = value / low - 1
+                normalized[f"{name}_upper"] = 1 - value / high
+    return physical, normalized
 
 
 def evaluate_design(x, config=None):
@@ -25,8 +68,8 @@ def evaluate_design(x, config=None):
     """
     config = config or UniformMiuraConfig()
     x = np.asarray(x, dtype=np.float64)
-    if x.shape != (3,):
-        raise ValueError("Expected a, b, alpha as a three-element vector")
+    if x.shape != (len(config.variable_names),):
+        raise ValueError(f"Expected parameters {config.variable_names}")
     if not np.all(np.isfinite(x)):
         return {"parameters": None, "geometry_valid": False,
                 "numerically_feasible": False, "failure_reason": "Nonfinite parameters",
@@ -56,11 +99,23 @@ def evaluate_design(x, config=None):
                for d in dimensions.values()):
             raise GeometryError("Degenerate projected rectangle")
         area = material_area(model.flat_vertices, model.faces)
-        analytic_area = float(16 * x[0] * x[1] * np.sin(x[2]))
-        area_error = abs(area - analytic_area) / analytic_area
-        stage = "analytic material-area cross-check"
-        if not np.isfinite(area) or area_error > TOLERANCE:
-            raise GeometryError(f"Relative material-area disagreement: {area_error}")
+        stage = "flat polygon material-area cross-check"
+        polygon_areas = flat_polygon_areas(model.flat_vertices, model.faces)
+        polygon_area = float(polygon_areas.sum())
+        if not np.isfinite(area) or not np.isfinite(polygon_area) or np.any(polygon_areas <= 0):
+            raise GeometryError("Nonpositive or nonfinite flat panel area")
+        polygon_error = abs(area - polygon_area) / polygon_area
+        if polygon_error > TOLERANCE:
+            raise GeometryError(f"Relative polygon material-area disagreement: {polygon_error}")
+        analytic_area, area_error = None, None
+        if len(x) == 3 or x[3] == 0:
+            stage = "analytic uniform material-area cross-check"
+            analytic_area = float(16 * x[0] * x[1] * np.sin(x[2]))
+            area_error = abs(area - analytic_area) / analytic_area
+            if area_error > TOLERANCE:
+                raise GeometryError(f"Relative material-area disagreement: {area_error}")
+        stage = "flat panel features"
+        features = flat_features(model.flat_vertices, model.faces)
     except GeometryError as error:
         result["failure_reason"] = f"{stage}: {error}"
         return result
@@ -72,8 +127,15 @@ def evaluate_design(x, config=None):
         "deployed_length": length / config.min_length - 1,
         "material_area": 1 - area / config.max_material_area,
     }
+    margins = {"deployed_width": width - config.min_width,
+               "deployed_length": length - config.min_length,
+               "material_area": config.max_material_area - area}
+    if isinstance(config, NonuniformMiuraConfig):
+        feature_margins, feature_normalized = feature_constraints(features, config)
+        margins.update(feature_margins)
+        constraints.update(feature_normalized)
     bounds = {}
-    for name, value, (lo, hi) in zip(("a", "b", "alpha"), x, config.bounds):
+    for name, value, (lo, hi) in zip(config.variable_names, x, config.bounds):
         bounds[f"{name}_lower"] = float((value - lo) / (hi - lo))
         bounds[f"{name}_upper"] = float((hi - value) / (hi - lo))
     violation = max(0.0, -min(*constraints.values(), *bounds.values()))
@@ -82,14 +144,16 @@ def evaluate_design(x, config=None):
         "numerically_feasible": violation <= config.feasibility_tolerance,
         "measurements": {"deployed": dimensions["deployed"],
                          "folded": dimensions["folded"],
-                         "material_area": area, "analytic_material_area": analytic_area},
-        "constraint_margins": {"deployed_width": width - config.min_width,
-                               "deployed_length": length - config.min_length,
-                               "material_area": config.max_material_area - area},
+                         "material_area": area, "analytic_material_area": analytic_area,
+                         "polygon_material_area": polygon_area,
+                         "flat_panel_polygon_areas": polygon_areas.tolist(),
+                         "flat_mesh_features": features},
+        "constraint_margins": margins,
         "normalized_constraints": constraints,
         "normalized_bound_margins": bounds,
         "max_normalized_violation": float(violation),
         "residuals": {"states": residuals, "scaled_endpoint_plane_distances": plane_errors,
-                      "relative_material_area_error": float(area_error)},
+                      "relative_material_area_error": area_error,
+                      "relative_polygon_area_error": float(polygon_error)},
     })
     return result

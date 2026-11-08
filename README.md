@@ -1,9 +1,9 @@
-# Uniform Miura folded-footprint optimization
+# Miura folded-footprint optimization
 
 CMU optimization course project: a reproducible 4-by-4 rigid-panel folding demo
-and a constrained SLSQP baseline for a **uniform Miura pattern**. The demo remains
-available with its original defaults. Nonuniform designs, random-search
-comparisons, and collision screening are subsequent milestones.
+and constrained SLSQP optimization of uniform Miura and one controlled nonuniform
+boundary-angle perturbation. The demo and optimized uniform baseline remain
+available. Random-search comparisons and collision screening come later.
 
 ## Environment and commands
 
@@ -28,6 +28,7 @@ In VS Code, select the `origami` interpreter.
 conda run -n origami python -m folding_demo
 conda run -n origami python -m folding_demo.checks
 conda run -n origami python -m folding_demo.optimize
+conda run -n origami python -m folding_demo.optimize_nonuniform
 conda run -n origami python -m pytest -q
 ```
 
@@ -36,7 +37,7 @@ directory. No GUI, full upstream installation, editable install, or runtime
 network access is required. Numerical results are deterministic; PNG/NPZ bytes
 can differ across platforms or library versions.
 
-## Formulation and configuration
+## Uniform formulation and configuration
 
 The mesh always has 16 quadrilateral panels and 25 vertices, with the existing
 Miura mountain-valley branch (`sigma=-1`). Optimize three continuous variables:
@@ -171,6 +172,116 @@ Optimization writes to `outputs/uniform_miura/` by default:
 
 The original demo still writes `outputs/miura_states.png`, `miura_states.npz`,
 and `miura_report.json`. Both commands accept `--output-dir PATH`.
+
+## Nonuniform boundary-angle milestone
+
+The research question is whether one controlled change to boundary sector angles
+can improve on optimized uniform Miura while meeting the same deployed-size and
+material requirements. Keep `a`, `b`, and `alpha` with their existing bounds, and
+add `delta` in **[-5, +5] degrees** (radians internally). Each candidate starts with
+fresh boundary arrays from `create_miura_angles`, then applies exactly:
+
+```python
+angles_bottom[:, 1] += delta
+```
+
+Both entries of the second column receive the same adjustment. Marching determines
+the interior geometry; interior lengths are not assumed to equal `a` and `b`.
+`delta=0` reproduces the uniform geometry and measurements. All interior marching
+sigmas must retain the prescribed Miura branch. Every design uses its own flat
+last-panel frame under the same construction rule.
+
+`NonuniformMiuraConfig` in `folding_demo/config.py` inherits the requirements,
+units, solver settings, and tolerances. It adds limits on **every resulting flat
+panel edge** and **every resulting flat panel corner**:
+
+- Edge length in `[0.5, 2.0]`.
+- Acute-equivalent corner angle `q = min(theta, pi-theta)` in `[30, 80]` degrees.
+
+For each measured feature `v`, supply `v/minimum - 1 >= 0` and
+`1 - v/maximum >= 0` to SLSQP. This gives 259 inequalities: 3 original requirements,
+128 edge margins, and 128 corner margins. Shared edges appear for both incident
+panels. Convexity/nondegeneracy is checked before interpreting interior angles.
+Physical margins and every individual normalized margin are saved, along with
+all edge lengths and corner angles. Feature violations are included in feasibility,
+the archive acceptance rule, history, and convergence plot.
+
+Material usage is the actual sum of panel areas from 3D triangle measurements,
+independently cross-checked with shoelace areas of the flat panel polygons.
+`16*a*b*sin(alpha)` remains a check only at `delta=0`; the nonuniform report sets
+that analytic proxy to null. No proxy is used as the nonuniform material constraint.
+
+Run the uniform optimization first if its saved report is absent, then:
+
+```sh
+conda run -n origami python -m folding_demo.optimize_nonuniform
+```
+
+The command reads the full-precision **solver returned point** from
+`outputs/uniform_miura/report.json`, re-evaluates it and its 19-state folding path,
+and starts the four-variable solve there with `delta=0`. It never uses rounded
+displayed parameters, old saved measurements, or the uniform archive selection
+as the baseline. A missing/failed/infeasible baseline is diagnosed explicitly.
+The numerical runner, exact-key cache, feasible archive, final independent
+rebuild, and failure handling are shared with the uniform solver.
+
+The observed run on November 8, 2026 converged in 9 iterations and 45 unique design
+evaluations with no geometry failures. These measurements are observations, not
+optimization targets or assertions of a particular optimum:
+
+| Quantity | Re-evaluated uniform solver return | Selected nonuniform candidate |
+|---|---:|---:|
+| `a` | 0.500000000 | 0.514475634 |
+| `b` | 1.534351790 | 1.426593395 |
+| `alpha` (degrees) | 58.659327543 | 69.401852971 |
+| `delta` (degrees) | 0 | 5 |
+| Deployed width | 4.564015862 | 5.139118592 |
+| Deployed length | 3.000000000 | 2.999997665 |
+| Material area | 10.483794014 | 11.351147224 |
+| Folded rectangle area | 1.099471052 | 1.035691857 |
+| Flat edge range | [0.500000, 1.534352] | [0.500000047, 1.612809524] |
+| Acute corner range (degrees) | [58.659328, 58.659328] | [69.401853, 74.401853] |
+
+The measured footprint is **0.063779195 area units smaller (5.80%)**, using
+**0.867353210 more material area units (8.27%)**, within the same material cap 16.
+The deployed-length constraint, `delta` upper bound, and four unique interior
+edges at their lower feature limit are active (eight panel-edge incidences at
+vertex-grid column 2). No corner-angle feature limit is active. The `a` lower
+parameter bound is no longer active.
+
+The selected archive point is a derivative probe with normalized deployed-length
+violation `7.78e-7`, below the independent `1e-6` acceptance tolerance. Its raw
+length shortfall of `2.33e-6` is reported unchanged. SLSQP's returned point is
+saved separately: folded area `1.035692560`, deployed length `2.999999999785`,
+maximum normalized violation `7.16e-11`. Solver success, numerical feasibility,
+geometry validity, and improvement remain separate assessments.
+
+The selected candidate passes a fresh evaluation of all requirements, bounds,
+edges, and corners, plus the existing 19-angle folding-path validation with exact
+endpoints. Its maximum rigidity/planarity residual is below `6.5e-15` against
+tolerance `1e-10`. At four representative interior folding angles, its stable
+adapter coordinates agree with the unmodified upstream engine within scaled
+error `7.3e-15`; this comparison is also recorded in its path-validation report.
+
+New outputs go to **`outputs/nonuniform_miura/`**, leaving the saved uniform
+baseline available: `report.json`, true callback `history.csv`, `convergence.png`,
+and `comparison.png` with uniform/nonuniform flat crease patterns and folded
+footprints side by side, including material usage. `initial_coordinates.npz`
+contains the re-evaluated uniform baseline, and `selected_coordinates.npz`
+contains the selected nonuniform design; both include flat/deployed/folded
+coordinates, cyclic faces, frame metadata, and `parameters_a_b_alpha_delta`.
+The JSON includes the baseline's source, current measurements/path validation,
+all feature margins, active constraints, comparison deltas, runtime versions,
+and counts. CLI options include `--uniform-report`, `--output-dir`, `--maxiter`,
+`--ftol`, and `--eps`.
+
+For programmatic evaluation use `evaluate_design((a,b,alpha,delta),
+NonuniformMiuraConfig())`; `optimize_nonuniform(config, uniform_report)` always
+replaces the initial guess with the saved uniform solver return plus zero delta.
+See `docs/Nonuniform-Miura-Milestone.md` for the milestone record. The 52-test suite
+includes zero-delta equivalence, nonzero folding/upstream agreement, interior
+feature violations, polygon-area checks, independent final acceptance, exact
+delta cache keys, exports, and honest failure handling.
 
 ## Scope, engine, and attribution
 

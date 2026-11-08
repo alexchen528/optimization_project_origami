@@ -2,6 +2,11 @@
 
 Prepared for Alex Chen, 18-661 Optimization, November 1, 2026.
 
+Milestone update (November 8, 2026): one controlled nonuniform boundary-angle
+adjustment is implemented and compared with the re-evaluated optimized uniform
+solver return; see `Nonuniform-Miura-Milestone.md`. Random-search comparisons,
+multiple budgets/starts, and sampled collision screening remain later work.
+
 Milestone update (November 5, 2026): the folding demo and optimized uniform-Miura
 baseline are implemented. The current three-variable formulation, numerical
 endpoint adaptation, validation, and acceptance rules are recorded in

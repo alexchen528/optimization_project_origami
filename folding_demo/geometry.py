@@ -78,3 +78,36 @@ def material_area(vertices, faces):
         np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1)
         + np.linalg.norm(np.cross(p[:, 2] - p[:, 0], p[:, 3] - p[:, 0]), axis=1)
     ))
+
+
+def panel_corner_angles(vertices, faces):
+    """All four interior angles of each convex, cyclic panel, in radians.
+
+    Reject concave/degenerate polygons rather than treating a reflex corner as
+    its smaller supplementary angle. Planarity is checked separately.
+    """
+    p = np.asarray(vertices)[faces]
+    toward_previous = np.roll(p, 1, axis=1) - p
+    toward_next = np.roll(p, -1, axis=1) - p
+    normals = np.cross(toward_next, toward_previous)
+    orientation = np.einsum("fci,fi->fc", normals, normals[:, 0])
+    if np.any(orientation <= 0):
+        raise GeometryError("Corner angles require convex, nondegenerate panels")
+    return np.arctan2(
+        np.linalg.norm(normals, axis=2),
+        np.einsum("fci,fci->fc", toward_previous, toward_next),
+    )
+
+
+def flat_polygon_areas(vertices, faces):
+    """Independent shoelace areas of cyclic polygons in the flat anchor plane."""
+    if not np.all(np.isfinite(vertices)):
+        raise GeometryError("Nonfinite flat polygon coordinates")
+    scale = panel_distances(vertices, faces)[:, 4:].max()
+    if np.max(np.abs(vertices[:, 2])) > TOLERANCE * scale:
+        raise GeometryError("Polygon area cross-check requires the flat x/y plane")
+    p = np.asarray(vertices)[faces, :2]
+    p = p - p[:, :1]  # Local coordinates reduce cancellation in the shoelace sum.
+    following = np.roll(p, -1, axis=1)
+    return 0.5 * np.abs(np.sum(p[:, :, 0] * following[:, :, 1]
+                               - p[:, :, 1] * following[:, :, 0], axis=1))

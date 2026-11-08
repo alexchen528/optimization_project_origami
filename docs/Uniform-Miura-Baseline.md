@@ -1,5 +1,11 @@
 # Uniform-Miura baseline milestone
 
+Status update (November 8, 2026): the controlled nonuniform angle milestone is
+implemented in `Nonuniform-Miura-Milestone.md`. This document preserves the
+original uniform baseline formulation and observations. The adapter arithmetic
+described below has also been checked for the new nonzero-delta family against
+the unchanged upstream engine at representative interior folding angles.
+
 Implemented November 5, 2026. This milestone advances the completed folding demo
 to a three-variable, single-start uniform-Miura SLSQP baseline. The broader
 research plan in `Origami-Project-Scoped-Plan.md` remains future work: nonuniform

@@ -14,7 +14,7 @@ from scipy.optimize import minimize
 from .adapter import MiuraDemo, UPSTREAM_COMMIT
 from .checks import validate_demo
 from .config import UniformMiuraConfig
-from .evaluate import evaluate_design, parameters_dict
+from .evaluate import evaluate_design, parameters_dict, parameters_vector
 from .geometry import GeometryError
 
 FAILURE_OBJECTIVE = 1e6
@@ -49,18 +49,18 @@ def _footprint(evaluation):
     return evaluation["measurements"]["folded"]["projected_rectangle_area"]
 
 
-def optimize_uniform(config=None):
-    """Return a JSON-ready report, including solver failures and archive fallback.
+def optimize_design(config):
+    """Shared small SLSQP runner, including failures and feasible archive fallback.
 
     The selected design is the lowest-area valid, numerically feasible evaluation
     seen (including the seed and finite-difference probes), not necessarily the
     solver's returned point. Rebuild it without the cache and validate its path.
     """
-    config = config or UniformMiuraConfig()
     started = time.perf_counter()
     evaluate = EvaluationCache(config)
     initial = evaluate(config.initial)
     reference = _footprint(initial) if initial["geometry_valid"] else None
+    constraint_count = len(initial["normalized_constraints"]) if initial["geometry_valid"] else 0
     history = []
 
     def record(x, source):
@@ -87,7 +87,7 @@ def optimize_uniform(config=None):
     def inequalities(x):
         e = evaluate(x)
         return (np.array(list(e["normalized_constraints"].values()), dtype=np.float64)
-                if e["geometry_valid"] else np.full(3, FAILURE_CONSTRAINT))
+                if e["geometry_valid"] else np.full(constraint_count, FAILURE_CONSTRAINT))
 
     if initial["geometry_valid"]:
         result = minimize(
@@ -113,10 +113,10 @@ def optimize_uniform(config=None):
     if evaluate.archive:
         best = min(evaluate.archive, key=_footprint)
         p = best["parameters"]
-        selected = evaluate_design((p["a"], p["b"], p["alpha_radians"]), config)
+        selected = evaluate_design(parameters_vector(p), config)
         if selected["geometry_valid"]:
             try:
-                validation = validate_demo(MiuraDemo(p["a"], p["b"], p["alpha_radians"]))
+                validation = validate_demo(MiuraDemo(*parameters_vector(p)))
             except GeometryError as error:
                 validation = {"passed": False, "reason": str(error)}
         else:
@@ -182,10 +182,15 @@ def optimize_uniform(config=None):
     }
 
 
+def optimize_uniform(config=None):
+    """Preserve the original three-variable entry point and defaults."""
+    return optimize_design(config or UniformMiuraConfig())
+
+
 def save_outputs(report, output_dir):
     """Write even unsuccessful solves; only export designs with valid geometry."""
     # Plot imports remain outside the numerical optimization path.
-    from .optimization_plots import save_comparison, save_convergence
+    from .optimization_plots import save_comparison, save_convergence, save_crease_comparison
 
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "report.json").write_text(
@@ -204,16 +209,20 @@ def save_outputs(report, output_dir):
             (output_dir / f"{name}_coordinates.npz").unlink(missing_ok=True)
             continue
         p = evaluation["parameters"]
-        model = MiuraDemo(p["a"], p["b"], p["alpha_radians"])
+        model = MiuraDemo(*parameters_vector(p))
         designs[name] = {"flat": model.flat_vertices,
                          "deployed": model.fold(np.pi / 2), "folded": model.fold(np.pi),
                          "faces": model.faces, "frame_origin_world": model.origin,
                          "frame_basis_columns_world": model.basis}
+        parameter_key = "parameters_a_b_alpha_delta" if "delta_radians" in p else "parameters_a_b_alpha"
         np.savez(output_dir / f"{name}_coordinates.npz", **designs[name],
-                 parameters_a_b_alpha=np.array([p["a"], p["b"], p["alpha_radians"]]),
+                 **{parameter_key: np.array(parameters_vector(p))},
                  gamma_radians=np.array([0, np.pi / 2, np.pi]))
     if designs:
-        save_comparison(designs, report, output_dir / "comparison.png")
+        if report["configuration"]["design_family"] == "nonuniform_miura":
+            save_crease_comparison(designs, report, output_dir / "comparison.png")
+        else:
+            save_comparison(designs, report, output_dir / "comparison.png")
     else:
         (output_dir / "comparison.png").unlink(missing_ok=True)
 
