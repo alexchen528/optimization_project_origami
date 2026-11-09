@@ -3,8 +3,9 @@
 Read `docs/` before changing the formulation. The current milestone adds one
 controlled nonuniform boundary-angle adjustment to the optimized uniform-Miura
 baseline on a fixed 4x4 quadrilateral-panel mesh. Sampled self-collision screening
-is a standalone post-optimization diagnostic; random-search comparisons and
-broader experiments come later. Keep code small and readable for an MS student.
+is a standalone post-optimization diagnostic. A matched-budget SLSQP/random-search
+benchmark is implemented at material cap 16; tighter caps and broader experiments
+come later. Keep code small and readable for an MS student.
 
 Optimize uniform left-boundary length `a`, bottom-boundary length `b`, and base
 sector angle `alpha` passed to `create_miura_angles`, retaining the Miura branch.
@@ -84,6 +85,7 @@ conda run -n origami python -m folding_demo.checks
 conda run -n origami python -m folding_demo.optimize
 conda run -n origami python -m folding_demo.optimize_nonuniform
 conda run -n origami python -m folding_demo.screen_collisions
+conda run -n origami python -m folding_demo.benchmark
 conda run -n origami python -m pytest -q
 ```
 
@@ -108,3 +110,21 @@ numerical ambiguity inconclusive, and recheck flagged pairs nearby. Write separa
 counts, events/failures, input hashes, and first-flag plots (if any) under
 `outputs/collision_screen/`. See `docs/Sampled-Collision-Screen.md`. Limit every
 conclusion to the sampled ideal zero-thickness states.
+
+The standalone benchmark (`docs/Matched-Budget-Benchmark.md`) runs default
+nonuniform SLSQP once and matches each random trial to its actual count of
+distinct searched designs, including start, finite-difference probes, infeasible
+points, and failed geometry. Exact cache keys determine distinctness; setup and
+final verification are separate. Each trial uses default_rng seeds 0–19, the same
+full-precision uniform start with delta=0 as its first evaluation, then independent
+uniform box draws until the matched budget is filled. Keep material cap 16 and
+all current constraints/tolerances. Rank searched numerically feasible candidates
+by area, independently evaluate/path-validate/screen in order, and select the first
+passing candidate under identical rules for both methods. Report no passing
+candidate explicitly. Save settings, counts, solver status, selections, and times
+under `outputs/benchmark/`, keeping earlier reports read-only. Plot best numerical
+feasibility by distinct evaluation order, including the start, rather than callback
+iterations; label screened final results separately. Preserve the original
+callback history too. Never reuse a verification result across trials without
+changing and documenting the experiment. Do not claim general superiority from
+this single-start, fixed-budget empirical comparison.

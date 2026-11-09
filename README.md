@@ -4,7 +4,8 @@ CMU optimization course project: a reproducible 4-by-4 rigid-panel folding demo
 and constrained SLSQP optimization of uniform Miura and one controlled nonuniform
 boundary-angle perturbation. The demo and optimized uniform baseline remain
 available. A standalone sampled self-collision diagnostic checks the two saved
-optimized designs. Random-search comparisons and broader experiments come later.
+optimized designs. A matched-budget benchmark compares nonuniform SLSQP with 20
+seeded uniform random searches at the current material cap 16.
 
 ## Environment and commands
 
@@ -31,6 +32,7 @@ conda run -n origami python -m folding_demo.checks
 conda run -n origami python -m folding_demo.optimize
 conda run -n origami python -m folding_demo.optimize_nonuniform
 conda run -n origami python -m folding_demo.screen_collisions
+conda run -n origami python -m folding_demo.benchmark
 conda run -n origami python -m pytest -q
 ```
 
@@ -331,9 +333,82 @@ panel-highlight plot for each affected design. Failures and ambiguity remain
 visible in the overall result. CLI overrides are `--uniform-report`,
 `--nonuniform-report`, and `--output-dir`.
 
-The 69-test suite includes collision/contact fixtures, shared-edge/shared-vertex
+Collision tests include contact fixtures, shared-edge/shared-vertex
 cases, neighboring overlap before and at the exact endpoint, tolerance ambiguity,
 nearby rechecks, failure visibility, read-only input handling, and plot export.
+
+## Matched-budget benchmark at material cap 16
+
+```sh
+conda run -n origami python -m folding_demo.benchmark
+```
+
+This standalone command runs the default nonuniform SLSQP solve once and uses
+its actual **distinct search-design evaluation count**, N, as the per-trial
+random-search budget. The observed N is **45**. Cache insertion order records
+the common start, finite-difference probes, infeasible designs, and geometry
+failures; repeated exact parameter keys do not consume another attempt. Setup,
+the optimizer's normal final validation, and benchmark final verification have
+separate counts/timings and do not increase N.
+
+Each of 20 independent `numpy.random.default_rng(seed)` trials, seeds 0 through
+19, first evaluates the full-precision optimized uniform solver return with
+delta=0, then draws 44 distinct independent uniform points in the same four-variable
+box. Invalid/infeasible draws consume budget. Requirements, all 259 inequalities,
+bounds, tolerances, and material cap 16 are identical to SLSQP. Duplicate draws
+would be recorded and resampled to reach N distinct designs.
+
+For each method/trial, rank its numerically feasible searched candidates by
+folded area. Independently rebuild and evaluate each candidate in that order,
+validate the 19-state path, and run the existing 361-state, 120-pair-per-state
+collision screen. Select the first candidate with feasible geometry/constraints
+and no collision, unexpected-contact, or inconclusive screen flags. The baseline
+receives the same independent verification. Verification is performed afresh
+for every run, including repeated selections of the common start. No previous
+optimization or collision result is used as a verification shortcut.
+
+| Screened result | Folded area | Material area |
+|---|---:|---:|
+| Optimized uniform baseline | 1.099471052 | 10.483794014 |
+| SLSQP | 1.035691857 | 11.351147224 |
+| Random-search median (20 trials) | 1.099471052 | 10.483794014 |
+| Best random-search trial | 1.099471052 | 10.483794014 |
+
+SLSQP reported success (9 iterations), with 13 numerically feasible designs
+among 45 attempts. Random trials had 3–9 feasible designs each, including the
+shared start; together they used 900 attempts, including 11 geometry failures,
+786 valid but infeasible designs, and 103 feasible designs. All 20 trials found
+a passing candidate, but **0/20 improved on the uniform baseline** and **0/20 came
+within 0.1% of SLSQP or beat it** (area <= 1.001 times SLSQP's screened area).
+Every random trial's selected candidate was the shared start. SLSQP's selected
+point appeared at distinct evaluation 39 and passed the same final checks.
+
+The SLSQP search took about 0.088 s; its common final verification took 5.68 s.
+Random median search/verification times were about 0.083/5.56 s. Baseline setup
+and screening took 5.77 s, and SLSQP's usual additional final geometry/path check
+took 0.026 s. These measured wall times are hardware-dependent observations.
+
+`outputs/benchmark/report.json` records full settings, seeds, source hashes,
+solver status, evaluation-order traces/counts, independent candidate rechecks,
+selected parameters/measurements, screen counts/status, and separate times.
+`search_trace.csv` and `search_trace.png` show the best **numerically feasible**
+area after each actual distinct design evaluation; they are search traces, with
+screened final selections reported separately in the JSON and
+`screened_results.csv`. The plot includes SLSQP, random median, 25–75% and min–max
+spread, and uniform baseline. Here all random best-so-far curves and their spread
+coincide with the baseline. Callback iterations are not the plot's x-axis.
+
+The source optimization/collision reports remain read-only, with hashes checked
+after the experiment. CLI options are `--uniform-report` and `--output-dir`.
+The 79-test suite includes distinct-budget accounting for duplicates, invalid
+and infeasible attempts, seeded repeatability, probe/verification separation,
+ranked acceptance/failure handling, and the relative comparison threshold.
+See `docs/Matched-Budget-Benchmark.md` for the full experimental record.
+
+For this start, box, and 45-attempt budget, SLSQP found a screened 5.80% reduction
+that none of these 20 box-sampling trials found. This does not establish a global
+optimum or general superiority across starts/budgets. The material cap is common;
+actual material use differs. Tighter-cap experiments are a separate next step.
 
 ## Scope, engine, and attribution
 

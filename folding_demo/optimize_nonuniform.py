@@ -4,6 +4,7 @@ import argparse
 from dataclasses import replace
 import json
 from pathlib import Path
+import time
 
 from .adapter import MiuraDemo
 from .checks import validate_demo
@@ -16,6 +17,7 @@ UNIFORM_REPORT = Path("outputs/uniform_miura/report.json")
 
 def optimize_nonuniform(config=None, uniform_report=UNIFORM_REPORT):
     """Read parameters, never saved measurements; rebuild a fair comparison seed."""
+    setup_started = time.perf_counter()
     saved = json.loads(Path(uniform_report).read_text(encoding="utf-8"))
     if not saved["solver"]["success"]:
         raise ValueError("Uniform report does not contain a successful solver return; rerun folding_demo.optimize")
@@ -26,7 +28,9 @@ def optimize_nonuniform(config=None, uniform_report=UNIFORM_REPORT):
     if not baseline["geometry_valid"] or not baseline["numerically_feasible"]:
         raise ValueError(f"Re-evaluated uniform return is not a valid feasible baseline: {baseline}")
     baseline_path = validate_demo(MiuraDemo(*initial))
+    setup_seconds = time.perf_counter() - setup_started
     report = optimize_design(config)
+    report["setup_elapsed_seconds"] = setup_seconds
     report["uniform_baseline"] = {
         "source_report": str(Path(uniform_report).resolve()),
         "source_point": "solver.returned_point (not archived selection)",

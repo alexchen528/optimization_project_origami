@@ -30,6 +30,7 @@ class EvaluationCache:
         self.archive = []
         self.failures = []
         self.requests = 0
+        self.trace = []
 
     def __call__(self, x):
         self.requests += 1
@@ -42,7 +43,30 @@ class EvaluationCache:
             if not evaluation["geometry_valid"]:
                 self.failures.append({"parameters": evaluation["parameters"],
                                       "reason": evaluation["failure_reason"]})
+            valid, feasible = evaluation["geometry_valid"], evaluation["numerically_feasible"]
+            previous_best = self.trace[-1]["best_numerically_feasible_area"] if self.trace else None
+            area = _footprint(evaluation) if valid else None
+            best = min(previous_best, area) if feasible and previous_best is not None else (
+                area if feasible else previous_best)
+            self.trace.append({
+                "evaluation_index": len(self.trace) + 1,
+                "parameters": evaluation["parameters"], "geometry_valid": valid,
+                "numerically_feasible": feasible, "failure_reason": evaluation["failure_reason"],
+                "folded_footprint": area,
+                "material_area": evaluation["measurements"]["material_area"] if valid else None,
+                "max_normalized_violation": evaluation["max_normalized_violation"],
+                "best_numerically_feasible_area": best,
+            })
         return self.cache[key]
+
+    def counts(self):
+        """Search budget counts; failed geometry attempts consume one entry too."""
+        return {"distinct_design_evaluations": len(self.cache), "requests": self.requests,
+                "cache_hits": self.requests - len(self.cache),
+                "geometry_failures": len(self.failures),
+                "valid_geometry": len(self.cache) - len(self.failures),
+                "numerically_feasible": len(self.archive),
+                "valid_but_infeasible": len(self.cache) - len(self.failures) - len(self.archive)}
 
 
 def _footprint(evaluation):
@@ -97,13 +121,25 @@ def optimize_design(config):
             callback=lambda x: record(x, "callback"),
             options={"maxiter": config.maxiter, "ftol": config.ftol, "eps": config.eps},
         )
-        returned = evaluate(result.x)
+        search_seconds = time.perf_counter() - started
+        search_counts = evaluate.counts()
+        verification_started = time.perf_counter()
+        # A previously unseen solver return is a verification, not a free search
+        # attempt/candidate. Ordinary SLSQP returns an already evaluated point.
+        returned_key = tuple(np.asarray(result.x, dtype=np.float64))
+        return_rebuilds = int(returned_key not in evaluate.cache)
+        returned = (evaluate.cache[returned_key] if not return_rebuilds
+                    else evaluate_design(result.x, config))
         solver = {"success": bool(result.success), "status": int(result.status),
                   "message": str(result.message), "iterations": int(result.nit),
                   "function_evaluations": int(result.nfev),
                   "gradient_evaluations": int(result.njev),
                   "normalized_objective": float(result.fun), "returned_point": returned}
     else:
+        search_seconds = time.perf_counter() - started
+        search_counts = evaluate.counts()
+        verification_started = time.perf_counter()
+        return_rebuilds = 0
         solver = {"success": False, "status": None, "iterations": 0,
                   "message": f"Not run: initial geometry invalid: {initial['failure_reason']}",
                   "returned_point": None}
@@ -173,7 +209,12 @@ def optimize_design(config):
                               "geometry_failures": len(evaluate.failures),
                               "feasible_archive_size": len(evaluate.archive),
                               "independent_selected_evaluations": int(selected is not None),
-                              "independent_selected_path_validations": int(validation is not None)},
+                              "independent_selected_path_validations": int(validation is not None),
+                              "independent_solver_return_evaluations": return_rebuilds},
+        "search_evaluation_counts": search_counts,
+        "evaluation_trace": evaluate.trace,
+        "search_elapsed_seconds": search_seconds,
+        "verification_elapsed_seconds": time.perf_counter() - verification_started,
         "geometry_failures": evaluate.failures,
         "feasible_archive": [{"parameters": e["parameters"], "folded_footprint": _footprint(e),
                               "max_normalized_violation": e["max_normalized_violation"]}
