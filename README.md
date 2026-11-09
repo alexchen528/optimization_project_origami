@@ -3,7 +3,8 @@
 CMU optimization course project: a reproducible 4-by-4 rigid-panel folding demo
 and constrained SLSQP optimization of uniform Miura and one controlled nonuniform
 boundary-angle perturbation. The demo and optimized uniform baseline remain
-available. Random-search comparisons and collision screening come later.
+available. A standalone sampled self-collision diagnostic checks the two saved
+optimized designs. Random-search comparisons and broader experiments come later.
 
 ## Environment and commands
 
@@ -29,6 +30,7 @@ conda run -n origami python -m folding_demo
 conda run -n origami python -m folding_demo.checks
 conda run -n origami python -m folding_demo.optimize
 conda run -n origami python -m folding_demo.optimize_nonuniform
+conda run -n origami python -m folding_demo.screen_collisions
 conda run -n origami python -m pytest -q
 ```
 
@@ -278,16 +280,67 @@ and counts. CLI options include `--uniform-report`, `--output-dir`, `--maxiter`,
 For programmatic evaluation use `evaluate_design((a,b,alpha,delta),
 NonuniformMiuraConfig())`; `optimize_nonuniform(config, uniform_report)` always
 replaces the initial guess with the saved uniform solver return plus zero delta.
-See `docs/Nonuniform-Miura-Milestone.md` for the milestone record. The 52-test suite
+See `docs/Nonuniform-Miura-Milestone.md` for the milestone record. Optimization tests
 includes zero-delta equivalence, nonzero folding/upstream agreement, interior
 feature violations, polygon-area checks, independent final acceptance, exact
 delta cache keys, exports, and honest failure handling.
 
+## Standalone sampled self-collision diagnostic
+
+```sh
+conda run -n origami python -m folding_demo.screen_collisions
+```
+
+This post-optimization command reads the uniform `solver.returned_point` and
+nonuniform `selected_feasible_candidate` from their saved reports at full
+precision. The latter is the candidate behind the reported 5.80% improvement.
+It rebuilds both with `MiuraDemo` and checks the same 361 evenly spaced activation
+values on `[0,pi]`, including exact `pi/2` and `pi`. All 120 unordered panel pairs
+are checked per state, including neighbors. Input JSON files are read-only;
+their SHA-256 hashes and unchanged-byte checks are recorded in the separate
+`outputs/collision_screen/report.json`.
+
+The NumPy predicate uses bounding boxes, plane-intersection segments, and convex
+polygon clipping. It permits contacts confined to shared mesh vertex IDs and
+shared creases, flags noncoplanar interior crossings and positive-area coplanar
+overlaps before pi, and records unexpected point/edge contacts separately.
+Positive-area coplanar stacking is allowed only at exactly pi. Tolerances scale
+with each flat mesh diameter; tolerance-sensitive cases are inconclusive and
+flagged pairs receive nearby activation rechecks. See
+`docs/Sampled-Collision-Screen.md` for the algorithm, thresholds, and report fields.
+
+The actual saved-design run found:
+
+| Primary-sample result | Uniform solver return | Selected nonuniform |
+|---|---:|---:|
+| States checked conclusively | 361 / 361 | 361 / 361 |
+| Panel-pair checks | 43,320 | 43,320 |
+| Disjoint pair-states | 28,080 | 28,080 |
+| Allowed shared-edge contacts | 8,640 | 8,640 |
+| Allowed shared-vertex contacts | 6,480 | 6,480 |
+| Allowed stacking pairs at exact pi | 120 | 120 |
+| Interior crossings / earlier coplanar overlaps | 0 / 0 | 0 / 0 |
+| Unexpected edge / point contacts | 0 / 0 | 0 / 0 |
+| Inconclusive checks / failed folding states | 0 / 0 | 0 / 0 |
+
+**The 5.80% footprint gain survives this sampled zero-thickness screen.** No
+flagged states occurred, so no first-flag images were needed. For a flagged run,
+the JSON records gamma, panel IDs, original shared features, geometric witnesses,
+tolerance classifications, and nearby rechecks; the command saves a first-flag
+panel-highlight plot for each affected design. Failures and ambiguity remain
+visible in the overall result. CLI overrides are `--uniform-report`,
+`--nonuniform-report`, and `--output-dir`.
+
+The 69-test suite includes collision/contact fixtures, shared-edge/shared-vertex
+cases, neighboring overlap before and at the exact endpoint, tolerance ambiguity,
+nearby rechecks, failure visibility, read-only input handling, and plot export.
+
 ## Scope, engine, and attribution
 
-**Collision status: not screened.** Numerical rigidity, planarity, and sampled
-path validation do not certify collision freedom, layer ordering, continuous-path
-nonintersection, or finite-thickness manufacturability. Exact endpoint panel
+The optimization reports retain their historical **collision status: not screened**;
+the standalone screen is a separate diagnostic report. Numerical rigidity,
+planarity, and a finite sampled screen do not certify continuous-path collision
+freedom, layer ordering, or finite-thickness manufacturability. Exact endpoint panel
 stacking is allowed in this ideal zero-thickness model. Enclosing deployed
 dimensions do not establish a completely filled coverage rectangle. SLSQP is
 a local method; this single-start baseline makes no global-optimum claim.

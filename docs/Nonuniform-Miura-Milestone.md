@@ -1,5 +1,12 @@
 # One controlled nonuniform boundary-angle adjustment
 
+Post-optimization update: a separate 361-state collision diagnostic of the saved
+uniform solver return and this milestone's selected nonuniform candidate found
+no flagged events in either design. The 5.80% gain survives those sampled states;
+see `Sampled-Collision-Screen.md` and `outputs/collision_screen/report.json`.
+The optimization reports remain read-only historical inputs with their original
+collision-status fields; no continuous-path or layer-order certificate is implied.
+
 Implemented November 8, 2026. Research question: can one boundary-sector-angle
 adjustment reduce folded enclosing rectangle area relative to optimized uniform
 Miura, under the same deployed-size and material-area requirements?

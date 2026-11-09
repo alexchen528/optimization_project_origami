@@ -2,8 +2,9 @@
 
 Read `docs/` before changing the formulation. The current milestone adds one
 controlled nonuniform boundary-angle adjustment to the optimized uniform-Miura
-baseline on a fixed 4x4 quadrilateral-panel mesh. Random-search comparisons and
-collision screening come later. Keep code small and readable for an MS student.
+baseline on a fixed 4x4 quadrilateral-panel mesh. Sampled self-collision screening
+is a standalone post-optimization diagnostic; random-search comparisons and
+broader experiments come later. Keep code small and readable for an MS student.
 
 Optimize uniform left-boundary length `a`, bottom-boundary length `b`, and base
 sector angle `alpha` passed to `create_miura_angles`, retaining the Miura branch.
@@ -69,8 +70,10 @@ point and best feasible candidate separately. A feasible seed is not evidence
 of convergence. Rebuild the selected candidate from scratch, check requirements
 and bounds, and run the full 19-angle folding-path validation with exact endpoints.
 Report solver success, feasibility, geometry validity, and improvement separately.
-Collision status is **not screened**; geometry checks do not certify collision
-freedom, layer ordering, or manufacturability. Make no global-optimum claim.
+The optimization reports' collision status remains **not screened**; the standalone
+diagnostic does not rewrite saved results. Geometry checks and finite sampling
+do not certify continuous collision freedom, layer ordering, or manufacturability.
+Make no global-optimum claim.
 
 Use Python 3.12 in conda environment `origami`. From the repository root:
 
@@ -80,6 +83,7 @@ conda run -n origami python -m folding_demo
 conda run -n origami python -m folding_demo.checks
 conda run -n origami python -m folding_demo.optimize
 conda run -n origami python -m folding_demo.optimize_nonuniform
+conda run -n origami python -m folding_demo.screen_collisions
 conda run -n origami python -m pytest -q
 ```
 
@@ -92,3 +96,15 @@ crease patterns and folded footprints, and report the material tradeoff.
 Record versions and counts. Failure reports must remain honest even when a
 feasible archive fallback exists. Run focused regression/invariance/failure
 tests and preserve vendored checksum tests when extending the implementation.
+
+The collision diagnostic reads full-precision uniform `solver.returned_point`
+and nonuniform `selected_feasible_candidate`, leaving both input reports read-only.
+Use 361 equal samples from exact 0 through pi, including pi/2, and all 120 panel
+pairs per state. Identify shared vertices/creases by original mesh IDs. Do not
+skip neighboring panels. Flag interior crossings and positive-area coplanar
+overlaps before pi; record unexpected point/edge contacts separately. Only exact
+pi permits coplanar stacking. Scale tolerances to the flat mesh diameter, mark
+numerical ambiguity inconclusive, and recheck flagged pairs nearby. Write separate
+counts, events/failures, input hashes, and first-flag plots (if any) under
+`outputs/collision_screen/`. See `docs/Sampled-Collision-Screen.md`. Limit every
+conclusion to the sampled ideal zero-thickness states.
