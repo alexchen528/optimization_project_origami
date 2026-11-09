@@ -8,6 +8,8 @@ optimized designs. A matched-budget benchmark compares nonuniform SLSQP with 20
 seeded uniform random searches at the current material cap 16.
 A separate paired multi-start sweep measures the uniform/nonuniform tradeoff
 at five material caps, including the uniform baseline's full-precision sheet area.
+A deployment-window study compares wider crease-design bounds while requiring
+deployed spans across hypothetical activation errors at the tightest sheet cap.
 
 ## Environment and commands
 
@@ -36,6 +38,7 @@ conda run -n origami python -m folding_demo.optimize_nonuniform
 conda run -n origami python -m folding_demo.screen_collisions
 conda run -n origami python -m folding_demo.benchmark
 conda run -n origami python -m folding_demo.material_budget_sweep
+conda run -n origami python -m folding_demo.deployment_window_study
 conda run -n origami python -m pytest -q
 ```
 
@@ -489,6 +492,71 @@ initialization details, and limits. CLI options are `--uniform-report`,
 
 These are best screened results among the prescribed starts, not global optima.
 The collision conclusion remains limited to the sampled zero-thickness states.
+
+## Deployment-window study
+
+```sh
+conda run -n origami python -m folding_demo.deployment_window_study
+```
+
+The original cap is **10.48379401448461 area units = 1048.379401448461 cm²**,
+loaded with the five paired starts from the material sweep. Four settings
+(uniform, design-delta bounds ±5°, ±10°, ±15°) times three activation-gamma
+windows (90° ±0°, ±3°, ±5°) times five starts give 60 planned SLSQP solves.
+Gamma is the folding activation parameter; delta adjusts the boundary crease
+design. The ±3° and ±5° activation errors are hypothetical.
+
+Each solve tightens material by a relative 5e-6 and raises both span targets by
+the same relative amount. Nonzero windows impose separate width/length
+constraints at five activation values. Ranked candidates are independently
+rebuilt and checked against the **original** material cap and 40 cm / 30 cm
+span thresholds on 401 window samples (one for nominal), followed by the common
+19-state path validation and 361-state collision screen. The existing normalized
+1e-6 bounds/panel tolerance and 1e-10 geometry tolerance remain unchanged.
+
+| Design setting | Nominal footprint (cm²) | Activation ±3° (cm²) | Activation ±5° (cm²) |
+|---|---:|---:|---:|
+| Uniform, delta=0 | 109.94756 | 112.51480 | 115.39654 |
+| Design delta bounded ±5° | 104.83748 | 108.70829 | 114.06804 |
+| Design delta bounded ±10° | 95.20014 | 97.73316 | 101.09064 |
+| Design delta bounded ±15° | 94.79357 | 96.62687 | 97.92883 |
+
+All 12 first-ranked candidates passed independent verification; no refinement
+round was needed. Of 60 solvers, 59 succeeded. The unit start failed for design
+delta ±15° with activation window ±5° (status 8, no feasible archive); it remains
+in the results. Two failed geometry attempts in another solve are also retained.
+All selected candidates have strictly positive original cap and deployment
+margins. Every screen checked 361 states / 43,320 pairs without flags.
+
+Widening the design-delta bounds helps at each tested activation window. At ±5°
+activation, footprint savings over re-optimized uniform are **1.151%, 12.397%,
+and 15.137%** for the three nonuniform settings. Their own-nominal footprint
+penalties are 8.805%, 6.187%, and 3.307%, versus 4.956% for uniform. The ±15°
+setting chooses delta about +11.23° to +11.42°, where the 80° corner-angle
+constraint binds before the delta bound. The recorded maximum is about
+**80.000057°**, a small excess accepted by the unchanged normalized tolerance.
+Material use for that setting rises from 991.644 to 1046.253 cm² across the
+windows; its cap remains slack.
+
+Without redesign, the old saved uniform nominal winner has worst lengths
+29.2834 / 28.7894 cm over ±3° / ±5° activation windows. The old nonuniform ±5°
+winner reaches 29.3642 / 28.9255 cm. Both fall below the 30 cm requirement.
+These separate reference assessments show the effect of incorporating the
+activation window into optimization.
+
+The formal footprints differ from the supplied scratch pilot by at most
+0.00805 cm². This is consistent with the pilot's approximate reporting and the
+formal run's guard, five starts rather than three for wider windows, and 401
+verification samples rather than 101; pilot traces were unavailable to isolate
+each effect. Saved tight-cap winners remain the official nominal reference.
+
+`outputs/deployment_window_study/` contains `report.json`, the 12-row
+`summary.csv`, 60-row `per_start_results.csv`, `nominal_reference_windows.csv`,
+and `deployment_window_study.png`. Full-precision original/guarded margins,
+worst-span angles, material usage, selected delta, corner angles, active limits,
+solver failures and independent checks are preserved. Earlier reports remain
+unchanged. See [Deployment-Window-Study.md](docs/Deployment-Window-Study.md) for
+per-start outcomes and protocol. All 94 tests pass.
 
 ## Scope, engine, and attribution
 

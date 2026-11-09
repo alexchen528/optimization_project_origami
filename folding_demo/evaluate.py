@@ -88,6 +88,14 @@ def evaluate_design(x, config=None):
         stage = "independent rigidity and planarity"
         residuals = {name: check_geometry(model.flat_vertices, vertices, model.faces)
                      for name, vertices in states.items()}
+        deployment_samples = []
+        if config.deployment_gammas is not None:
+            stage = "deployment activation grid geometry"
+            for gamma in config.deployment_gammas:
+                v = states["deployed"] if gamma == config.deployed_gamma else model.fold(gamma)
+                deployment_samples.append({"activation_gamma_radians": float(gamma),
+                                           **projected_dimensions(v),
+                                           "geometry_residuals": check_geometry(model.flat_vertices, v, model.faces)})
         scale = float(panel_distances(model.flat_vertices, model.faces)[:, 4:].max())
         plane_errors = {name: float(np.max(np.abs(states[name][:, 2])) / scale)
                         for name in ("flat", "folded")}
@@ -130,6 +138,14 @@ def evaluate_design(x, config=None):
     margins = {"deployed_width": width - config.min_width,
                "deployed_length": length - config.min_length,
                "material_area": config.max_material_area - area}
+    if config.deployment_gammas is not None:
+        constraints = {"material_area": 1 - area / config.max_material_area}
+        for i, sample in enumerate(deployment_samples):
+            for dimension, minimum in (("width", config.min_width), ("length", config.min_length)):
+                name = f"activation_sample_{i}_{dimension}"
+                value = sample[f"projected_{dimension}"]
+                constraints[name] = value / minimum - 1
+                margins[name] = value - minimum
     if config.enforce_panel_limits:
         feature_margins, feature_normalized = feature_constraints(features, config)
         margins.update(feature_margins)
@@ -156,4 +172,6 @@ def evaluate_design(x, config=None):
                       "relative_material_area_error": area_error,
                       "relative_polygon_area_error": float(polygon_error)},
     })
+    if config.deployment_gammas is not None:
+        result["measurements"]["deployment_samples"] = deployment_samples
     return result

@@ -44,17 +44,23 @@ def config_for(family, cap, start):
     raise ValueError(f"Unknown family: {family}")
 
 
-def measurement_summary(evaluation, cap, tolerance):
-    """Keep signed raw margins; active means within the normalized tolerance."""
-    if evaluation is None or not evaluation["geometry_valid"]:
-        return None
-    e, m = evaluation, evaluation["measurements"]
+def active_constraints(e, tolerance):
+    """Detailed normalized activity plus readable groups for repeated panel limits."""
     active = {k: v for k, v in {**e["normalized_constraints"], **e["normalized_bound_margins"]}.items()
               if abs(v) <= tolerance}
     bindings = [k for k in active if not k.startswith("panel_")]
     groups = Counter(f"panel_{k.split('_')[2]}_{k.rsplit('_', 1)[-1]}"
                      for k in active if k.startswith("panel_"))
     bindings.extend(f"{k} ({n} panel incidences)" for k, n in sorted(groups.items()))
+    return active, bindings
+
+
+def measurement_summary(evaluation, cap, tolerance):
+    """Keep signed raw margins; active means within the normalized tolerance."""
+    if evaluation is None or not evaluation["geometry_valid"]:
+        return None
+    e, m = evaluation, evaluation["measurements"]
+    active, bindings = active_constraints(e, tolerance)
     width, length = m["deployed"]["projected_width"], m["deployed"]["projected_length"]
     return {"parameters": e["parameters"], "folded_footprint": m["folded"]["projected_rectangle_area"],
             "material_area": m["material_area"], "material_cap": cap,

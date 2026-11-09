@@ -1,0 +1,5 @@
+source_family,activation_half_width_degrees,source_folded_footprint_cm2,passed_original_spans,worst_width_cm,worst_width_activation_gamma_degrees,worst_length_cm,worst_length_activation_gamma_degrees
+uniform,3.0,109.9470984762447,False,44.829984955745495,93.0,29.283402632068956,93.0
+uniform,5.0,109.9470984762447,False,44.26290998346264,95.0,28.789361813178665,95.0
+nonuniform,3.0,104.83655849181228,False,44.9692648191974,93.0,29.36420482838333,93.0
+nonuniform,5.0,104.83655849181228,False,44.451485786106275,95.0,28.925520508690326,95.0

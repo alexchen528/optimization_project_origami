@@ -32,6 +32,8 @@ class UniformMiuraConfig:
     max_panel_edge: float = 2.0
     min_corner_angle: float = math.radians(30)
     max_corner_angle: float = math.radians(80)
+    # Optional explicit activation grid; None preserves the single-state API.
+    deployment_gammas: tuple | None = None
 
     def __post_init__(self):
         if len(self.initial) != len(self.variable_names) or len(self.bounds) != len(self.variable_names):
@@ -55,6 +57,11 @@ class UniformMiuraConfig:
         if not (0 < self.min_panel_edge < self.max_panel_edge < math.inf
                 and 0 < self.min_corner_angle < self.max_corner_angle < math.pi / 2):
             raise ValueError("Require positive edge limits and acute corner-angle limits")
+        if self.deployment_gammas is not None:
+            angles = self.deployment_gammas
+            if (not angles or any(not math.isfinite(g) or not 0 <= g <= math.pi for g in angles)
+                    or tuple(sorted(set(angles))) != tuple(angles) or self.deployed_gamma not in angles):
+                raise ValueError("Deployment activation grid must be sorted, unique, in [0,pi], and include pi/2")
 
     def to_dict(self):
         return {

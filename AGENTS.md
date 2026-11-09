@@ -5,7 +5,9 @@ controlled nonuniform boundary-angle adjustment to the optimized uniform-Miura
 baseline on a fixed 4x4 quadrilateral-panel mesh. Sampled self-collision screening
 is a standalone post-optimization diagnostic. A matched-budget SLSQP/random-search
 benchmark is implemented at material cap 16. A separate five-cap, five-start
-material-budget sweep compares both families; broader experiments come later.
+material-budget sweep compares both families. The deployment-window study adds
+four crease-design settings and three hypothetical activation windows at the
+tightest saved cap. Keep these experiments separate and earlier inputs read-only.
 Keep code small and readable for an MS student.
 
 Optimize uniform left-boundary length `a`, bottom-boundary length `b`, and base
@@ -88,6 +90,7 @@ conda run -n origami python -m folding_demo.optimize_nonuniform
 conda run -n origami python -m folding_demo.screen_collisions
 conda run -n origami python -m folding_demo.benchmark
 conda run -n origami python -m folding_demo.material_budget_sweep
+conda run -n origami python -m folding_demo.deployment_window_study
 conda run -n origami python -m pytest -q
 ```
 
@@ -150,3 +153,31 @@ cap-16 benchmark as a read-only reference. Report signed cap/deployment margins
 without rounding/clipping; active constraints use the declared normalized
 feasibility tolerance. Explain initialization dependence and tolerance-level
 differences instead of treating every solver success as the same optimum.
+
+The deployment-window study (`docs/Deployment-Window-Study.md`) reads the
+full-precision first cap and five starts from the saved material sweep. Compare
+uniform delta=0 with nonuniform design-delta bounds +/-5, +/-10, +/-15 degrees.
+For each, use activation-gamma windows centered on 90 degrees with half-widths
+0, 3, 5 degrees: 60 planned solves, five starts per cell, no continuation. Keep
+gamma (activation) and delta (crease design) distinct in names and labels.
+`deployment_window_study.py` declares these settings and the relative 5e-6 guard:
+cap*(1-guard), minimum spans*(1+guard). Keep all other bounds, panel limits,
+SLSQP settings and tolerances. `deployment_gammas=None` preserves legacy behavior;
+explicit grids impose separate width/length inequalities at every activation
+sample (one nominal or five evenly spaced values, 259 or 267 inequalities).
+
+Pool/rank across the five starts, rebuild candidates outside the cache, and
+verify original span thresholds on 401 activation values (one for nominal).
+Require nonnegative original signed material/span margins; continue reporting
+1e-6 numerical feasibility independently for bounds/panels and guarded margins.
+Retain raw angle-limit overshoots within that tolerance. Apply the common
+19-state path validation and 361-state collision screen to dense-check finalists.
+Record rejections, worst spans/activation values, and missing winners. Only if
+no winner remains due to a missed dense deployment violation, add the worst
+violating activation angle and run the same five starts once; track this
+refinement separately from the 60 planned solves. Assess the old tight-cap
+nominal winners over wider windows without redesign as a separate reference.
+Save JSON, 12-cell summary, per-start results, nominal-reference CSV and plot
+under `outputs/deployment_window_study/`. Pilot numbers are approximate sanity
+checks only. Conclusions concern sampled hypothetical activation errors, not
+continuous-window guarantees or a tolerance on a shared crease dihedral.
