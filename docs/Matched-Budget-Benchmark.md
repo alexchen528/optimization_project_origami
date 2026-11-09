@@ -1,5 +1,9 @@
 # Matched-budget SLSQP versus uniform random sampling
 
+A separate five-cap/five-start uniform-versus-nonuniform experiment is now
+recorded in `Material-Budget-Sweep.md`. This benchmark and its saved cap-16
+results remain the single-start, matched-evaluation-budget reference.
+
 Research question: for the current optimized uniform start and four-variable
 nonuniform box, does SLSQP find a smaller screened footprint than equally budgeted
 uniform random sampling? This experiment uses only the existing material cap 16.

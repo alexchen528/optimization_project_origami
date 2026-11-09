@@ -4,8 +4,9 @@ Read `docs/` before changing the formulation. The current milestone adds one
 controlled nonuniform boundary-angle adjustment to the optimized uniform-Miura
 baseline on a fixed 4x4 quadrilateral-panel mesh. Sampled self-collision screening
 is a standalone post-optimization diagnostic. A matched-budget SLSQP/random-search
-benchmark is implemented at material cap 16; tighter caps and broader experiments
-come later. Keep code small and readable for an MS student.
+benchmark is implemented at material cap 16. A separate five-cap, five-start
+material-budget sweep compares both families; broader experiments come later.
+Keep code small and readable for an MS student.
 
 Optimize uniform left-boundary length `a`, bottom-boundary length `b`, and base
 sector angle `alpha` passed to `create_miura_angles`, retaining the Miura branch.
@@ -86,6 +87,7 @@ conda run -n origami python -m folding_demo.optimize
 conda run -n origami python -m folding_demo.optimize_nonuniform
 conda run -n origami python -m folding_demo.screen_collisions
 conda run -n origami python -m folding_demo.benchmark
+conda run -n origami python -m folding_demo.material_budget_sweep
 conda run -n origami python -m pytest -q
 ```
 
@@ -128,3 +130,23 @@ iterations; label screened final results separately. Preserve the original
 callback history too. Never reuse a verification result across trials without
 changing and documenting the experiment. Do not claim general superiority from
 this single-start, fixed-budget empirical comparison.
+
+The material-budget sweep (`docs/Material-Budget-Sweep.md`) varies only the cap:
+the freshly measured sheet area of the saved uniform solver return, 10.75, 11,
+11.5, and 16. Store the first value without rounding. Use the same five fixed
+starts at every cap: saved uniform return; unit demo; saved angle minus/plus
+5 degrees; and (1.10*a,0.90*b,alpha). Pair uniform starts with nonuniform delta=0.
+Call `optimize_design` directly so the nonuniform convenience wrapper cannot
+reset these starts. Do not use continuation, repair starts, or discard failures.
+Enable `enforce_panel_limits=True` for both families, supplying the same 259
+measured inequalities (uniform parameter bounds also imply its panel limits).
+Keep all other requirements, bounds, gamma values and tolerances fixed.
+Pool all search-feasible points from the five starts per family/cap and reuse
+benchmark ranked independent verification. Preserve start/evaluation origins,
+rejections, missing winners, and per-start numerical results separately from
+screened winners. Save JSON, a five-row summary CSV, a 50-row per-start CSV, and
+footprint-versus-cap plot under `outputs/material_budget_sweep/`. Preserve the
+cap-16 benchmark as a read-only reference. Report signed cap/deployment margins
+without rounding/clipping; active constraints use the declared normalized
+feasibility tolerance. Explain initialization dependence and tolerance-level
+differences instead of treating every solver success as the same optimum.

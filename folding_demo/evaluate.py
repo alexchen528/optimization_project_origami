@@ -3,7 +3,7 @@
 import numpy as np
 
 from .adapter import MiuraDemo
-from .config import NonuniformMiuraConfig, UniformMiuraConfig
+from .config import UniformMiuraConfig
 from .geometry import (
     GeometryError, TOLERANCE, check_geometry, flat_polygon_areas, material_area,
     panel_corner_angles, panel_distances, projected_dimensions,
@@ -130,7 +130,7 @@ def evaluate_design(x, config=None):
     margins = {"deployed_width": width - config.min_width,
                "deployed_length": length - config.min_length,
                "material_area": config.max_material_area - area}
-    if isinstance(config, NonuniformMiuraConfig):
+    if config.enforce_panel_limits:
         feature_margins, feature_normalized = feature_constraints(features, config)
         margins.update(feature_margins)
         constraints.update(feature_normalized)

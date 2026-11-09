@@ -6,6 +6,8 @@ boundary-angle perturbation. The demo and optimized uniform baseline remain
 available. A standalone sampled self-collision diagnostic checks the two saved
 optimized designs. A matched-budget benchmark compares nonuniform SLSQP with 20
 seeded uniform random searches at the current material cap 16.
+A separate paired multi-start sweep measures the uniform/nonuniform tradeoff
+at five material caps, including the uniform baseline's full-precision sheet area.
 
 ## Environment and commands
 
@@ -33,6 +35,7 @@ conda run -n origami python -m folding_demo.optimize
 conda run -n origami python -m folding_demo.optimize_nonuniform
 conda run -n origami python -m folding_demo.screen_collisions
 conda run -n origami python -m folding_demo.benchmark
+conda run -n origami python -m folding_demo.material_budget_sweep
 conda run -n origami python -m pytest -q
 ```
 
@@ -409,6 +412,83 @@ For this start, box, and 45-attempt budget, SLSQP found a screened 5.80% reducti
 that none of these 20 box-sampling trials found. This does not establish a global
 optimum or general superiority across starts/budgets. The material cap is common;
 actual material use differs. Tighter-cap experiments are a separate next step.
+
+## Material-budget sweep with five paired starts
+
+```sh
+conda run -n origami python -m folding_demo.material_budget_sweep
+```
+
+This separate experiment runs 50 SLSQP solves: five fixed starts for each family
+at each of five caps. The first cap is freshly measured from the saved optimized
+uniform solver return: **10.48379401448461**, recorded without rounding. Remaining
+caps are 10.75, 11.00, 11.50, and 16.00. Requirements, bounds, panel limits, states,
+units, solver settings and feasibility tolerances remain fixed.
+
+The starts are the saved uniform return; the original unit demo; the saved return
+with alpha minus/plus 5 degrees; and `(1.10*a,0.90*b,alpha)`. Nonuniform starts add
+delta=0. Starts are reused unchanged across caps, including initially infeasible
+ones. The sweep calls the shared optimizer directly. Both families explicitly
+enforce all 259 panel/coverage/material inequalities (`enforce_panel_limits=True`);
+uniform parameter bounds already imply its panel limits, but explicit checks
+make this comparison identical. Uniform has three variables, nonuniform four.
+
+All search-feasible candidates from the five starts are pooled per family/cap.
+They receive the same ranked fresh evaluation, path validation and 361-state
+collision acceptance as the benchmark, until a winner passes. Per-start numerical
+results and solver status remain separate from the screened pooled winner.
+
+| Material cap | Uniform footprint | Nonuniform footprint | Reduction | Nonuniform sheet area |
+|---|---:|---:|---:|---:|
+| 10.48379401448461 | 1.099470985 | 1.048365585 | 4.64818% | 10.483795538 |
+| 10.75 | 1.099470332 | 1.041137245 | 5.30556% | 10.750003935 |
+| 11.00 | 1.099470172 | 1.037393335 | 5.64607% | 11.000002697 |
+| 11.50 | 1.099470172 | 1.035691857 | 5.80082% | 11.351147224 |
+| 16.00 | 1.099470172 | 1.035691793 | 5.80083% | 11.350970107 |
+
+The nonuniform gain persists at the tightest common cap and grows as material
+becomes available. Its material constraint is active at the first three caps and
+has slack by 11.50; the loose-cap winners use about 11.351 area units. Every
+nonuniform winner also has active deployed length, delta=+5 degrees, and lower
+edge limits on four interior edges. Uniform winners have active deployed length,
+a=0.5, and lower edge limits; their footprint is essentially flat across caps.
+No winning corner-angle constraint is active.
+
+All 50 solves reported success and returned numerically feasible designs; 38
+starts were initially infeasible. All ten pooled winners passed the first ranked
+candidate's full screen, with no rejected or missing winners. Initialization
+still mattered: the unit start gave uniform numerical footprints 3.431687,
+3.324422, 3.217733 and 2.986370 at the four tighter caps, while the other starts
+found approximately 1.09947. Nonuniform unit-start outcomes were also worse at
+the tightest cap (2.974255) and cap 11.50 (1.097781). These per-start results are
+numerical only; the pooled screened winners are the comparison in the table.
+
+Raw feasibility margins are preserved. The three tight nonuniform winners exceed
+their caps by about 1.52e-6, 3.94e-6 and 2.70e-6 area units; their deployed-length
+shortfalls are about 2.98e-6, 1.62e-6 and 2.62e-6 length units. All are within the
+common normalized 1e-6 acceptance tolerance. The report also exposes every uniform
+and loose-cap deployment residual rather than rounding displayed spans to 3.
+
+At cap 16, nonuniform start 1 exactly reproduces the benchmark parameters and
+1.035691857299616 footprint with 45 search evaluations. Pooling five starts selects
+start 2 at 1.0356917926902665, only 6.46e-8 smaller. The pooled uniform winner is
+8.81e-7 below the benchmark's saved uniform return. These tolerance-scale changes
+explain the slightly different percentage (5.80083% versus 5.80090%); they are not
+a new substantive improvement. The existing benchmark files remain available
+unchanged as the reference.
+
+Outputs under `outputs/material_budget_sweep/` are `report.json`, `summary.csv`
+(five paired-cap rows), `per_start_summary.csv` (50 numerical runs), and
+`material_budget_sweep.png` (full range and tight-cap zoom). They include actual
+material used, signed cap slack, deployed spans, full-precision violations,
+active constraints, winning start/evaluation origins, all statuses, rejected
+candidates, and comparison with the benchmark. The JSON retains each solver's
+history and search trace. See `docs/Material-Budget-Sweep.md` for settings,
+initialization details, and limits. CLI options are `--uniform-report`,
+`--benchmark-report`, and `--output-dir`. All 83 tests pass.
+
+These are best screened results among the prescribed starts, not global optima.
+The collision conclusion remains limited to the sampled zero-thickness states.
 
 ## Scope, engine, and attribution
 

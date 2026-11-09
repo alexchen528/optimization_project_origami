@@ -2,11 +2,11 @@
 
 Prepared for Alex Chen, 18-661 Optimization, November 1, 2026.
 
-Latest implementation update: sampled collision diagnostics and a matched-budget
-SLSQP/uniform-random benchmark at material cap 16 are complete. See
-`Sampled-Collision-Screen.md` and `Matched-Budget-Benchmark.md`. Tighter material
-caps, multiple optimization starts, and broader experiments remain future work;
-the dated milestone notes below preserve the original progression.
+Latest implementation update: sampled collision diagnostics, the matched-budget
+SLSQP/uniform-random benchmark at cap 16, and a five-cap/five-start material-budget
+sweep are complete. See `Sampled-Collision-Screen.md`, `Matched-Budget-Benchmark.md`,
+and `Material-Budget-Sweep.md`. Broader experiments remain future work; the dated
+milestone notes below preserve the original progression.
 
 Milestone update (November 8, 2026): one controlled nonuniform boundary-angle
 adjustment is implemented and compared with the re-evaluated optimized uniform

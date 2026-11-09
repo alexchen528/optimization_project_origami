@@ -25,6 +25,13 @@ class UniformMiuraConfig:
     ftol: float = 1e-9
     eps: float = 1e-6
     feasibility_tolerance: float = 1e-6
+    # Uniform parameter bounds imply these limits; sweeps can also enforce them
+    # explicitly so both families supply the same measured panel inequalities.
+    enforce_panel_limits: bool = False
+    min_panel_edge: float = 0.5
+    max_panel_edge: float = 2.0
+    min_corner_angle: float = math.radians(30)
+    max_corner_angle: float = math.radians(80)
 
     def __post_init__(self):
         if len(self.initial) != len(self.variable_names) or len(self.bounds) != len(self.variable_names):
@@ -45,6 +52,9 @@ class UniformMiuraConfig:
             raise ValueError("Requirements, units, tolerances and maxiter must be positive")
         if self.deployed_gamma != math.pi / 2 or self.folded_gamma != math.pi:
             raise ValueError("This baseline requires gamma=pi/2 and exactly pi")
+        if not (0 < self.min_panel_edge < self.max_panel_edge < math.inf
+                and 0 < self.min_corner_angle < self.max_corner_angle < math.pi / 2):
+            raise ValueError("Require positive edge limits and acute corner-angle limits")
 
     def to_dict(self):
         return {
@@ -72,16 +82,7 @@ class NonuniformMiuraConfig(UniformMiuraConfig):
     design_family: ClassVar[str] = "nonuniform_miura"
     initial: tuple = (1.0, 1.0, math.pi / 3, 0.0)
     bounds: tuple = UniformMiuraConfig.bounds + ((math.radians(-5), math.radians(5)),)
-    min_panel_edge: float = 0.5
-    max_panel_edge: float = 2.0
-    min_corner_angle: float = math.radians(30)
-    max_corner_angle: float = math.radians(80)
-
-    def __post_init__(self):
-        super().__post_init__()
-        if not (0 < self.min_panel_edge < self.max_panel_edge < math.inf
-                and 0 < self.min_corner_angle < self.max_corner_angle < math.pi / 2):
-            raise ValueError("Require positive edge limits and acute corner-angle limits")
+    enforce_panel_limits: bool = True
 
     def to_dict(self):
         return {**super().to_dict(),
