@@ -12,6 +12,8 @@ A deployment-window study compares wider crease-design bounds while requiring
 deployed spans across hypothetical activation errors at the tightest sheet cap.
 A [panel-layout and deployed-width sweep](docs/Panel-Layout-Sweep.md) compares
 four rectangular meshes and four width targets at that cap.
+The [near-closure study](docs/Near-Closure-Study.md) replays two saved 4×6
+designs and compares package height and crease closure near 180°.
 
 ## Environment and commands
 
