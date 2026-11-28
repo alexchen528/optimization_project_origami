@@ -190,10 +190,10 @@ def test_failed_nonuniform_solve_preserves_seed_and_constraint_vector_shape(monk
     import folding_demo.optimize as optimization_module
     from scipy.optimize import OptimizeResult
 
-    def zero_only(a, b, alpha, delta):
+    def zero_only(a, b, alpha, delta, **layout):
         if delta != 0:
             raise GeometryError("Synthetic incompatible perturbation")
-        return MiuraDemo(a, b, alpha, delta)
+        return MiuraDemo(a, b, alpha, delta, **layout)
 
     def failed_solver(fun, x0, **kwargs):
         invalid = x0 + [0, 0, 0, 0.001]

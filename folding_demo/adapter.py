@@ -5,7 +5,7 @@ import sys
 
 import numpy as np
 
-from .geometry import GeometryError, reference_frame
+from .geometry import GeometryError, reference_frame, validate_panel_layout
 
 UPSTREAM_COMMIT = "9a9566f0fb0f636c02ac07138a07fa027c78a133"
 VENDOR_ROOT = Path(__file__).resolve().parents[1] / "third_party" / "RFFQMOrigami"
@@ -53,20 +53,24 @@ class _StableMiuraRFFQM(RFFQM):
 
 
 class MiuraDemo:
-    """4x4 Miura family; delta perturbs both angles in bottom column 1.
+    """Rectangular Miura mesh; delta perturbs both angles in bottom column 1.
 
     delta=0 reproduces the original uniform geometry and demo defaults.
     gamma is the upstream activation parameter (radians), not a common dihedral
     angle for all creases. The last panel stays fixed under uncentered folding.
     """
 
-    def __init__(self, a=1.0, b=1.0, alpha=np.pi / 3, delta=0.0):
+    def __init__(self, a=1.0, b=1.0, alpha=np.pi / 3, delta=0.0, *,
+                 panel_rows=4, panel_columns=4):
+        validate_panel_layout(panel_rows, panel_columns)
+        self.panel_rows, self.panel_columns = panel_rows, panel_columns
+        vertex_rows, vertex_columns = panel_rows + 1, panel_columns + 1
         parameters = np.asarray([a, b, alpha, delta], dtype=np.float64)
         if not np.all(np.isfinite(parameters)) or a <= 0 or b <= 0 or not 0 < alpha < np.pi / 2:
             raise GeometryError("Require finite a, b > 0 and 0 < alpha < pi/2")
         self.a, self.b, self.alpha, self.delta = parameters
-        lengths_left = np.full(4, a, dtype=np.float64)
-        lengths_bottom = np.full(4, b, dtype=np.float64)
+        lengths_left = np.full(panel_rows, a, dtype=np.float64)
+        lengths_bottom = np.full(panel_columns, b, dtype=np.float64)
         try:
             with np.errstate(invalid="raise", divide="raise", over="raise"):
                 angles_left, angles_bottom = create_miura_angles(
@@ -76,20 +80,22 @@ class MiuraDemo:
                 angles_bottom = angles_bottom.copy()
                 angles_bottom[:, 1] += delta
                 marching = MarchingAlgorithm(angles_left, angles_bottom)
-                if not np.all(marching.sigmas[1:4, 1:4] == -1):
+                if not np.all(marching.sigmas[1:-1, 1:-1] == -1):
                     raise GeometryError("Marching changed the prescribed Miura branch")
                 dots, indexes = marching.create_dots(lengths_left, lengths_bottom)
-                # Marching has 5x5 sigmas; folding requires a padded 6x6 array.
+                # Marching uses vertex dimensions; folding pads each by one.
                 # Only interior entries are used; retain marching's values.
-                sigmas = np.full((6, 6), -1.0)
-                sigmas[:5, :5] = marching.sigmas
-                self._engine = _StableMiuraRFFQM(QuadrangleArray(dots, 5, 5), sigmas=sigmas)
+                sigmas = np.full((vertex_rows + 1, vertex_columns + 1), -1.0)
+                sigmas[:vertex_rows, :vertex_columns] = marching.sigmas
+                self._engine = _StableMiuraRFFQM(
+                    QuadrangleArray(dots, vertex_rows, vertex_columns), sigmas=sigmas
+                )
         except (IncompatibleError, FloatingPointError) as error:
             raise GeometryError(f"Seed construction: {error}") from error
         self.faces = np.array([
             [indexes[r, c], indexes[r, c + 1],
              indexes[r + 1, c + 1], indexes[r + 1, c]]
-            for r in range(4) for c in range(4)
+            for r in range(panel_rows) for c in range(panel_columns)
         ])
         raw_flat = self._engine.initial_dots.dots.T
         self.origin, self.basis = reference_frame(raw_flat, self.faces[-1])

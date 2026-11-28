@@ -152,7 +152,9 @@ def optimize_design(config):
         selected = evaluate_design(parameters_vector(p), config)
         if selected["geometry_valid"]:
             try:
-                validation = validate_demo(MiuraDemo(*parameters_vector(p)))
+                validation = validate_demo(MiuraDemo(*parameters_vector(p),
+                                                    panel_rows=config.panel_rows,
+                                                    panel_columns=config.panel_columns))
             except GeometryError as error:
                 validation = {"passed": False, "reason": str(error)}
         else:
@@ -250,7 +252,8 @@ def save_outputs(report, output_dir):
             (output_dir / f"{name}_coordinates.npz").unlink(missing_ok=True)
             continue
         p = evaluation["parameters"]
-        model = MiuraDemo(*parameters_vector(p))
+        model = MiuraDemo(*parameters_vector(p), panel_rows=report["configuration"]["panel_rows"],
+                          panel_columns=report["configuration"]["panel_columns"])
         designs[name] = {"flat": model.flat_vertices,
                          "deployed": model.fold(np.pi / 2), "folded": model.fold(np.pi),
                          "faces": model.faces, "frame_origin_world": model.origin,

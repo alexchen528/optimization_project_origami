@@ -5,6 +5,7 @@ import csv
 from dataclasses import replace
 import hashlib
 import json
+from math import comb
 from pathlib import Path
 import time
 
@@ -43,13 +44,13 @@ def random_search(config, budget, seed):
             "solver": None}
 
 
-def collision_screen_passed(screen):
+def collision_screen_passed(screen, panel_count=16):
     """Identical strict sampled-screen acceptance for baseline and both methods."""
     return (screen["status"] == "no_flagged_events_at_sampled_states"
             and screen["states_requested"] == len(GAMMAS)
             and screen["states_pair_checks_complete"] == len(GAMMAS)
             and screen["states_successfully_checked_conclusively"] == len(GAMMAS)
-            and screen["total_pair_checks"] == len(GAMMAS) * 120
+            and screen["total_pair_checks"] == len(GAMMAS) * comb(panel_count, 2)
             and not screen["has_inconclusive_checks"]
             and not screen["has_confirmed_collision"] and not screen["has_unexpected_contact"])
 
@@ -69,7 +70,7 @@ def verify_candidate(x, config):
         path_started = time.perf_counter()
         result["attempted"]["path"] = True
         try:
-            model = MiuraDemo(*x)
+            model = MiuraDemo(*x, panel_rows=config.panel_rows, panel_columns=config.panel_columns)
             result["path_validation"] = validate_demo(model)
         except GeometryError as error:
             result["reason"] = f"Independent path validation: {error}"
@@ -79,7 +80,7 @@ def verify_candidate(x, config):
             result["attempted"]["collision"] = True
             try:
                 screen = screen_model(model)
-                result["passed"] = collision_screen_passed(screen)
+                result["passed"] = collision_screen_passed(screen, len(model.faces))
                 # Keep counts, failures, and every flagged event/recheck. Omit the
                 # repetitive 361 per-state records from this comparison report.
                 result["collision_screen"] = {k: v for k, v in screen.items() if k != "states"}

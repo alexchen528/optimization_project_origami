@@ -1,5 +1,7 @@
 """Independent NumPy measurements; no upstream validity/plotting routines."""
 
+from numbers import Integral
+
 import numpy as np
 
 # Cyclic face order: four edges followed by the two diagonals.
@@ -9,6 +11,11 @@ TOLERANCE = 1e-10
 
 class GeometryError(ValueError):
     """Expected invalid or numerically unresolved geometry, not a code error."""
+
+
+def validate_panel_layout(rows, columns):
+    if any(not isinstance(n, Integral) or n < 2 for n in (rows, columns)):
+        raise ValueError("Panel rows and columns must be integers >= 2")
 
 
 def panel_distances(vertices, faces):

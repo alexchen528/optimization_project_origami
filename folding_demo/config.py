@@ -4,7 +4,7 @@ from dataclasses import asdict, dataclass
 import math
 from typing import ClassVar
 
-from .geometry import TOLERANCE
+from .geometry import TOLERANCE, validate_panel_layout
 
 
 @dataclass(frozen=True)
@@ -34,8 +34,11 @@ class UniformMiuraConfig:
     max_corner_angle: float = math.radians(80)
     # Optional explicit activation grid; None preserves the single-state API.
     deployment_gammas: tuple | None = None
+    panel_rows: int = 4
+    panel_columns: int = 4
 
     def __post_init__(self):
+        validate_panel_layout(self.panel_rows, self.panel_columns)
         if len(self.initial) != len(self.variable_names) or len(self.bounds) != len(self.variable_names):
             raise ValueError(f"Expected variables: {self.variable_names}")
         if any(not math.isfinite(x) for x in self.initial):
@@ -69,12 +72,13 @@ class UniformMiuraConfig:
             "design_family": self.design_family,
             "variable_order": [name + "_radians" if name in ("alpha", "delta") else name
                                for name in self.variable_names],
-            "panel_rows": 4, "panel_columns": 4, "sigma_branch": -1,
+            "sigma_branch": -1,
             "square_centimeters_per_area_unit": self.centimeters_per_unit**2,
             "objective": "folded enclosing rectangle / initial folded enclosing rectangle",
             "bound_normalization": "distance from bound / (upper - lower)",
             "gamma_meaning": "engine activation parameter, not a common crease dihedral",
-            "frame_rule": "flat panel (3,3): origin corner 0; x along 0->1; y toward 3, orthogonalized; z=x cross y",
+            "frame_rule": f"flat panel ({self.panel_rows - 1},{self.panel_columns - 1}): "
+                          "origin corner 0; x along 0->1; y toward 3, orthogonalized; z=x cross y",
             "footprint_meaning": "enclosing x/y rectangle in candidate's fixed anchor frame, including empty space",
         }
 

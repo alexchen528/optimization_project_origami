@@ -39,7 +39,7 @@ def flat_features(vertices, faces):
 
 
 def feature_constraints(features, config):
-    """Explicit lower/upper margins for all 64 edges and 64 panel corners.
+    """Explicit lower/upper margins for every panel edge and corner.
 
     Shared edges appear for each incident panel; enforcing both is harmless.
     Physical margins use length units or radians. Normalized margins are >= 0.
@@ -79,7 +79,7 @@ def evaluate_design(x, config=None):
               "measurements": None, "max_normalized_violation": None}
     stage = "seed construction"
     try:
-        model = MiuraDemo(*x)
+        model = MiuraDemo(*x, panel_rows=config.panel_rows, panel_columns=config.panel_columns)
         states = {"flat": model.flat_vertices}
         stage = "deployed gamma=pi/2 state"
         states["deployed"] = model.fold(config.deployed_gamma)
@@ -118,7 +118,7 @@ def evaluate_design(x, config=None):
         analytic_area, area_error = None, None
         if len(x) == 3 or x[3] == 0:
             stage = "analytic uniform material-area cross-check"
-            analytic_area = float(16 * x[0] * x[1] * np.sin(x[2]))
+            analytic_area = float(config.panel_rows * config.panel_columns * x[0] * x[1] * np.sin(x[2]))
             area_error = abs(area - analytic_area) / analytic_area
             if area_error > TOLERANCE:
                 raise GeometryError(f"Relative material-area disagreement: {area_error}")

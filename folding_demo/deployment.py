@@ -28,7 +28,7 @@ def check_deployment_window(x, config, half_width_degrees):
     This is sampled coverage verification, not a continuous interval certificate.
     """
     angles = activation_grid(half_width_degrees, 401)
-    model = MiuraDemo(*x)
+    model = MiuraDemo(*x, panel_rows=config.panel_rows, panel_columns=config.panel_columns)
     states, failures = [], []
     maxima = {}
     for gamma in angles:

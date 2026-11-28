@@ -178,10 +178,10 @@ def test_solver_gets_finite_failure_values_and_stalled_progress_is_flagged(monke
     import folding_demo.optimize as optimization_module
     from scipy.optimize import OptimizeResult
 
-    def seed_only(a, b, alpha):
+    def seed_only(a, b, alpha, **layout):
         if (a, b, alpha) != CONFIG.initial:
             raise GeometryError("Synthetic invalid candidate")
-        return MiuraDemo(a, b, alpha)
+        return MiuraDemo(a, b, alpha, **layout)
 
     def stalled_solver(fun, x0, **kwargs):
         invalid = x0 + [0.01, 0, 0]
@@ -227,7 +227,7 @@ def test_expected_failure_has_reason_and_code_errors_propagate(monkeypatch):
     assert report["geometry_failures"][0]["reason"].endswith("diagnostic endpoint failure")
     assert report["selected_feasible_candidate"] is None
 
-    def programming_error(*args):
+    def programming_error(*args, **kwargs):
         raise TypeError("unexpected code bug")
 
     monkeypatch.setattr(module, "MiuraDemo", programming_error)

@@ -70,6 +70,38 @@ def solve_round(setting, half_width, cap, starts, angles, round_id, progress=Non
     return runs
 
 
+def verify_window_candidate(x, original, half_width, solve_angles):
+    """Apply the original thresholds, then the common path and collision checks."""
+    fresh = evaluate_design(x, original)
+    check = {"passed": False, "rejection_stage": None, "reason": None,
+             "original_evaluation": fresh, "dense_deployment": None, "finalist_verification": None,
+             "missed_deployment_violation": False}
+    if not fresh["geometry_valid"] or not fresh["numerically_feasible"]:
+        check.update(rejection_stage="original_geometry_or_constraints",
+                     reason=fresh["failure_reason"] or "Original constraints failed")
+    elif fresh["measurements"]["material_area"] > original.max_material_area:
+        check.update(rejection_stage="original_material_cap", reason="Negative unguarded material-cap margin")
+    else:
+        try:
+            dense = check_deployment_window(x, original, half_width)
+        except GeometryError as error:
+            dense = {"passed": False, "worst_violation": None, "geometry_error": str(error)}
+        check["dense_deployment"] = dense
+        if not dense["passed"]:
+            check.update(rejection_stage="dense_deployment", reason="Original span thresholds failed on dense activation grid")
+            worst = dense["worst_violation"]
+            check["missed_deployment_violation"] = bool(worst and not any(
+                abs(worst["activation_gamma_radians"] - g) <= 32 * np.finfo(float).eps for g in solve_angles))
+            check["dense_deployment"] = {k: v for k, v in dense.items() if k != "states"}
+        else:
+            final = verify_candidate(x, original)
+            check["finalist_verification"] = final
+            check["passed"] = final["passed"]
+            if not final["passed"]:
+                check.update(rejection_stage="path_or_collision", reason=final["reason"])
+    return check
+
+
 def verify_window_pool(runs, setting, half_width, cap, starts, solve_angles, progress=None):
     """Dense original-threshold coverage precedes the common expensive finalist screen."""
     started = time.perf_counter()
@@ -83,36 +115,10 @@ def verify_window_pool(runs, setting, half_width, cap, starts, solve_angles, pro
             progress(f"{setting['id']} activation +/-{half_width:g} deg: verifying candidate {rank}/{len(ranked)}, "
                      f"area={candidate['folded_footprint']:.10g}, start={candidate['start_id']}")
         x = parameters_vector(candidate["parameters"])
-        fresh = evaluate_design(x, original)
-        check = {"rank": rank, "pooled_candidate_index": candidate["evaluation_index"],
-                 "start_id": candidate["start_id"], "start_evaluation_index": candidate["start_evaluation_index"],
-                 "passed": False, "rejection_stage": None, "reason": None,
-                 "original_evaluation": fresh, "dense_deployment": None, "finalist_verification": None,
-                 "missed_deployment_violation": False}
-        if not fresh["geometry_valid"] or not fresh["numerically_feasible"]:
-            check.update(rejection_stage="original_geometry_or_constraints", reason=fresh["failure_reason"] or "Original constraints failed")
-        elif fresh["measurements"]["material_area"] > cap:
-            check.update(rejection_stage="original_material_cap", reason="Negative unguarded material-cap margin")
-        else:
-            try:
-                dense = check_deployment_window(x, original, half_width)
-            except GeometryError as error:
-                dense = {"passed": False, "worst_violation": None, "geometry_error": str(error)}
-            check["dense_deployment"] = dense
-            if not dense["passed"]:
-                check.update(rejection_stage="dense_deployment", reason="Original span thresholds failed on dense activation grid")
-                worst = dense["worst_violation"]
-                check["missed_deployment_violation"] = bool(worst and not any(
-                    abs(worst["activation_gamma_radians"] - g) <= 32 * np.finfo(float).eps for g in solve_angles))
-                # Preserve exact worst angles/margins and failures; the declared
-                # dense grid can be reconstructed without repeating all rows.
-                check["dense_deployment"] = {k: v for k, v in dense.items() if k != "states"}
-            else:
-                final = verify_candidate(x, original)
-                check["finalist_verification"] = final
-                check["passed"] = final["passed"]
-                if not final["passed"]:
-                    check.update(rejection_stage="path_or_collision", reason=final["reason"])
+        check = verify_window_candidate(x, original, half_width, solve_angles)
+        check.update(rank=rank, pooled_candidate_index=candidate["evaluation_index"],
+                     start_id=candidate["start_id"], start_evaluation_index=candidate["start_evaluation_index"])
+        fresh = check["original_evaluation"]
         checks.append(check)
         if check["passed"]:
             measured_guarded = evaluate_design(x, guarded)

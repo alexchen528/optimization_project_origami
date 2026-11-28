@@ -10,6 +10,8 @@ A separate paired multi-start sweep measures the uniform/nonuniform tradeoff
 at five material caps, including the uniform baseline's full-precision sheet area.
 A deployment-window study compares wider crease-design bounds while requiring
 deployed spans across hypothetical activation errors at the tightest sheet cap.
+A [panel-layout and deployed-width sweep](docs/Panel-Layout-Sweep.md) compares
+four rectangular meshes and four width targets at that cap.
 
 ## Environment and commands
 
@@ -39,6 +41,7 @@ conda run -n origami python -m folding_demo.screen_collisions
 conda run -n origami python -m folding_demo.benchmark
 conda run -n origami python -m folding_demo.material_budget_sweep
 conda run -n origami python -m folding_demo.deployment_window_study
+MPLCONFIGDIR=.cache/matplotlib MPLBACKEND=Agg conda run --no-capture-output -n origami python -m folding_demo.layout_sweep --workers 8
 conda run -n origami python -m pytest -q
 ```
 
@@ -49,7 +52,7 @@ can differ across platforms or library versions.
 
 ## Uniform formulation and configuration
 
-The mesh always has 16 quadrilateral panels and 25 vertices, with the existing
+The baseline uses 16 quadrilateral panels and 25 vertices, with the existing
 Miura mountain-valley branch (`sigma=-1`). Optimize three continuous variables:
 
 | Variable | Meaning | Initial | Bounds |
@@ -98,13 +101,13 @@ For programmatic use, call `evaluate_design((a, b, alpha_radians), config)` from
 The evaluator returns measurements, physical and normalized margins, bound
 margins, geometry residuals, validity/feasibility flags, and a failure reason.
 It rebuilds each design and cross-checks geometric material area against
-`16*a*b*sin(alpha)`.
+`panel_rows*panel_columns*a*b*sin(alpha)`.
 
 ## Reference frame and validation
 
 Every `set_gamma` call uses `should_center=False`. For **each candidate**, construct
-a frame once from its flat last panel (zero-based row 3, column 3). Cyclic corners
-are `(3,3), (3,4), (4,4), (4,3)`. Origin is corner 0; x follows 0→1; y points
+a frame once from its flat last panel (zero-based row 3, column 3 for the baseline).
+The origin is corner 0. The x axis follows 0→1, and the y axis points
 toward corner 3 with the x component removed; z is x cross y. Reuse this frame
 for every state of that candidate. With basis columns `B`, row-vector coordinates
 are `(vertices_world - origin) @ B`. The same construction rule applies across

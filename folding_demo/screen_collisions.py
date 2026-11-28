@@ -37,7 +37,9 @@ def screen_model(model, angles=GAMMAS, progress=None):
     check_geometry(flat, flat, faces)
     panel_corner_angles(flat, faces)  # Predicates require convex quadrilaterals.
     scale = float(np.linalg.norm(flat[:, None] - flat[None, :], axis=2).max())
-    pairs = list(combinations(range(len(faces)), 2))
+    pairs = np.asarray(list(combinations(range(len(faces)), 2)), dtype=int).reshape(-1, 2)
+    first, second = pairs.T
+    columns = getattr(model, "panel_columns", len(faces))
     counts = Counter({name: 0 for name in EVENT_TYPES})
     events, states, failures = [], [], []
     recheck_cache, recheck_counts = {}, Counter()
@@ -76,18 +78,25 @@ def screen_model(model, angles=GAMMAS, progress=None):
             states.append({**failure, "status": "fold_or_geometry_failure", "pairs_checked": 0})
             continue
         state_counts = Counter()
-        bbox_rejected = 0
-        for i, j in pairs:
+        # Apply the pair predicate's same loose bounding-box test in bulk.
+        # Every bounding-box rejection still counts as a checked pair.
+        panels = vertices[faces]
+        low, high = panels.min(axis=1), panels.max(axis=1)
+        gaps = np.maximum(low[first], low[second]) - np.minimum(high[first], high[second])
+        separated = gaps.max(axis=1) > SENSITIVITY_FACTOR * RELATIVE_TOLERANCE * scale
+        bbox_rejected = int(np.count_nonzero(separated))
+        state_counts["disjoint"] = bbox_rejected
+        counts["disjoint"] += bbox_rejected
+        for i, j in pairs[~separated].tolist():
             result = _check_pair(vertices, faces, i, j, gamma, scale)
             classification = result["classification"]
             counts[classification] += 1
             state_counts[classification] += 1
-            bbox_rejected += int(result.get("bounding_box_rejected", False))
             if classification in FLAGGED_TYPES:
                 events.append({"sample_index": index, "gamma_radians": gamma,
                                "gamma_degrees": float(np.rad2deg(gamma)),
                                "panel_ids": [i, j],
-                               "panel_row_column_zero_based": [list(divmod(i, 4)), list(divmod(j, 4))],
+                               "panel_row_column_zero_based": [list(divmod(i, columns)), list(divmod(j, columns))],
                                **result, "nearby_rechecks": nearby(gamma, i, j)})
         states.append({"sample_index": index, "gamma_radians": gamma,
                        "status": "inconclusive" if state_counts["inconclusive"] else "conclusive",
@@ -166,8 +175,10 @@ def save_first_flag(model, result, output_dir, name):
             polygon = v[model.faces[panel]]
             ax.add_collection3d(Poly3DCollection([polygon], facecolors=color,
                                                 edgecolors="#172d38", alpha=0.65, linewidths=1.5))
-        ax.legend(handles=[Patch(facecolor=color, label=f"Panel {panel} (row {panel // 4}, col {panel % 4})")
-                           for panel, color in zip(ids, ("#db503d", "#287fbd"))], loc="upper left", fontsize=8)
+        ax.legend(handles=[Patch(facecolor=color, label=f"Panel {panel} (row {row}, col {column})")
+                           for panel, (row, column), color in zip(
+                               ids, event["panel_row_column_zero_based"], ("#db503d", "#287fbd"))],
+                  loc="upper left", fontsize=8)
         if not overview:
             for vertex_id in sorted(set(model.faces[ids].ravel())):
                 ax.text(*v[vertex_id], str(vertex_id), fontsize=8)
