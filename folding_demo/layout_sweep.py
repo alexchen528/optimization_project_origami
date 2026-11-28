@@ -80,10 +80,11 @@ class CaseSearch:
             self.checks[x] = {"check_id": len(self.checks) + 1, "parameters": parameters_dict(x), **check}
         return self.checks[x]
 
-    def solve(self, start, budget):
+    def solve(self, start, budget, **options):
         x = start["x"]
         if x not in self.solves:
-            optimized = optimize_design(replace(self.guarded, initial=x), objective_metric=self.objective_metric)
+            optimized = optimize_design(replace(self.guarded, initial=x), objective_metric=self.objective_metric,
+                                        **options)
             returned = optimized["solver"]["returned_point"]
             self.solves[x] = {"start_id": len(self.solves) + 1, "start": start, "first_budget": budget,
                               "solver": {k: v for k, v in optimized["solver"].items() if k != "returned_point"},

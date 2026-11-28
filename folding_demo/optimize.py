@@ -21,22 +21,35 @@ FAILURE_OBJECTIVE = 1e6
 FAILURE_CONSTRAINT = -1e3
 
 
+class EvaluationLimit(Exception):
+    """A search requested a new geometry after spending its budget."""
+
+
 class EvaluationCache:
     """Exact float64 keys preserve every finite-difference perturbation."""
 
-    def __init__(self, config):
+    def __init__(self, config, shared_evaluations=None, limit=None):
         self.config = config
         self.cache = {}
         self.archive = []
         self.failures = []
         self.requests = 0
         self.trace = []
+        self.shared = shared_evaluations if shared_evaluations is not None else {}
+        self.limit = limit
+        self.new_evaluations = 0
 
     def __call__(self, x):
         self.requests += 1
         key = tuple(np.asarray(x, dtype=np.float64))  # Never round these keys.
         if key not in self.cache:
-            evaluation = evaluate_design(key, self.config)
+            if key not in self.shared:
+                if self.limit is not None and self.new_evaluations == self.limit:
+                    self.requests -= 1
+                    raise EvaluationLimit
+                self.shared[key] = evaluate_design(key, self.config)
+                self.new_evaluations += 1
+            evaluation = self.shared[key]
             self.cache[key] = evaluation
             if evaluation["geometry_valid"] and evaluation["numerically_feasible"]:
                 self.archive.append(evaluation)
@@ -73,7 +86,8 @@ def _footprint(evaluation):
     return evaluation["measurements"]["folded"]["projected_rectangle_area"]
 
 
-def optimize_design(config, *, objective_metric="folded_footprint"):
+def optimize_design(config, *, objective_metric="folded_footprint",
+                    evaluation_budget=None, shared_evaluations=None):
     """Shared small SLSQP runner, including failures and feasible archive fallback.
 
     The selected design is the lowest-area valid, numerically feasible evaluation
@@ -91,7 +105,9 @@ def optimize_design(config, *, objective_metric="folded_footprint"):
     else:
         raise ValueError(f"Unknown objective metric: {objective_metric}")
     started = time.perf_counter()
-    evaluate = EvaluationCache(config)
+    if evaluation_budget is not None and evaluation_budget < 1:
+        raise ValueError("The SLSQP evaluation budget must be positive")
+    evaluate = EvaluationCache(config, shared_evaluations, evaluation_budget)
     initial = evaluate(config.initial)
     reference = measure_objective(initial) if initial["geometry_valid"] else None
     constraint_count = len(initial["normalized_constraints"]) if initial["geometry_valid"] else 0
@@ -123,14 +139,19 @@ def optimize_design(config, *, objective_metric="folded_footprint"):
         return (np.array(list(e["normalized_constraints"].values()), dtype=np.float64)
                 if e["geometry_valid"] else np.full(constraint_count, FAILURE_CONSTRAINT))
 
+    result, budget_exhausted = None, False
     if initial["geometry_valid"]:
-        result = minimize(
-            objective, np.array(config.initial, dtype=np.float64), method="SLSQP",
-            jac=None, bounds=config.bounds,
-            constraints={"type": "ineq", "fun": inequalities},
-            callback=lambda x: record(x, "callback"),
-            options={"maxiter": config.maxiter, "ftol": config.ftol, "eps": config.eps},
-        )
+        try:
+            result = minimize(
+                objective, np.array(config.initial, dtype=np.float64), method="SLSQP",
+                jac=None, bounds=config.bounds,
+                constraints={"type": "ineq", "fun": inequalities},
+                callback=lambda x: record(x, "callback"),
+                options={"maxiter": config.maxiter, "ftol": config.ftol, "eps": config.eps},
+            )
+        except EvaluationLimit:
+            budget_exhausted = True
+    if result is not None:
         search_seconds = time.perf_counter() - started
         search_counts = evaluate.counts()
         verification_started = time.perf_counter()
@@ -150,9 +171,14 @@ def optimize_design(config, *, objective_metric="folded_footprint"):
         search_counts = evaluate.counts()
         verification_started = time.perf_counter()
         return_rebuilds = 0
-        solver = {"success": False, "status": None, "iterations": 0,
-                  "message": f"Not run: initial geometry invalid: {initial['failure_reason']}",
+        solver = {"success": False, "status": None, "iterations": None if budget_exhausted else 0,
+                  "message": "Distinct geometry evaluation budget reached" if budget_exhausted else
+                  f"Not run: initial geometry invalid: {initial['failure_reason']}",
                   "returned_point": None}
+    if evaluation_budget is not None:
+        search_counts.update(new_geometry_evaluations=evaluate.new_evaluations,
+                             reused_geometry_evaluations=len(evaluate.cache) - evaluate.new_evaluations,
+                             budget_exhausted=budget_exhausted)
 
     selected = None
     validation = None

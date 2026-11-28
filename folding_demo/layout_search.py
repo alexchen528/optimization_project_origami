@@ -20,38 +20,52 @@ class ReferenceShape:
     spans: dict
 
 
+def shape_bounds(config):
+    (a_min, a_max), (b_min, b_max), *angles = config.bounds
+    return [tuple(np.log([a_min / b_max, a_max / b_min])), *angles]
+
+
+def shape_parameters(coordinates):
+    log_ratio, *angles = coordinates
+    root = sqrt(np.exp(log_ratio))
+    return (root, 1 / root, *map(float, angles))
+
+
 def sobol_shapes(config, count, seed):
     """Use nested prefixes, with log(a/b) and uniformly sampled design angles."""
     if count < 1 or count & (count - 1):
         raise ValueError("Sobol count must be a power of two")
-    (a_min, a_max), (b_min, b_max), *angles = config.bounds
-    ratio_bounds = np.log([a_min / b_max, a_max / b_min])
-    low, high = np.array([ratio_bounds, *angles]).T
+    low, high = np.array(shape_bounds(config)).T
     points = qmc.Sobol(d=len(low), scramble=True, seed=seed).random_base2(count.bit_length() - 1)
-    for log_ratio, *angles in qmc.scale(points, low, high):
-        root = sqrt(np.exp(log_ratio))
-        yield (root, 1 / root, *map(float, angles))
+    for coordinates in qmc.scale(points, low, high):
+        yield shape_parameters(coordinates)
+
+
+def measure_reference(x, config, index):
+    evaluation = evaluate_design(x, config)
+    if not evaluation["geometry_valid"]:
+        return None, {"sample": index, "parameters": x, "reason": evaluation["failure_reason"]}
+    m = evaluation["measurements"]
+    f = m["flat_mesh_features"]
+    spans = {
+        0.0: (m["deployed"]["projected_width"], m["deployed"]["projected_length"]),
+        5.0: tuple(min(d[f"projected_{axis}"] for d in m["deployment_samples"]) for axis in ("width", "length")),
+    }
+    corners = np.asarray(f["acute_corner_angles_radians"])
+    return ReferenceShape(index, x, m["material_area"], m["folded"]["projected_rectangle_area"],
+                          (f["minimum_edge_length"], f["maximum_edge_length"]),
+                          (float(corners.min()), float(corners.max())), spans), None
 
 
 def reference_shapes(config, count, seed):
     """Measure once at all five angles, independently of any physical limits."""
     shapes, failures = [], []
     for index, x in enumerate(sobol_shapes(config, count, seed), start=1):
-        evaluation = evaluate_design(x, config)
-        if not evaluation["geometry_valid"]:
-            failures.append({"sample": index, "parameters": x, "reason": evaluation["failure_reason"]})
-            continue
-        m = evaluation["measurements"]
-        f = m["flat_mesh_features"]
-        samples = m["deployment_samples"]
-        spans = {
-            0.0: (m["deployed"]["projected_width"], m["deployed"]["projected_length"]),
-            5.0: tuple(min(d[f"projected_{axis}"] for d in samples) for axis in ("width", "length")),
-        }
-        corners = np.asarray(f["acute_corner_angles_radians"])
-        shapes.append(ReferenceShape(index, x, m["material_area"], m["folded"]["projected_rectangle_area"],
-                                     (f["minimum_edge_length"], f["maximum_edge_length"]),
-                                     (float(corners.min()), float(corners.max())), spans))
+        shape, failure = measure_reference(x, config, index)
+        if failure:
+            failures.append(failure)
+        else:
+            shapes.append(shape)
     return shapes, failures
 
 
