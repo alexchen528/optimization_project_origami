@@ -38,6 +38,7 @@ class UniformMiuraConfig:
     panel_columns: int = 4
     coverage_target: tuple[float, float] | None = None
     min_coverage: float | None = None
+    max_folded_footprint: float | None = None
 
     def __post_init__(self):
         validate_panel_layout(self.panel_rows, self.panel_columns)
@@ -50,6 +51,10 @@ class UniformMiuraConfig:
             self.coverage_target is None or not 0 < self.min_coverage <= 1
         ):
             raise ValueError("Coverage threshold must be a fraction in (0, 1] with a target")
+        if self.max_folded_footprint is not None and (
+            not math.isfinite(self.max_folded_footprint) or self.max_folded_footprint <= 0
+        ):
+            raise ValueError("Folded footprint cap must be finite and positive")
         if len(self.initial) != len(self.variable_names) or len(self.bounds) != len(self.variable_names):
             raise ValueError(f"Expected variables: {self.variable_names}")
         if any(not math.isfinite(x) for x in self.initial):
@@ -80,10 +85,10 @@ class UniformMiuraConfig:
     def to_dict(self):
         return {
             **{k: v for k, v in asdict(self).items()
-               if k not in ("coverage_target", "min_coverage") or v is not None},
+               if k not in ("coverage_target", "min_coverage", "max_folded_footprint") or v is not None},
             "geometry_tolerance": TOLERANCE,
             "design_family": self.design_family,
-            "variable_order": [name + "_radians" if name in ("alpha", "delta") else name
+            "variable_order": [name + "_radians" if name in ("alpha", "delta", "delta2") else name
                                for name in self.variable_names],
             "sigma_branch": -1,
             "square_centimeters_per_area_unit": self.centimeters_per_unit**2,
@@ -113,3 +118,17 @@ class NonuniformMiuraConfig(UniformMiuraConfig):
                 "boundary_adjustment": "fresh angles_bottom[:, 1] += delta (both entries)",
                 "feature_angle": "min(theta, pi-theta) at every flat panel corner",
                 "feature_normalization": "value/minimum - 1 and 1 - value/maximum"}
+
+
+@dataclass(frozen=True)
+class TwoAdjustmentMiuraConfig(NonuniformMiuraConfig):
+    """Two independent changes at adjacent bottom-boundary columns."""
+
+    variable_names: ClassVar[tuple] = (*NonuniformMiuraConfig.variable_names, "delta2")
+    design_family: ClassVar[str] = "two_adjustment_miura"
+    initial: tuple = (*NonuniformMiuraConfig.initial, 0.0)
+    bounds: tuple = UniformMiuraConfig.bounds + ((math.radians(-15), math.radians(15)),) * 2
+
+    def to_dict(self):
+        return {**super().to_dict(),
+                "boundary_adjustment": "fresh angles_bottom[:, 1] += delta; angles_bottom[:, 2] += delta2"}

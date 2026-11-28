@@ -15,15 +15,15 @@ def parameters_dict(x):
     a, b, alpha = map(float, x[:3])
     result = {"a": a, "b": b, "alpha_radians": alpha,
               "alpha_degrees": float(np.rad2deg(alpha))}
-    if len(x) == 4:
-        result.update(delta_radians=float(x[3]), delta_degrees=float(np.rad2deg(x[3])))
+    for name, value in zip(("delta", "delta2"), x[3:]):
+        result.update({f"{name}_radians": float(value), f"{name}_degrees": float(np.rad2deg(value))})
     return result
 
 
 def parameters_vector(parameters):
     """Recover engine arguments without rounding or converting through degrees."""
     x = (parameters["a"], parameters["b"], parameters["alpha_radians"])
-    return x + (parameters["delta_radians"],) if "delta_radians" in parameters else x
+    return x + tuple(parameters[key] for key in ("delta_radians", "delta2_radians") if key in parameters)
 
 
 def flat_features(vertices, faces):
@@ -121,7 +121,7 @@ def evaluate_design(x, config=None):
         if polygon_error > TOLERANCE:
             raise GeometryError(f"Relative polygon material-area disagreement: {polygon_error}")
         analytic_area, area_error = None, None
-        if len(x) == 3 or x[3] == 0:
+        if not np.any(x[3:]):
             stage = "analytic uniform material-area cross-check"
             analytic_area = float(config.panel_rows * config.panel_columns * x[0] * x[1] * np.sin(x[2]))
             area_error = abs(area - analytic_area) / analytic_area
@@ -155,6 +155,10 @@ def evaluate_design(x, config=None):
                 name = f"activation_sample_{i}_coverage"
                 constraints[name] = sample["coverage"] / config.min_coverage - 1
                 margins[name] = sample["coverage"] - config.min_coverage
+    if config.max_folded_footprint is not None:
+        footprint = dimensions["folded"]["projected_rectangle_area"]
+        constraints["folded_footprint"] = 1 - footprint / config.max_folded_footprint
+        margins["folded_footprint"] = config.max_folded_footprint - footprint
     if config.enforce_panel_limits:
         feature_margins, feature_normalized = feature_constraints(features, config)
         margins.update(feature_margins)

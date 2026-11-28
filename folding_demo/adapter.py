@@ -53,22 +53,24 @@ class _StableMiuraRFFQM(RFFQM):
 
 
 class MiuraDemo:
-    """Rectangular Miura mesh; delta perturbs both angles in bottom column 1.
+    """Rectangular Miura mesh with optional adjustments in bottom columns 1 and 2.
 
     delta=0 reproduces the original uniform geometry and demo defaults.
     gamma is the upstream activation parameter (radians), not a common dihedral
     angle for all creases. The last panel stays fixed under uncentered folding.
     """
 
-    def __init__(self, a=1.0, b=1.0, alpha=np.pi / 3, delta=0.0, *,
+    def __init__(self, a=1.0, b=1.0, alpha=np.pi / 3, delta=0.0, delta2=0.0, *,
                  panel_rows=4, panel_columns=4):
         validate_panel_layout(panel_rows, panel_columns)
         self.panel_rows, self.panel_columns = panel_rows, panel_columns
         vertex_rows, vertex_columns = panel_rows + 1, panel_columns + 1
-        parameters = np.asarray([a, b, alpha, delta], dtype=np.float64)
+        parameters = np.asarray([a, b, alpha, delta, delta2], dtype=np.float64)
         if not np.all(np.isfinite(parameters)) or a <= 0 or b <= 0 or not 0 < alpha < np.pi / 2:
             raise GeometryError("Require finite a, b > 0 and 0 < alpha < pi/2")
-        self.a, self.b, self.alpha, self.delta = parameters
+        if delta2 != 0 and panel_columns < 3:
+            raise GeometryError("The second adjustment requires at least three bottom columns")
+        self.a, self.b, self.alpha, self.delta, self.delta2 = parameters
         lengths_left = np.full(panel_rows, a, dtype=np.float64)
         lengths_bottom = np.full(panel_columns, b, dtype=np.float64)
         try:
@@ -79,6 +81,8 @@ class MiuraDemo:
                 # Fresh arrays for every candidate; never mutate cached boundaries.
                 angles_bottom = angles_bottom.copy()
                 angles_bottom[:, 1] += delta
+                if delta2 != 0:
+                    angles_bottom[:, 2] += delta2
                 marching = MarchingAlgorithm(angles_left, angles_bottom)
                 if not np.all(marching.sigmas[1:-1, 1:-1] == -1):
                     raise GeometryError("Marching changed the prescribed Miura branch")

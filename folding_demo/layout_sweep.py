@@ -13,7 +13,7 @@ import time
 import numpy as np
 
 from .adapter import UPSTREAM_COMMIT
-from .config import NonuniformMiuraConfig, UniformMiuraConfig
+from .config import NonuniformMiuraConfig, TwoAdjustmentMiuraConfig, UniformMiuraConfig
 from .deployment import activation_grid
 from .deployment_window_study import RELATIVE_GUARD, verify_window_candidate
 from .evaluate import evaluate_design, parameters_dict, parameters_vector
@@ -36,6 +36,8 @@ CHANGE_THRESHOLD = 0.005
 def case_config(layout, width_cm, half_width, family, guarded=False):
     if family == "uniform":
         config = UniformMiuraConfig(enforce_panel_limits=True)
+    elif family == "two_adjustments":
+        config = TwoAdjustmentMiuraConfig()
     else:
         limit = float(np.deg2rad(15))
         config = NonuniformMiuraConfig(bounds=UniformMiuraConfig.bounds + ((-limit, limit),))

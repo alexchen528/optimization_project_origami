@@ -81,6 +81,8 @@ def verify_window_candidate(x, original, half_width, solve_angles):
                      reason=fresh["failure_reason"] or "Original constraints failed")
     elif fresh["measurements"]["material_area"] > original.max_material_area:
         check.update(rejection_stage="original_material_cap", reason="Negative unguarded material-cap margin")
+    elif original.max_folded_footprint is not None and fresh["constraint_margins"]["folded_footprint"] < 0:
+        check.update(rejection_stage="original_footprint_cap", reason="Negative unguarded folded-footprint margin")
     else:
         try:
             dense = check_deployment_window(x, original, half_width)
