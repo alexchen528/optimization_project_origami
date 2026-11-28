@@ -1,0 +1,7 @@
+panel_rows,panel_columns,family,lower_tested_cap_without_qualifying_design_cm2,first_tested_passing_cap_cm2,bracket_width_cm2,actual_used_sheet_area_cm2,actual_folded_footprint_cm2,worst_coverage_percent,winning_task,cap_refinements_at_layout,status
+4,4,uniform,1100.0,,,,,,,3,unresolved
+4,4,nonuniform,1085.0,1086.875,1.875,1086.8687170776673,99.91528890867045,38.00017106081132,minimize_footprint_at_38_percent,3,verified
+4,6,uniform,1092.5,1096.25,3.75,1096.244695419412,91.0580568221334,38.0080176745803,minimize_footprint_at_38_percent,3,verified
+4,6,nonuniform,1080.0,1085.0,5.0,1084.9947652341023,84.47636831251903,38.11497617725213,minimize_footprint_at_38_percent,3,verified
+6,4,uniform,1100.0,,,,,,,0,unresolved
+6,4,nonuniform,1100.0,,,,,,,0,unresolved
