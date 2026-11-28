@@ -1,0 +1,1 @@
+MPLCONFIGDIR=.cache/matplotlib MPLBACKEND=Agg conda run --no-capture-output -n origami python -m folding_demo.material_threshold_study --workers 5
