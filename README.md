@@ -14,6 +14,8 @@ A [panel-layout and deployed-width sweep](docs/Panel-Layout-Sweep.md) compares
 four rectangular meshes and four width targets at that cap.
 The [near-closure study](docs/Near-Closure-Study.md) replays two saved 4×6
 designs and compares package height and crease closure near 180°.
+The [enclosure redesign](docs/Enclosure-Redesign-Study.md) compares those
+families under a 4 cm package-height allowance over 177°–180°.
 
 ## Environment and commands
 

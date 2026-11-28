@@ -101,6 +101,14 @@ def evaluate_design(x, config=None):
                                            "geometry_residuals": check_geometry(model.flat_vertices, v, model.faces)})
                 if target is not None:
                     deployment_samples[-1]["coverage"] = coverage_geometry(v, model.faces, target)
+        stowage_samples = []
+        if config.stowage_gammas is not None:
+            stage = "stowage activation grid geometry"
+            for gamma in config.stowage_gammas:
+                v = states["folded"] if gamma == config.folded_gamma else model.fold(gamma)
+                stowage_samples.append({"activation_gamma_radians": float(gamma),
+                                        **projected_dimensions(v),
+                                        "geometry_residuals": check_geometry(model.flat_vertices, v, model.faces)})
         scale = float(panel_distances(model.flat_vertices, model.faces)[:, 4:].max())
         plane_errors = {name: float(np.max(np.abs(states[name][:, 2])) / scale)
                         for name in ("flat", "folded")}
@@ -159,6 +167,11 @@ def evaluate_design(x, config=None):
         footprint = dimensions["folded"]["projected_rectangle_area"]
         constraints["folded_footprint"] = 1 - footprint / config.max_folded_footprint
         margins["folded_footprint"] = config.max_folded_footprint - footprint
+    for i, sample in enumerate(stowage_samples):
+        name = f"stowage_sample_{i}_height"
+        height = sample["normal_extent"]
+        constraints[name] = 1 - height / config.max_stowage_height
+        margins[name] = config.max_stowage_height - height
     if config.enforce_panel_limits:
         feature_margins, feature_normalized = feature_constraints(features, config)
         margins.update(feature_margins)
@@ -187,6 +200,8 @@ def evaluate_design(x, config=None):
     })
     if config.deployment_gammas is not None:
         result["measurements"]["deployment_samples"] = deployment_samples
+    if config.stowage_gammas is not None:
+        result["measurements"]["stowage_samples"] = stowage_samples
     if target is not None:
         result["measurements"]["coverage_target_bounds"] = target.tolist()
     return result

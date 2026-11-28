@@ -39,6 +39,8 @@ class UniformMiuraConfig:
     coverage_target: tuple[float, float] | None = None
     min_coverage: float | None = None
     max_folded_footprint: float | None = None
+    stowage_gammas: tuple[float, ...] | None = None
+    max_stowage_height: float | None = None
 
     def __post_init__(self):
         validate_panel_layout(self.panel_rows, self.panel_columns)
@@ -55,6 +57,13 @@ class UniformMiuraConfig:
             not math.isfinite(self.max_folded_footprint) or self.max_folded_footprint <= 0
         ):
             raise ValueError("Folded footprint cap must be finite and positive")
+        if self.stowage_gammas is not None or self.max_stowage_height is not None:
+            angles = self.stowage_gammas
+            height = self.max_stowage_height
+            if (not angles or any(not math.isfinite(g) or not 0 <= g <= math.pi for g in angles)
+                    or tuple(sorted(set(angles))) != tuple(angles)
+                    or height is None or not math.isfinite(height) or height <= 0):
+                raise ValueError("Stowage requires sorted, unique activations in [0, pi] and a positive height cap")
         if len(self.initial) != len(self.variable_names) or len(self.bounds) != len(self.variable_names):
             raise ValueError(f"Expected variables: {self.variable_names}")
         if any(not math.isfinite(x) for x in self.initial):
@@ -85,7 +94,8 @@ class UniformMiuraConfig:
     def to_dict(self):
         return {
             **{k: v for k, v in asdict(self).items()
-               if k not in ("coverage_target", "min_coverage", "max_folded_footprint") or v is not None},
+               if k not in ("coverage_target", "min_coverage", "max_folded_footprint",
+                            "stowage_gammas", "max_stowage_height") or v is not None},
             "geometry_tolerance": TOLERANCE,
             "design_family": self.design_family,
             "variable_order": [name + "_radians" if name in ("alpha", "delta", "delta2") else name
