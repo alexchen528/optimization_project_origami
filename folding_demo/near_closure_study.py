@@ -45,7 +45,7 @@ COMMAND = ("MPLCONFIGDIR=.cache/matplotlib MPLBACKEND=Agg conda run --no-capture
            "-n origami python -m folding_demo.near_closure_study")
 
 
-def load_saved_designs():
+def load_saved_designs(layout=LAYOUT):
     hashes = {}
 
     def read(name):
@@ -62,10 +62,10 @@ def load_saved_designs():
     report = json.loads(read("report.json"))
     selected = []
     for family in ("uniform", "nonuniform"):
-        row, = [r for r in rows if (int(r["panel_rows"]), int(r["panel_columns"])) == LAYOUT
+        row, = [r for r in rows if (int(r["panel_rows"]), int(r["panel_columns"])) == layout
                 and r["family"] == family and float(r["sheet_cap_cm2"]) == CAP_CM2
                 and r["task"] == TASK and r["status"] == "verified"]
-        cell, = [c for c in report["grid"] if c["layout"] == list(LAYOUT)
+        cell, = [c for c in report["grid"] if c["layout"] == list(layout)
                  and c["family"] == family and c["cap_cm2"] == CAP_CM2 and c["task"] == TASK]
         winner = cell["winner"]
         if not np.isclose(winner["folded_footprint"] * CM**2, float(row["folded_footprint_cm2"]),
@@ -107,15 +107,35 @@ def find_crossings(rows, target, field, measure):
     return roots
 
 
-def local_fits(rows, supports):
-    endpoint = rows[-1]["footprint_cm2"]
+def fit_last_degree(rows, field, power, intercept):
+    """Fixed-intercept least squares using only 179° <= gamma < 180°."""
     training = [r for r in rows if 179 <= r["gamma_deg"] < 180]
     shortfall = np.array([180 - r["gamma_deg"] for r in training])
-    result = {"fit_states": len(training), "folded_area_intercept_cm2": endpoint}
+    y = np.array([r[field] for r in training]) - intercept
+    x = shortfall**power
+    slope = np.dot(x, y) / np.dot(x, x)
+    return slope, np.max(abs(y - slope * x)), len(training)
+
+
+def support_changes(supports, axes, start=177):
+    changes = []
+    previous = None
+    for g, support in supports.items():
+        if not start <= g < 180:
+            continue
+        active = {k: v for k, v in support.items() if k[0] in axes}
+        if active != previous:
+            changes.append({"first_sample_deg": g, "vertices": active})
+            previous = active
+    return changes
+
+
+def local_fits(rows, supports):
+    endpoint = rows[-1]["footprint_cm2"]
+    result = {"folded_area_intercept_cm2": endpoint}
     for field, power, intercept in (("height_cm", 1, 0.0), ("footprint_cm2", 2, endpoint)):
-        y = np.array([r[field] for r in training]) - intercept
-        x = shortfall**power
-        slope = np.dot(x, y) / np.dot(x, x)
+        slope, training_error, count = fit_last_degree(rows, field, power, intercept)
+        result["fit_states"] = count
         checks = []
         for r in rows:
             g = r["gamma_deg"]
@@ -124,29 +144,20 @@ def local_fits(rows, supports):
                 checks.append({"gamma_deg": g, "actual": r[field], "predicted": prediction,
                                "predicted_minus_measured": prediction - r[field]})
         result[field] = {"power": power, "coefficient_per_degree_to_power": slope,
-                         "max_training_error": np.max(abs(y - slope * x)), "held_out": checks}
-    for group, axes in (("xy", "xy"), ("z", "z")):
-        changes = []
-        previous = None
-        for g, support in supports.items():
-            if not 177 <= g < 180:
-                continue
-            active = {k: v for k, v in support.items() if k[0] in axes}
-            if active != previous:
-                changes.append({"first_sample_deg": g, "vertices": active})
-                previous = active
-        result[f"{group}_support_changes"] = changes
+                         "max_training_error": training_error, "held_out": checks}
+    for axes in ("xy", "z"):
+        result[f"{axes}_support_changes"] = support_changes(supports, axes)
     return result
 
 
-def replay(row, winner, source):
+def replay(row, winner, source, *, layout=LAYOUT):
     family = row["family"]
     parameters = {"delta_radians": 0.0, **winner["parameters"]}
     model = MiuraDemo(*(parameters[k] for k in ("a", "b", "alpha_radians", "delta_radians")),
-                      panel_rows=LAYOUT[0], panel_columns=LAYOUT[1])
+                      panel_rows=layout[0], panel_columns=layout[1])
     geometry = validate_demo(model)
     creases = interior_creases(model.faces)
-    graph, input_id, sector_error = flat_multiplier_graph(model.flat_vertices, creases, *LAYOUT)
+    graph, input_id, sector_error = flat_multiplier_graph(model.flat_vertices, creases, *layout)
     multipliers, path_errors = propagate_multipliers(graph, input_id)
     path_error, i, j, vertex = max(path_errors)
     _, nominal_residual = predict_rotations(np.pi / 2, multipliers)
@@ -246,6 +257,7 @@ def replay(row, winner, source):
         "flat_state": flat_state, "folded_state": folded_state, "state_at_177": at_177,
         "height_crossings": height_crossings, "max_crease_residual_crossings": residual_crossings,
         "fit_177_to_180": worst_fit, "local_fits": local_fits(measurements, supports),
+        "z_support_changes_over_sweep": support_changes(supports, "z", start=GAMMAS[0]),
         "height_increases_over_sweep": int(np.count_nonzero(np.diff([r["height_cm"] for r in measurements]) > 0)),
         "prediction": {
             "max_sector_supplement_error_rad": sector_error,

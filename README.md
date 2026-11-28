@@ -16,6 +16,8 @@ The [near-closure study](docs/Near-Closure-Study.md) replays two saved 4×6
 designs and compares package height and crease closure near 180°.
 The [enclosure redesign](docs/Enclosure-Redesign-Study.md) compares those
 families under a 4 cm package-height allowance over 177°–180°.
+The [4×4 transfer study](docs/Near-Closure-Transfer-Study.md) tests the
+crease and height predictions on the saved 4×4 winners.
 
 ## Environment and commands
 

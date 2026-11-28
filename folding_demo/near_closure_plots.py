@@ -59,10 +59,11 @@ def plot_creases(runs, output, centimeters_per_unit):
         ax.set_xlabel("Anchor x (cm)")
     axes[0].set_ylabel("Anchor y (cm)")
     fig.suptitle("Least-closed creases at γ = 177°", fontweight="bold")
+    input_crease = runs[0][0]["summary"]["input_crease_id"].replace("-", "–")
     legend = [
         Line2D([0], [0], color=COLORS["uniform"], lw=3, label="Uniform lag set"),
         Line2D([0], [0], color=COLORS["nonuniform"], lw=3, label="One-adjustment lag set"),
-        Line2D([0], [0], color="#272a42", lw=2, linestyle="--", label="Engine input (7–8)"),
+        Line2D([0], [0], color="#272a42", lw=2, linestyle="--", label=f"Engine input ({input_crease})"),
     ]
     axes[0].legend(handles=legend, frameon=False, fontsize=8, loc="upper left")
     fig.savefig(output, dpi=180)
