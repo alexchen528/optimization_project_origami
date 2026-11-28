@@ -83,16 +83,17 @@ def size_shape(shape, config, half_width):
     violation = max(0.0, -min(margins.values()))
     return {"source": "sobol", "sample": shape.sample, "x": x,
             "required_scale": min_scale, "maximum_scale": max_scale, "start_scale": s,
-            "scaled_area": shape.footprint * s**2, "normalized_margins": margins,
+            "scaled_area": shape.footprint * s**2, "scaled_material": shape.material * s**2,
+            "normalized_margins": margins,
             "max_normalized_violation": violation,
             "numerically_feasible": violation <= config.feasibility_tolerance}
 
 
-def promising_starts(sized, limit, bounds):
+def promising_starts(sized, limit, bounds, *, area_key="scaled_area"):
     """Cover log-ratio quartiles, then fill the remaining slots by global rank."""
     ranked = sorted(sized, key=lambda row: (not row["numerically_feasible"],
                     0.0 if row["numerically_feasible"] else row["max_normalized_violation"],
-                    row["scaled_area"], row["sample"]))
+                    row[area_key], row["sample"]))
     (a_min, a_max), (b_min, b_max) = bounds[:2]
     cutoffs = np.linspace(np.log(a_min / b_max), np.log(a_max / b_min), 5)[1:-1]
     quartile_leaders = {}

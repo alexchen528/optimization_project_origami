@@ -73,17 +73,27 @@ def _footprint(evaluation):
     return evaluation["measurements"]["folded"]["projected_rectangle_area"]
 
 
-def optimize_design(config):
+def optimize_design(config, *, objective_metric="folded_footprint"):
     """Shared small SLSQP runner, including failures and feasible archive fallback.
 
     The selected design is the lowest-area valid, numerically feasible evaluation
     seen (including the seed and finite-difference probes), not necessarily the
     solver's returned point. Rebuild it without the cache and validate its path.
     """
+    if objective_metric == "folded_footprint":
+        measure_objective = _footprint
+        objective_label = "folded enclosing rectangle"
+    elif objective_metric == "material_area":
+        def measure_objective(evaluation):
+            return evaluation["measurements"]["material_area"]
+
+        objective_label = "actual sheet area"
+    else:
+        raise ValueError(f"Unknown objective metric: {objective_metric}")
     started = time.perf_counter()
     evaluate = EvaluationCache(config)
     initial = evaluate(config.initial)
-    reference = _footprint(initial) if initial["geometry_valid"] else None
+    reference = measure_objective(initial) if initial["geometry_valid"] else None
     constraint_count = len(initial["normalized_constraints"]) if initial["geometry_valid"] else 0
     history = []
 
@@ -93,7 +103,7 @@ def optimize_design(config):
         history.append({
             "iteration": len(history), "source": source, **parameters_dict(x),
             "folded_footprint": _footprint(e) if valid else None,
-            "normalized_objective": _footprint(e) / reference if valid else FAILURE_OBJECTIVE,
+            "normalized_objective": measure_objective(e) / reference if valid else FAILURE_OBJECTIVE,
             "max_normalized_constraint_violation": max(
                 0.0, -min(e["normalized_constraints"].values())
             ) if valid else -FAILURE_CONSTRAINT,
@@ -106,7 +116,7 @@ def optimize_design(config):
 
     def objective(x):
         e = evaluate(x)
-        return _footprint(e) / reference if e["geometry_valid"] else FAILURE_OBJECTIVE
+        return measure_objective(e) / reference if e["geometry_valid"] else FAILURE_OBJECTIVE
 
     def inequalities(x):
         e = evaluate(x)
@@ -147,7 +157,7 @@ def optimize_design(config):
     selected = None
     validation = None
     if evaluate.archive:
-        best = min(evaluate.archive, key=_footprint)
+        best = min(evaluate.archive, key=measure_objective)
         p = best["parameters"]
         selected = evaluate_design(parameters_vector(p), config)
         if selected["geometry_valid"]:
@@ -162,7 +172,7 @@ def optimize_design(config):
 
     accepted = bool(selected and selected["geometry_valid"] and selected["numerically_feasible"]
                     and validation["passed"])
-    improvement = 1 - _footprint(selected) / reference if accepted else None
+    improvement = 1 - measure_objective(selected) / reference if accepted else None
     stalled = bool(evaluate.failures and len(evaluate.cache) - len(evaluate.failures) <= 1)
     returned_point = solver["returned_point"]
     returned_feasible = bool(returned_point and returned_point["geometry_valid"]
@@ -185,7 +195,8 @@ def optimize_design(config):
         assessment = "SLSQP reported convergence; the selected candidate passed independent acceptance."
 
     return {
-        "configuration": config.to_dict(), "upstream_commit": UPSTREAM_COMMIT,
+        "configuration": {**config.to_dict(), "objective": f"{objective_label} / initial {objective_label}"},
+        "upstream_commit": UPSTREAM_COMMIT,
         "runtime": {"python": platform.python_version(),
                     "dependencies": {n: importlib.metadata.version(n)
                                      for n in ("numpy", "scipy", "matplotlib")}},
@@ -205,7 +216,7 @@ def optimize_design(config):
             if abs(v) <= config.feasibility_tolerance
         } if accepted else {},
         "assessment": assessment, "collision_status": "not screened",
-        "selection_rule": "minimum footprint among all valid evaluations feasible within independent tolerance; includes finite-difference probes and seed",
+        "selection_rule": f"minimum {objective_label} among all valid evaluations feasible within independent tolerance; includes finite-difference probes and seed",
         "evaluation_counts": {"requests": evaluate.requests, "unique_design_evaluations": len(evaluate.cache),
                               "cache_hits": evaluate.requests - len(evaluate.cache),
                               "geometry_failures": len(evaluate.failures),

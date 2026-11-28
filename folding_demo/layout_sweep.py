@@ -60,10 +60,15 @@ def sample_layout(layout, family, seed):
 class CaseSearch:
     """All caches are exact and local to one layout, width, window and family."""
 
-    def __init__(self, layout, width_cm, half_width, family, shapes):
+    def __init__(self, layout, width_cm, half_width, family, shapes, *,
+                 objective_metric="folded_footprint", material_ceiling=None):
         self.half_width = half_width
         self.config = case_config(layout, width_cm, half_width, family)
         self.guarded = case_config(layout, width_cm, half_width, family, guarded=True)
+        if material_ceiling is not None:
+            self.config = replace(self.config, max_material_area=material_ceiling)
+            self.guarded = replace(self.guarded, max_material_area=material_ceiling)
+        self.objective_metric = objective_metric
         self.shapes = shapes
         self.solves = {}
         self.checks = {}
@@ -78,7 +83,7 @@ class CaseSearch:
     def solve(self, start, budget):
         x = start["x"]
         if x not in self.solves:
-            optimized = optimize_design(replace(self.guarded, initial=x))
+            optimized = optimize_design(replace(self.guarded, initial=x), objective_metric=self.objective_metric)
             returned = optimized["solver"]["returned_point"]
             self.solves[x] = {"start_id": len(self.solves) + 1, "start": start, "first_budget": budget,
                               "solver": {k: v for k, v in optimized["solver"].items() if k != "returned_point"},
@@ -91,6 +96,18 @@ class CaseSearch:
                               "feasible_trace": [r for r in optimized["evaluation_trace"] if r["numerically_feasible"]],
                               "geometry_failures": optimized["geometry_failures"]}
         return self.solves[x]
+
+    def rank_pool(self, pool):
+        seen, attempts = set(), []
+        for area, x, source in sorted(pool, key=lambda entry: entry[0]):
+            if x in seen:
+                continue
+            seen.add(x)
+            check = self.verify(x)
+            attempts.append({"check_id": check["check_id"], "search_area": area, **source})
+            if check["passed"]:
+                return self.winner(check, source, len(attempts)), attempts
+        return None, attempts
 
     def winner(self, check, source, rank):
         original = check["original_evaluation"]
@@ -123,16 +140,9 @@ class CaseSearch:
         if uniform_winner is not None:
             x = (*parameters_vector(uniform_winner["parameters"]), 0.0)
             pool.append((uniform_winner["folded_footprint"], x, {"source": "verified_uniform", "budget": budget}))
-        seen, attempts, winner = set(), [], None
-        for area, x, source in sorted(pool, key=lambda entry: entry[0]):
-            if x in seen:
-                continue
-            seen.add(x)
-            check = self.verify(x)
-            attempts.append({"check_id": check["check_id"], "search_footprint": area, **source})
-            if check["passed"]:
-                winner = self.winner(check, source, len(attempts))
-                break
+        winner, attempts = self.rank_pool(pool)
+        for attempt in attempts:
+            attempt["search_footprint"] = attempt.pop("search_area")
         if uniform_winner is not None:
             # Verify the paired uniform winner even when a smaller nonuniform
             # design wins the rank-ordered verification first.
