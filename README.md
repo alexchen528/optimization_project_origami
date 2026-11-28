@@ -20,6 +20,8 @@ The [4×4 transfer study](docs/Near-Closure-Transfer-Study.md) tests the
 crease and height predictions on the saved 4×4 winners.
 The [crease-control study](docs/Crease-Control-Study.md) applies the same
 local angle allowance at different hinges on the saved designs.
+The [final baseline audit](docs/Final-Baseline-Audit.md) reruns the three
+4×4 footprint comparisons with paired starts and a dense near-closure screen.
 
 ## Environment and commands
 

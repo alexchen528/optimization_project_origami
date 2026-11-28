@@ -44,13 +44,13 @@ def random_search(config, budget, seed):
             "solver": None}
 
 
-def collision_screen_passed(screen, panel_count=16):
+def collision_screen_passed(screen, panel_count=16, *, expected_states=len(GAMMAS)):
     """Identical strict sampled-screen acceptance for baseline and both methods."""
     return (screen["status"] == "no_flagged_events_at_sampled_states"
-            and screen["states_requested"] == len(GAMMAS)
-            and screen["states_pair_checks_complete"] == len(GAMMAS)
-            and screen["states_successfully_checked_conclusively"] == len(GAMMAS)
-            and screen["total_pair_checks"] == len(GAMMAS) * comb(panel_count, 2)
+            and screen["states_requested"] == expected_states
+            and screen["states_pair_checks_complete"] == expected_states
+            and screen["states_successfully_checked_conclusively"] == expected_states
+            and screen["total_pair_checks"] == expected_states * comb(panel_count, 2)
             and not screen["has_inconclusive_checks"]
             and not screen["has_confirmed_collision"] and not screen["has_unexpected_contact"])
 
