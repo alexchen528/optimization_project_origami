@@ -36,9 +36,20 @@ class UniformMiuraConfig:
     deployment_gammas: tuple | None = None
     panel_rows: int = 4
     panel_columns: int = 4
+    coverage_target: tuple[float, float] | None = None
+    min_coverage: float | None = None
 
     def __post_init__(self):
         validate_panel_layout(self.panel_rows, self.panel_columns)
+        if self.coverage_target is not None and (
+            len(self.coverage_target) != 2 or any(not math.isfinite(s) or s <= 0 for s in self.coverage_target)
+            or self.deployment_gammas is None
+        ):
+            raise ValueError("Coverage requires a positive XY target and an explicit activation grid")
+        if self.min_coverage is not None and (
+            self.coverage_target is None or not 0 < self.min_coverage <= 1
+        ):
+            raise ValueError("Coverage threshold must be a fraction in (0, 1] with a target")
         if len(self.initial) != len(self.variable_names) or len(self.bounds) != len(self.variable_names):
             raise ValueError(f"Expected variables: {self.variable_names}")
         if any(not math.isfinite(x) for x in self.initial):
@@ -68,7 +79,9 @@ class UniformMiuraConfig:
 
     def to_dict(self):
         return {
-            **asdict(self), "geometry_tolerance": TOLERANCE,
+            **{k: v for k, v in asdict(self).items()
+               if k not in ("coverage_target", "min_coverage") or v is not None},
+            "geometry_tolerance": TOLERANCE,
             "design_family": self.design_family,
             "variable_order": [name + "_radians" if name in ("alpha", "delta") else name
                                for name in self.variable_names],

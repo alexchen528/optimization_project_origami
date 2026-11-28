@@ -4,6 +4,7 @@ import numpy as np
 
 from .adapter import MiuraDemo
 from .config import UniformMiuraConfig
+from .projected_coverage import coverage_geometry, target_bounds
 from .geometry import (
     GeometryError, TOLERANCE, check_geometry, flat_polygon_areas, material_area,
     panel_corner_angles, panel_distances, projected_dimensions,
@@ -89,6 +90,8 @@ def evaluate_design(x, config=None):
         residuals = {name: check_geometry(model.flat_vertices, vertices, model.faces)
                      for name, vertices in states.items()}
         deployment_samples = []
+        target = (target_bounds(states["deployed"], config.coverage_target)
+                  if config.coverage_target is not None else None)
         if config.deployment_gammas is not None:
             stage = "deployment activation grid geometry"
             for gamma in config.deployment_gammas:
@@ -96,6 +99,8 @@ def evaluate_design(x, config=None):
                 deployment_samples.append({"activation_gamma_radians": float(gamma),
                                            **projected_dimensions(v),
                                            "geometry_residuals": check_geometry(model.flat_vertices, v, model.faces)})
+                if target is not None:
+                    deployment_samples[-1]["coverage"] = coverage_geometry(v, model.faces, target)
         scale = float(panel_distances(model.flat_vertices, model.faces)[:, 4:].max())
         plane_errors = {name: float(np.max(np.abs(states[name][:, 2])) / scale)
                         for name in ("flat", "folded")}
@@ -146,6 +151,10 @@ def evaluate_design(x, config=None):
                 value = sample[f"projected_{dimension}"]
                 constraints[name] = value / minimum - 1
                 margins[name] = value - minimum
+            if config.min_coverage is not None:
+                name = f"activation_sample_{i}_coverage"
+                constraints[name] = sample["coverage"] / config.min_coverage - 1
+                margins[name] = sample["coverage"] - config.min_coverage
     if config.enforce_panel_limits:
         feature_margins, feature_normalized = feature_constraints(features, config)
         margins.update(feature_margins)
@@ -174,4 +183,6 @@ def evaluate_design(x, config=None):
     })
     if config.deployment_gammas is not None:
         result["measurements"]["deployment_samples"] = deployment_samples
+    if target is not None:
+        result["measurements"]["coverage_target_bounds"] = target.tolist()
     return result

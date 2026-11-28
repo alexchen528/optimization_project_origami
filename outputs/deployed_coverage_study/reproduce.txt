@@ -1,0 +1,1 @@
+MPLCONFIGDIR=.cache/matplotlib MPLBACKEND=Agg conda run --no-capture-output -n origami python -m folding_demo.deployed_coverage_study --workers 3

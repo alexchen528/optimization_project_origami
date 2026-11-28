@@ -4,6 +4,7 @@ import numpy as np
 
 from .adapter import MiuraDemo
 from .geometry import GeometryError, check_geometry, projected_dimensions
+from .projected_coverage import coverage_geometry, target_bounds
 
 
 def activation_grid(half_width_degrees, count):
@@ -29,6 +30,8 @@ def check_deployment_window(x, config, half_width_degrees):
     """
     angles = activation_grid(half_width_degrees, 401)
     model = MiuraDemo(*x, panel_rows=config.panel_rows, panel_columns=config.panel_columns)
+    target = (target_bounds(model.fold(config.deployed_gamma), config.coverage_target)
+              if config.coverage_target is not None else None)
     states, failures = [], []
     maxima = {}
     for gamma in angles:
@@ -49,6 +52,8 @@ def check_deployment_window(x, config, half_width_degrees):
                        "signed_length_margin": length - config.min_length,
                        "normalized_width_margin": width / config.min_width - 1,
                        "normalized_length_margin": length / config.min_length - 1})
+        if target is not None:
+            states[-1]["coverage"] = coverage_geometry(vertices, model.faces, target)
 
     def worst(dimension):
         if not states:
@@ -62,16 +67,29 @@ def check_deployment_window(x, config, half_width_degrees):
                 "normalized_margin": row[f"normalized_{dimension}_margin"]}
 
     width, length = worst("width"), worst("length")
+    minima = [(width, "width"), (length, "length")]
+    coverage_record = {}
+    if target is not None:
+        coverage = None
+        if states:
+            row = min(states, key=lambda s: s["coverage"])
+            coverage = {"value": row["coverage"], "activation_gamma_radians": row["activation_gamma_radians"],
+                        "activation_gamma_degrees": row["activation_gamma_degrees"]}
+            if config.min_coverage is not None:
+                coverage.update(signed_margin=row["coverage"] - config.min_coverage,
+                                normalized_margin=row["coverage"] / config.min_coverage - 1)
+                minima.append((coverage, "coverage"))
+        coverage_record = {"worst_coverage": coverage, "coverage_target_bounds": target.tolist()}
     worst_violation = None
     if states:
-        minimum, dimension = min((width, "width"), (length, "length"), key=lambda item: item[0]["normalized_margin"])
+        minimum, dimension = min(minima, key=lambda item: item[0]["normalized_margin"])
         if minimum["normalized_margin"] < 0:
             worst_violation = {**minimum, "dimension": dimension}
-    violation = max(0.0, -min(width["normalized_margin"], length["normalized_margin"])) if states else None
+    violation = max(0.0, -minimum["normalized_margin"]) if states else None
     return {"passed": bool(not failures and states and worst_violation is None),
             "numerically_feasible_at_existing_tolerance": bool(not failures and states and violation <= config.feasibility_tolerance),
             "activation_window_half_width_degrees": half_width_degrees,
             "samples_requested": len(angles), "samples_successfully_checked": len(states),
             "worst_width": width, "worst_length": length, "worst_violation": worst_violation,
             "max_normalized_deployment_violation": violation, "geometry_failures": failures,
-            "max_geometry_residuals": maxima, "states": states}
+            "max_geometry_residuals": maxima, "states": states, **coverage_record}
