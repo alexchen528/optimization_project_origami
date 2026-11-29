@@ -106,10 +106,10 @@ MPLCONFIGDIR=.cache/matplotlib MPLBACKEND=Agg conda run --no-capture-output -n o
 conda run --no-capture-output -n origami python -m pytest -q
 ```
 
-The study writes [report.json](../outputs/layout_sweep/report.json),
-[summary.csv](../outputs/layout_sweep/summary.csv),
-[per_start_results.csv](../outputs/layout_sweep/per_start_results.csv), and
-[footprint_savings.png](../outputs/layout_sweep/footprint_savings.png).
+The checkout retains [report.json](../outputs/layout_sweep/report.json),
+[summary.csv](../outputs/layout_sweep/summary.csv), and the
+[footprint plot](../outputs/layout_sweep/footprint_savings.png). The
+command also exports the per-start CSV from the solver records in the JSON.
 Before the sweep, a fresh run of the original deployment-window experiment in
 an isolated temporary directory reproduced its 12-cell summary and nominal
 reference CSV byte for byte. The rectangular regression tests also reproduced

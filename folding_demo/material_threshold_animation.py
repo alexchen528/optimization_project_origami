@@ -214,11 +214,15 @@ def save_gif(path, designs, scales, frames):
 
 
 def main():
+    from .output_paths import protect_inputs
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=SOURCE)
     parser.add_argument("--output-dir", type=Path, default=OUTPUT)
     parser.add_argument("--ffmpeg", help="Path to an FFmpeg binary with libx264 (defaults to PATH)")
     args = parser.parse_args()
+    protect_inputs(args.output_dir, ("folding_comparison.mp4", "folding_comparison.gif", "final_comparison.png"),
+                   (args.source,))
     frames = timeline()
     designs = load_designs(args.source, frames)
     scales = camera_scales(designs)

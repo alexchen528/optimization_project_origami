@@ -156,6 +156,10 @@ No dependency changes were required. CLI options are `--uniform-report` and
   with budget/feasibility counts, success/selection status, final area/material,
   collision status, and separate search/verification times.
 
+The checkout keeps the [full report](../outputs/benchmark/report.json) and
+[trace plot](../outputs/benchmark/search_trace.png). The command regenerates
+the two CSV exports from the run records.
+
 The plot is labeled as a **search trace**, not a collision-screened convergence
 curve; screened final selections are separate. All previous optimization and
 collision reports remain byte-for-byte unchanged. The 79-test suite includes

@@ -23,6 +23,7 @@ from .near_closure_creases import (
     propagate_multipliers,
 )
 from .projected_coverage import coverage_geometry, target_bounds
+from .output_paths import protect_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = Path("outputs/layout_coverage_study")
@@ -43,6 +44,8 @@ GAMMAS = np.unique(np.r_[np.arange(3400, 3601) / 20,
 MODEL_CHECK_DEGREES = (15., 45., 90., 135., 160.)
 COMMAND = ("MPLCONFIGDIR=.cache/matplotlib MPLBACKEND=Agg conda run --no-capture-output "
            "-n origami python -m folding_demo.near_closure_study")
+REPLAY_FILES = ("report.json", "summary.csv", "activation_measurements.csv", "crease_measurements.csv",
+                "height_vs_activation.png", "flat_crease_map.png", "reproduce.txt")
 
 
 def load_saved_designs(layout=LAYOUT):
@@ -289,6 +292,7 @@ def main():
     parser.add_argument("--output-dir", type=Path, default=OUTPUT)
     output = parser.parse_args().output_dir
     saved, source, hashes = load_saved_designs()
+    protect_inputs(output, REPLAY_FILES, tuple(ROOT / path for path in hashes))
     runs = [replay(row, winner, source) for row, winner in saved]
     output.mkdir(exist_ok=True, parents=True)
     write_csv(output / "summary.csv", [r[0]["summary"] for r in runs])

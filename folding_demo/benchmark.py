@@ -221,10 +221,11 @@ def run_benchmark(uniform_report=UNIFORM_REPORT, progress=None):
 
 def save_benchmark(report, output_dir):
     from .benchmark_plot import save_search_trace
+    from .output_paths import protect_inputs
 
     output_dir = Path(output_dir)
-    if any((output_dir / "report.json").resolve() == Path(s["path"]) for s in report["source_reports"]):
-        raise ValueError("Benchmark output must not overwrite an input report")
+    protect_inputs(output_dir, ("report.json", "search_trace.csv", "screened_results.csv", "search_trace.png"),
+                   tuple(s["path"] for s in report["source_reports"]))
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     runs = [report["slsqp"], *report["random_trials"]]

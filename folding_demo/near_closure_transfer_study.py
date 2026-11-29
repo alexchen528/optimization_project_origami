@@ -17,9 +17,10 @@ from .near_closure_creases import (
     flat_multiplier_graph, interior_creases, predict_rotations, propagate_multipliers,
 )
 from .near_closure_study import (
-    ANGLE_TOL, CM, GAMMAS, HEIGHT_LIMIT, ROOT_TOL_DEG, SOURCE_COMMIT, VERTEX_TOL_CM,
+    ANGLE_TOL, CM, GAMMAS, HEIGHT_LIMIT, REPLAY_FILES, ROOT, ROOT_TOL_DEG, SOURCE_COMMIT, VERTEX_TOL_CM,
     fit_last_degree, load_saved_designs, replay, tied_creases, write_csv,
 )
+from .output_paths import protect_inputs
 
 LAYOUT = (4, 4)
 OUTPUT = Path("outputs/near_closure_transfer_study")
@@ -103,6 +104,7 @@ def comparisons(runs, predictions):
 
 def run(output):
     saved, source, hashes = load_saved_designs(LAYOUT)
+    protect_inputs(output, (*REPLAY_FILES, "predictions.csv"), tuple(ROOT / path for path in hashes))
     output.mkdir(exist_ok=True, parents=True)
     predictions_path = output / "predictions.csv"
     write_csv(predictions_path, [prediction for row, winner in saved

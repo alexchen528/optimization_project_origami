@@ -23,8 +23,9 @@ from .evaluate import evaluate_design, parameters_dict, parameters_vector
 from .geometry import GeometryError
 from .layout_sweep import CAP
 from .material_budget_sweep import active_constraints
-from .near_closure_study import CM, ROOT, write_csv
+from .near_closure_study import CM, ROOT
 from .optimize import optimize_design
+from .output_paths import protect_inputs
 from .screen_collisions import GAMMAS, RECHECK_OFFSET, screen_model
 
 OUTPUT = Path("outputs/final_baseline_audit")
@@ -252,6 +253,8 @@ def run(output, workers):
 
     started = time.perf_counter()
     refs, sources = saved_inputs()
+    protect_inputs(output, ("verification.json", "summary.csv", "per_start.csv", "reproduce.txt"),
+                   tuple(ROOT / path for path in sources))
     jobs = [(case, refs) for case in CASES]
     if workers == 1:
         cases = list(map(run_case, jobs))

@@ -165,10 +165,10 @@ conda run --no-capture-output -n origami python -m pytest -q
 ```
 
 [Summary CSV](../outputs/near_closure_study/summary.csv) ·
-[Activation measurements](../outputs/near_closure_study/activation_measurements.csv) ·
-[Per-crease measurements and predictions](../outputs/near_closure_study/crease_measurements.csv) ·
 [Replay and fit diagnostics](../outputs/near_closure_study/report.json) ·
 [Run command](../outputs/near_closure_study/reproduce.txt)
+
+The command regenerates the activation and per-crease CSVs.
 
 The result supports proceeding to an enclosure-constrained redesign. If the
 mechanism can stop anywhere from 177° to 180°, impose the 4 cm height

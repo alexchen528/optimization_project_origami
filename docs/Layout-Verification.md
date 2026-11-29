@@ -116,7 +116,8 @@ conda run --no-capture-output -n origami python -m pytest -q
 
 Outputs are in [outputs/layout_verification](../outputs/layout_verification/).
 The summary CSV reports one row per target and family, including the diagnostic
-when applicable. Per-seed and per-start CSVs retain each search group and its
-numerical outcomes. The JSON contains ranked checks, signed margins, transfer
-provenance, and the continuation branches. The width plot shows the verified
+when applicable. The command also exports per-seed and per-start CSVs.
+The retained JSON contains the search groups, numerical outcomes, ranked
+checks, signed margins, transfer provenance, and continuation branches.
+The width plot shows the verified
 absolute footprints and both continuation searches.

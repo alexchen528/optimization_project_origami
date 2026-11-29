@@ -14,7 +14,7 @@ import numpy as np
 from .deployed_coverage_study import missed_activation
 from .deployment_window_study import RELATIVE_GUARD
 from .evaluate import evaluate_design, parameters_vector
-from .layout_coverage_study import (MAX_COVERAGE, MIN_AREA, PACKAGE_CAP, SOBOL_COUNT,
+from .layout_coverage_study import (MIN_AREA, PACKAGE_CAP, SOBOL_COUNT,
                                     START_LIMIT, LOCAL_LIMIT, case_search, sample_layout)
 from .layout_search import promising_starts
 from .width_material_study import region
@@ -242,13 +242,18 @@ def run_study(workers):
 
 
 def main():
+    from .output_paths import protect_inputs
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers", type=int, default=5)
+    parser.add_argument("--output-dir", type=Path, default=Path(OUTPUT_DIR))
     args = parser.parse_args()
+    protect_inputs(args.output_dir, ("reproduce.txt", "report.json", "designs.csv", "per_start_results.csv",
+                                    "mechanism.png"), (Path(__file__).resolve().parents[1] / SOURCE,))
     report = run_study(args.workers)
     from .material_threshold_outputs import save_outputs
-    save_outputs(report, Path(OUTPUT_DIR))
-    print(f"Saved study to {Path(OUTPUT_DIR).resolve()}", flush=True)
+    save_outputs(report, args.output_dir)
+    print(f"Saved study to {args.output_dir.resolve()}", flush=True)
 
 
 if __name__ == "__main__":

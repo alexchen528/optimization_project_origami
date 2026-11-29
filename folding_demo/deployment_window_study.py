@@ -255,10 +255,12 @@ def run_study(material_sweep=MATERIAL_SWEEP, progress=None):
 
 def save_study(report, output_dir):
     from .deployment_window_plot import save_window_plot
+    from .output_paths import protect_inputs
 
     output_dir = Path(output_dir)
-    if (output_dir / "report.json").resolve() == Path(report["source_report"]["path"]):
-        raise ValueError("Study output must not overwrite its input report")
+    protect_inputs(output_dir, ("report.json", "summary.csv", "per_start_results.csv",
+                               "nominal_reference_windows.csv", "deployment_window_study.png"),
+                   (report["source_report"]["path"],))
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     rows, per_start, reference_rows = [], [], []

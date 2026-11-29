@@ -248,13 +248,18 @@ def run_study(workers):
 
 
 def main():
+    from .output_paths import protect_inputs
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--output-dir", type=Path, default=OUTPUT)
     args = parser.parse_args()
+    protect_inputs(args.output_dir, ("report.json", "reproduce.txt", "results.csv", "shadow_prices.csv",
+                                    "predicted_vs_measured.png"), (Path(__file__).resolve().parents[1] / SOURCE,))
     from .constraint_sensitivity_outputs import save_outputs
     report = run_study(args.workers)
-    save_outputs(report, OUTPUT)
-    print(f"Saved sensitivity study to {OUTPUT.resolve()}", flush=True)
+    save_outputs(report, args.output_dir)
+    print(f"Saved sensitivity study to {args.output_dir.resolve()}", flush=True)
 
 
 if __name__ == "__main__":

@@ -23,6 +23,7 @@ from .near_closure_study import (
     ANGLE_TOL, CM, GAMMAS, HEIGHT_LIMIT, ROOT, ROOT_TOL_DEG, SOURCE_COMMIT,
     find_crossings, load_saved_designs, measure_package, write_csv,
 )
+from .output_paths import protect_inputs
 
 OUTPUT = Path("outputs/crease_control_study")
 REDESIGN = Path("outputs/enclosure_redesign_study/verification.json")
@@ -269,6 +270,9 @@ def plot_height(selected, samples, output):
 
 def run(output):
     designs, hashes = load_designs()
+    protect_inputs(output, ("summary.csv", "crease_groups.csv", "crease_measurements.csv", "angle_sweep.csv",
+                            "reproduce.txt", "report.json", "height_vs_local_shortfall.png"),
+                   tuple(ROOT / path for path in hashes))
     comparisons, groups, creases, samples, details = [], [], [], [], []
     for design in designs:
         selected, group_rows, hinge_rows, states, diagnostics = replay_design(*design)

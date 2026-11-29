@@ -9,8 +9,6 @@ from pathlib import Path
 import subprocess
 import time
 
-import numpy as np
-
 from .coverage_epigraph import sample_coverages, solve_coverage
 from .deployed_coverage_study import TARGET, coverage_search
 from .deployment import activation_grid

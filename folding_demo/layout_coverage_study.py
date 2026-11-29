@@ -14,7 +14,7 @@ import time
 import numpy as np
 
 from .compactness_coverage_study import design_candidate, rank_candidates
-from .coverage_epigraph import sample_coverages, solve_coverage
+from .coverage_epigraph import solve_coverage
 from .deployed_coverage_study import TARGET, WIDTH_CM, missed_activation
 from .deployment import activation_grid
 from .deployment_window_study import RELATIVE_GUARD

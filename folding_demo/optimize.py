@@ -271,7 +271,13 @@ def save_outputs(report, output_dir):
     """Write even unsuccessful solves; only export designs with valid geometry."""
     # Plot imports remain outside the numerical optimization path.
     from .optimization_plots import save_comparison, save_convergence, save_crease_comparison
+    from .output_paths import protect_inputs
 
+    baseline = report.get("uniform_baseline")
+    if baseline:
+        protect_inputs(output_dir, ("report.json", "history.csv", "convergence.png", "comparison.png",
+                                   "initial_coordinates.npz", "selected_coordinates.npz"),
+                       (baseline["source_report"],))
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "report.json").write_text(
         json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8"

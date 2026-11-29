@@ -113,7 +113,7 @@ conda run --no-capture-output -n origami python -m pytest -q
 ```
 
 [Comparison CSV](../outputs/near_closure_transfer_study/summary.csv) ·
-[Activation measurements](../outputs/near_closure_transfer_study/activation_measurements.csv) ·
-[Per-crease measurements](../outputs/near_closure_transfer_study/crease_measurements.csv) ·
 [Diagnostics and source revisions](../outputs/near_closure_transfer_study/report.json) ·
 [Run command](../outputs/near_closure_transfer_study/reproduce.txt)
+
+The command regenerates the activation and per-crease CSVs.

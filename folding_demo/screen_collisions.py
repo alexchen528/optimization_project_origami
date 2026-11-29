@@ -18,6 +18,7 @@ from .collisions import (
 )
 from .evaluate import parameters_vector
 from .geometry import GeometryError, check_geometry, panel_corner_angles, projected_dimensions
+from .output_paths import protect_inputs
 
 GAMMAS = np.linspace(0, np.pi, 361)
 RECHECK_OFFSET = (np.pi / 360) / 10
@@ -210,8 +211,8 @@ def run_screen(uniform_report, nonuniform_report, output_dir, progress=None):
     output_dir = Path(output_dir)
     sources = (("uniform", Path(uniform_report), "solver.returned_point"),
                ("nonuniform", Path(nonuniform_report), "selected_feasible_candidate"))
-    if any((output_dir / "report.json").resolve() == source.resolve() for _, source, _ in sources):
-        raise ValueError("Diagnostic output must not overwrite an optimization input report")
+    protect_inputs(output_dir, ("report.json", "uniform_first_flag.png", "nonuniform_first_flag.png"),
+                   tuple(source for _, source, _ in sources))
     output_dir.mkdir(parents=True, exist_ok=True)
     designs = {}
     for name, source, point in sources:

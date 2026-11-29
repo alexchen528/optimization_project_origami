@@ -6,11 +6,10 @@ original uniform baseline formulation and observations. The adapter arithmetic
 described below has also been checked for the new nonzero-delta family against
 the unchanged upstream engine at representative interior folding angles.
 
-Implemented November 5, 2026. This milestone advances the completed folding demo
-to a three-variable, single-start uniform-Miura SLSQP baseline. The broader
-research plan in `Origami-Project-Scoped-Plan.md` remains future work: nonuniform
-designs, random-search comparisons, multiple budgets/starts, and collision
-screening are not implemented here.
+Implemented November 5, 2026 as a three-variable, single-start uniform Miura
+baseline. Later studies extend it to [one adjustable angle](Nonuniform-Miura-Milestone.md),
+[matched-budget search](Matched-Budget-Benchmark.md), and
+[sampled collision screening](Sampled-Collision-Screen.md).
 
 ## Locked formulation
 
@@ -108,3 +107,21 @@ Collision status is **not screened**. Valid sampled geometry establishes neither
 continuous collision freedom nor layer ordering or finite-thickness feasibility.
 This is a local optimized uniform baseline, not a global-optimum certificate or
 the project's eventual nonuniform comparison.
+
+## Early integration check
+
+The superseded proposal and scope plan established the objective as minimum
+fully folded package area under deployed-span and sheet-area limits. The
+initial engine preflight covered two uniform meshes (4×4 and 6×6) and 20
+slightly perturbed 4×4 designs at 31 interior states each. It observed maximum
+relative panel-distance change of about `1.03e-14` and a maximum absolute
+panel scalar triple product of about `1.35e-14` in unit-scale geometry.
+A separate three-variable SLSQP probe with relaxed requirements converged
+in three iterations and 12 geometry evaluations. These preflight results
+established integration feasibility. The later baseline and audit supply
+the reported optimization comparisons.
+
+The initial integration review also identified different marching and folding
+sigma-array shapes, and found that automatic recentering could orient a fully
+folded panel plane edge-on to world XY. The adapter handles the array convention
+and uses the fixed anchor frame. See [upstream attribution](../third_party/RFFQMOrigami/UPSTREAM.md).

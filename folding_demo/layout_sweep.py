@@ -4,7 +4,6 @@ import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import replace
 import importlib.metadata
-import json
 import os
 from pathlib import Path
 import platform

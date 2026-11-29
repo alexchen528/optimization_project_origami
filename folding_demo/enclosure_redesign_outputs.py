@@ -9,6 +9,8 @@ import numpy as np
 import scipy
 
 from .layout_sweep_outputs import write_csv
+from .near_closure_study import ROOT
+from .output_paths import protect_inputs
 
 COMMAND = ("MPLCONFIGDIR=.cache/matplotlib MPLBACKEND=Agg conda run --no-capture-output "
            "-n origami python -m folding_demo.enclosure_redesign_study")
@@ -62,6 +64,8 @@ def plot_height(report, output):
 
 
 def save(report, output):
+    protect_inputs(output, ("verification.json", "summary.csv", "per_start.csv", "reproduce.txt",
+                            "height_vs_activation.png"), tuple(ROOT / path for path in report["input_sha256"]))
     output.mkdir(parents=True, exist_ok=True)
     report["runtime"] = {"python": platform.python_version(), "numpy": np.__version__,
                          "scipy": scipy.__version__, "matplotlib": matplotlib.__version__}

@@ -30,7 +30,7 @@ def summary_rows(report):
         before = 100 * (1 - n["references"][0]["prior_footprint_cm2"] / u["references"][0]["prior_footprint_cm2"])
         after = 100 * (1 - n["winner"]["footprint"] / u["winner"]["footprint"]) if u["winner"] and n["winner"] else None
         for family in (u, n):
-            prior, *extra = family["references"]
+            prior = family["references"][0]
             prior_check = next(c for c in family["checks"] if c["check_id"] == prior["check_id"])
             w = family["winner"] or {}
             check = w.get("verification", {})

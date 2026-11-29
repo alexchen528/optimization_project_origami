@@ -211,10 +211,11 @@ def run_sweep(uniform_report=UNIFORM_REPORT, benchmark_report=BENCHMARK_REPORT, 
 
 def save_sweep(report, output_dir):
     from .material_budget_plot import save_sweep_plot
+    from .output_paths import protect_inputs
 
     output_dir = Path(output_dir)
-    if any((output_dir / "report.json").resolve() == Path(s["path"]) for s in report["source_reports"]):
-        raise ValueError("Sweep output must not overwrite an input report")
+    protect_inputs(output_dir, ("report.json", "summary.csv", "per_start_summary.csv", "material_budget_sweep.png"),
+                   tuple(s["path"] for s in report["source_reports"]))
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     rows, starts = [], []
