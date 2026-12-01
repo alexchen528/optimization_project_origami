@@ -70,6 +70,9 @@ class EvaluationCache:
                 "max_normalized_violation": evaluation["max_normalized_violation"],
                 "best_numerically_feasible_area": best,
             })
+            if valid and "fixed_box" in evaluation["measurements"]:
+                box = evaluation["measurements"]["fixed_box"]
+                self.trace[-1].update(stowage_box_footprint=box["footprint"], stowage_box_height=box["height"])
         return self.cache[key]
 
     def counts(self):
@@ -102,6 +105,13 @@ def optimize_design(config, *, objective_metric="folded_footprint",
             return evaluation["measurements"]["material_area"]
 
         objective_label = "actual sheet area"
+    elif objective_metric in ("stowage_box_footprint", "stowage_box_height"):
+        dimension = objective_metric.removeprefix("stowage_box_")
+
+        def measure_objective(evaluation):
+            return evaluation["measurements"]["fixed_box"][dimension]
+
+        objective_label = f"fixed stowage box {dimension}"
     else:
         raise ValueError(f"Unknown objective metric: {objective_metric}")
     started = time.perf_counter()

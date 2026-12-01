@@ -54,6 +54,8 @@ def solve_job(job):
                                 attempt["compatibility_trials"][-1]["fraction"]>0),
              "evaluation_index":e["evaluation_index"], "max_normalized_violation":e["max_normalized_violation"],
              "folded_footprint":e["folded_footprint"], "material_area":e["material_area"]}
+        if "stowage_box_footprint" in e:
+            p.update(stowage_box_footprint=e["stowage_box_footprint"], stowage_box_height=e["stowage_box_height"])
         if e["numerically_feasible"]:
             normalized = x/scale
             if len(distinct)<3 and all(np.max(abs(normalized-old))>DIVERSITY for old in distinct):
@@ -109,18 +111,18 @@ def solve_rounds(rounds, executor):
             remaining = r["budget"]-used(r)
             # Batches replenish short solves without exceeding the shared budget.
             for _ in range(3):
-                if remaining<=0 or len(r["attempts"])>=ATTEMPTS:
+                if remaining<=0 or len(r["attempts"])>=r.get("max_attempts", ATTEMPTS):
                     break
                 start = next_start(r)
                 if start is None:
                     continue
                 _, cfg = start
                 limit = min(EVALUATIONS_PER_START,remaining)
-                objective = "material_area" if r["floor"] is None else "folded_footprint"
+                objective = r.get("objective", "material_area" if r["floor"] is None else "folded_footprint")
                 pending.append((r,executor.submit(solve_job,(r["label"],r["attempts"][-1],cfg,limit,objective))))
                 remaining -= limit
         if not pending:
-            if any(used(r)<r["budget"] and len(r["attempts"])<ATTEMPTS for r in rounds):
+            if any(used(r)<r["budget"] and len(r["attempts"])<r.get("max_attempts", ATTEMPTS) for r in rounds):
                 continue
             break
         for r,f in pending:

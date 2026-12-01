@@ -1,0 +1,1 @@
+conda run --no-capture-output -n origami python -m folding_demo.rffqm_stowage_study --workers 8 --evaluations 7200 --fallback-evaluations 4800 --output-dir outputs/rffqm_stowage_study

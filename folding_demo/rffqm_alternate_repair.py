@@ -72,12 +72,10 @@ def verified_crossings(record):
     return events
 
 
-def verify_job(job):
-    label, point, floor, targets = job
-    original = config_for(point, layout_configs(6,floor)[0])
-    v = verify_refined(point["x"],original)
+def check_additional_states(v, point, original, angles):
+    """Extend a passing verification to activations outside both standard grids."""
     prior = {*map(float,GAMMAS),*map(float,NEAR_GAMMAS)}
-    extra = sorted({t[0] for t in targets if t[0] not in prior})
+    extra = sorted(set(angles)-prior)
     if v["passed"] and extra:
         try:
             model = build_model(point["x"],original)
@@ -104,6 +102,14 @@ def verify_job(job):
         v["additional_collision"] = extra_result
         if not extra_result["passed"]:
             v.update(passed=False,rejection_stage="additional_collision")
+    return extra
+
+
+def verify_job(job):
+    label, point, floor, targets = job
+    original = config_for(point, layout_configs(6,floor)[0])
+    v = verify_refined(point["x"],original)
+    extra = check_additional_states(v,point,original,(t[0] for t in targets))
     record = {"label":label,"design":point,"verification":v,"additional_activations":extra}
     print(f"{label}: {'verified' if v['passed'] else v['rejection_stage']}",flush=True)
     return record

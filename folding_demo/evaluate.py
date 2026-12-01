@@ -8,6 +8,7 @@ from .config import (ABSOLUTE_SECTORS, BOTTOM_LENGTHS, BOTTOM_OFFSETS, GeneralBo
                      angular_variable, general_boundary_names)
 from .projected_coverage import coverage_geometry, target_bounds
 from .rffqm_panel_separation import repair_margins
+from .rffqm_stowage_box import box_dimensions
 from .geometry import (
     GeometryError, TOLERANCE, check_geometry, flat_polygon_areas, material_area,
     panel_corner_angles, panel_distances, projected_dimensions,
@@ -203,6 +204,11 @@ def evaluate_design(x, config=None, *, model=None):
                 raise GeometryError(f"Relative material-area disagreement: {area_error}")
         stage = "flat panel features"
         features = flat_features(model.flat_vertices, model.faces)
+        box_gammas = getattr(config, "fixed_box_gammas", ())
+        box = None
+        if box_gammas:
+            stage = "fixed stowage box geometry"
+            box = box_dimensions(model, box_gammas, folded=states["folded"])
         stage = "targeted panel separation"
         samples = getattr(config, "separation_samples", ())
         if samples:
@@ -242,6 +248,10 @@ def evaluate_design(x, config=None, *, model=None):
         height = sample["normal_extent"]
         constraints[name] = 1 - height / config.max_stowage_height
         margins[name] = config.max_stowage_height - height
+    if box is not None and config.fixed_box_height_limit is not None:
+        limit = config.fixed_box_height_limit
+        margins["fixed_box_height"] = limit - box["height"]
+        constraints["fixed_box_height"] = 1 - box["height"] / limit
     if config.enforce_panel_limits:
         feature_margins, feature_normalized = feature_constraints(features, config)
         margins.update(feature_margins)
@@ -291,6 +301,8 @@ def evaluate_design(x, config=None, *, model=None):
         result["measurements"]["deployment_samples"] = deployment_samples
     if config.stowage_gammas is not None:
         result["measurements"]["stowage_samples"] = stowage_samples
+    if box is not None:
+        result["measurements"]["fixed_box"] = box
     if target is not None:
         result["measurements"]["coverage_target_bounds"] = target.tolist()
     if direct:
