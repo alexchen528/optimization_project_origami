@@ -7,6 +7,8 @@ from typing import ClassVar
 from .geometry import TOLERANCE, validate_panel_layout
 
 ANGLE_VARIABLES = ("alpha", "delta", "delta2", "s")
+LEFT_LENGTHS = tuple(f"left_{i}" for i in range(4))
+BOTTOM_LENGTHS = tuple(f"bottom_{i}" for i in range(4))
 
 
 @dataclass(frozen=True)
@@ -73,8 +75,9 @@ class UniformMiuraConfig:
         if any(not (math.isfinite(lo) and math.isfinite(hi) and lo < hi)
                for lo, hi in self.bounds):
             raise ValueError("Bounds must be finite, strictly increasing pairs")
-        if self.bounds[0][0] <= 0 or self.bounds[1][0] <= 0 or not (
-            0 < self.bounds[2][0] < self.bounds[2][1] < math.pi / 2
+        bounds = dict(zip(self.variable_names, self.bounds))
+        if any(bounds[name][0] <= 0 for name in ("a", "b", *LEFT_LENGTHS, *BOTTOM_LENGTHS) if name in bounds) or not (
+            0 < bounds["alpha"][0] < bounds["alpha"][1] < math.pi / 2
         ):
             raise ValueError("Keep positive lengths and sector angles below pi/2")
         if self.maxiter < 1 or any(not math.isfinite(x) or x <= 0 for x in (
@@ -183,3 +186,27 @@ class SplitRedistributedMiuraConfig(SplitAngleMiuraConfig):
 
     def to_dict(self):
         return {**super().to_dict(), "bottom_lengths": "b * [1+t, 1+t, 1-t, 1-t]"}
+
+
+@dataclass(frozen=True)
+class IndependentBottomMiuraConfig(SplitAngleMiuraConfig):
+    variable_names: ClassVar[tuple] = ("a", *BOTTOM_LENGTHS, "alpha", "delta", "s")
+    design_family: ClassVar[str] = "independent_bottom_miura"
+    initial: tuple = (1.,) * 5 + (math.pi / 3, 0., 0.)
+    bounds: tuple = ((0.5, 2.0),) * 5 + SplitAngleMiuraConfig.bounds[2:]
+    max_side_deviation: float | None = None
+
+    def __post_init__(self):
+        super().__post_init__()
+        if (self.panel_rows, self.panel_columns) != (4, 4):
+            raise ValueError("Direct boundary length study requires a 4×4 mesh")
+        if self.max_side_deviation is not None and not 0 < self.max_side_deviation < 1:
+            raise ValueError("Side-mean deviation must be between zero and one")
+
+
+@dataclass(frozen=True)
+class IndependentBoundaryMiuraConfig(IndependentBottomMiuraConfig):
+    variable_names: ClassVar[tuple] = (*LEFT_LENGTHS, *BOTTOM_LENGTHS, "alpha", "delta", "s")
+    design_family: ClassVar[str] = "independent_boundary_miura"
+    initial: tuple = (1.,) * 8 + IndependentBottomMiuraConfig.initial[5:]
+    bounds: tuple = ((0.5, 2.0),) * 8 + SplitAngleMiuraConfig.bounds[2:]

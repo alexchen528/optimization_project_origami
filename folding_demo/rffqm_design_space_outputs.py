@@ -72,7 +72,7 @@ def summary_row(family, winner, references, result=None):
     }
 
 
-def compare_figure(designs, output):
+def compare_figure(designs, output, *, labels=LABELS):
     import matplotlib.pyplot as plt
     from matplotlib.collections import PolyCollection
     from matplotlib.patches import Rectangle
@@ -89,11 +89,12 @@ def compare_figure(designs, output):
     extents = np.array([[extent for _, extent in states] for _, _, states in panels])
     max_x = float(extents[..., 0].max()) + 4
     heights = extents[..., 1].max(axis=0) + [4, 6]
-    fig, axes = plt.subplots(2, 5, figsize=(14.5, 5.2), layout="constrained",
-                             gridspec_kw={"height_ratios": heights})
+    columns = len(labels)
+    fig, axes = plt.subplots(2, columns, figsize=(2.9 * columns, 5.2), layout="constrained",
+                             gridspec_kw={"height_ratios": heights}, squeeze=False)
     fig.suptitle("4×4 crease patterns and folded packages", fontweight="bold", fontsize=17)
     for col, (family, winner, states) in enumerate(panels):
-        axes[0, col].set_title(LABELS[family], fontsize=11, pad=5)
+        axes[0, col].set_title(labels[family], fontsize=11, pad=5)
         for row, (polygons, (width, height)) in enumerate(states):
             ax = axes[row, col]
             at_endpoint = row == 1
@@ -107,7 +108,7 @@ def compare_figure(designs, output):
                    xticks=[], yticks=[], aspect="equal")
             for spine in ax.spines.values():
                 spine.set_visible(False)
-    for col in range(len(panels), 5):
+    for col in range(len(panels), columns):
         axes[0, col].axis("off")
         axes[1, col].axis("off")
     axes[0, 0].set_ylabel("Flat · 0°", fontsize=10)

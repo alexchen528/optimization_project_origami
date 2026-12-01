@@ -90,8 +90,14 @@ def saved_references():
 
 def search_family(family):
     _, guarded = configs(family)
+    pool, runs, distinct = search_starts(guarded, enumerate(paired_family_starts(family), 1))
+    print(f"Family {family}: {len(distinct):,} distinct search keys, {len(pool):,} guarded feasible", flush=True)
+    return pool, search_effort(pool, runs, distinct)
+
+
+def search_starts(guarded, starts):
     pool, runs, distinct = {}, [], set()
-    for start_id, x0 in enumerate(paired_family_starts(family), 1):
+    for start_id, x0 in starts:
         result = optimize_design(replace(guarded, initial=x0))
         feasible = []
         for p in result["evaluation_trace"]:
@@ -116,10 +122,13 @@ def search_family(family):
                      "returned_guarded_feasible": result["solver_returned_point_feasible"],
                      "best_guarded_footprint": min(feasible, default=None),
                      "geometry_failures": result["geometry_failures"], "elapsed_seconds": result["elapsed_seconds"]})
-    print(f"Family {family}: {len(distinct):,} distinct search keys, {len(pool):,} guarded feasible", flush=True)
-    return pool, {"starts": runs, "unique_search_keys": len(distinct), "guarded_candidate_count": len(pool),
-                  "evaluations": sum(r["counts"]["distinct_design_evaluations"] for r in runs),
-                  "geometry_failures": sum(r["counts"]["geometry_failures"] for r in runs)}
+    return pool, runs, distinct
+
+
+def search_effort(pool, runs, distinct):
+    return {"starts": runs, "unique_search_keys": len(distinct), "guarded_candidate_count": len(pool),
+            "evaluations": sum(r["counts"]["distinct_design_evaluations"] for r in runs),
+            "geometry_failures": sum(r["counts"]["geometry_failures"] for r in runs)}
 
 
 def select_family(family, search, transfers):

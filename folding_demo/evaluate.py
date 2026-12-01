@@ -3,7 +3,8 @@
 import numpy as np
 
 from .adapter import MiuraDemo
-from .config import ANGLE_VARIABLES, RFFQM_ANGLE_LIMIT, UniformMiuraConfig
+from .config import (ANGLE_VARIABLES, BOTTOM_LENGTHS, LEFT_LENGTHS, RFFQM_ANGLE_LIMIT,
+                     UniformMiuraConfig)
 from .projected_coverage import coverage_geometry, target_bounds
 from .geometry import (
     GeometryError, TOLERANCE, check_geometry, flat_polygon_areas, material_area,
@@ -12,6 +13,7 @@ from .geometry import (
 
 
 PARAMETER_NAMES = ("a", "b", "alpha", "delta", "delta2", "s", "t")
+NAMED_PARAMETERS = (*PARAMETER_NAMES, *LEFT_LENGTHS, *BOTTOM_LENGTHS)
 
 
 def parameter_key(name):
@@ -30,18 +32,37 @@ def parameters_dict(x, variable_names=PARAMETER_NAMES):
 def parameters_vector(parameters, variable_names=None):
     """Recover the full-precision vector in the requested variable order."""
     keys = (map(parameter_key, variable_names) if variable_names is not None
-            else (parameter_key(name) for name in PARAMETER_NAMES if parameter_key(name) in parameters))
+            else (parameter_key(name) for name in default_variable_order(parameters)
+                  if parameter_key(name) in parameters))
     return tuple(parameters[key] for key in keys)
 
 
+def default_variable_order(parameters):
+    if BOTTOM_LENGTHS[0] in parameters:
+        left = LEFT_LENGTHS if LEFT_LENGTHS[0] in parameters else ("a",)
+        return (*left, *BOTTOM_LENGTHS, "alpha", "delta", "s")
+    return PARAMETER_NAMES
+
+
+def model_arguments(parameters):
+    for name, fields in (("left_lengths", LEFT_LENGTHS), ("bottom_lengths", BOTTOM_LENGTHS)):
+        if any(field in parameters for field in fields):
+            parameters[name] = tuple(parameters.pop(field) for field in fields)
+    return parameters
+
+
 def build_model(x, config):
-    return MiuraDemo(**dict(zip(config.variable_names, x, strict=True)),
+    return MiuraDemo(**model_arguments(dict(zip(config.variable_names, x, strict=True))),
                      panel_rows=config.panel_rows, panel_columns=config.panel_columns)
 
 
 def model_from_parameters(parameters, **layout):
-    return MiuraDemo(**{name: parameters[parameter_key(name)] for name in PARAMETER_NAMES
-                        if name in ("a", "b", "alpha") or parameter_key(name) in parameters}, **layout)
+    left = LEFT_LENGTHS if any(k in parameters for k in LEFT_LENGTHS) else ("a",)
+    bottom = BOTTOM_LENGTHS if any(k in parameters for k in BOTTOM_LENGTHS) else ("b",)
+    required = (*left, *bottom, "alpha")
+    named = {name: parameters[parameter_key(name)] for name in NAMED_PARAMETERS
+             if name in required or parameter_key(name) in parameters}
+    return MiuraDemo(**model_arguments(named), **layout)
 
 
 def flat_features(vertices, faces):
@@ -147,7 +168,7 @@ def evaluate_design(x, config=None):
         if polygon_error > TOLERANCE:
             raise GeometryError(f"Relative polygon material-area disagreement: {polygon_error}")
         analytic_area, area_error = None, None
-        if not np.any(x[3:]):
+        if not model.has_independent_lengths and not np.any(x[3:]):
             stage = "analytic uniform material-area cross-check"
             analytic_area = float(config.panel_rows * config.panel_columns * x[0] * x[1] * np.sin(x[2]))
             area_error = abs(area - analytic_area) / analytic_area
@@ -200,6 +221,16 @@ def evaluate_design(x, config=None):
             for side, margin in (("lower", RFFQM_ANGLE_LIMIT + value), ("upper", RFFQM_ANGLE_LIMIT - value)):
                 margins[f"{name}_{side}"] = float(margin)
                 constraints[f"{name}_{side}"] = float(margin / (2 * RFFQM_ANGLE_LIMIT))
+    deviation = getattr(config, "max_side_deviation", None)
+    if deviation is not None:
+        for side, lengths in (("left", model.left_lengths), ("bottom", model.bottom_lengths)):
+            mean = np.mean(lengths)
+            for i, length in enumerate(lengths):
+                for bound, margin in (("lower", length - (1 - deviation) * mean),
+                                      ("upper", (1 + deviation) * mean - length)):
+                    name = f"{side}_{i}_mean_envelope_{bound}"
+                    margins[name] = float(margin)
+                    constraints[name] = float(margin / mean)
     bounds = {}
     for name, value, (lo, hi) in zip(config.variable_names, x, config.bounds):
         bounds[f"{name}_lower"] = float((value - lo) / (hi - lo))
