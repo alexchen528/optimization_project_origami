@@ -11,10 +11,10 @@ import time
 import numpy as np
 from scipy.optimize import minimize
 
-from .adapter import MiuraDemo, UPSTREAM_COMMIT
+from .adapter import UPSTREAM_COMMIT
 from .checks import validate_demo
 from .config import UniformMiuraConfig
-from .evaluate import evaluate_design, parameters_dict, parameters_vector
+from .evaluate import build_model, evaluate_design, model_from_parameters, parameters_dict, parameters_vector
 from .geometry import GeometryError
 
 FAILURE_OBJECTIVE = 1e6
@@ -117,7 +117,7 @@ def optimize_design(config, *, objective_metric="folded_footprint",
         e = evaluate(x)
         valid = e["geometry_valid"]
         history.append({
-            "iteration": len(history), "source": source, **parameters_dict(x),
+            "iteration": len(history), "source": source, **parameters_dict(x, config.variable_names),
             "folded_footprint": _footprint(e) if valid else None,
             "normalized_objective": measure_objective(e) / reference if valid else FAILURE_OBJECTIVE,
             "max_normalized_constraint_violation": max(
@@ -184,13 +184,11 @@ def optimize_design(config, *, objective_metric="folded_footprint",
     validation = None
     if evaluate.archive:
         best = min(evaluate.archive, key=measure_objective)
-        p = best["parameters"]
-        selected = evaluate_design(parameters_vector(p), config)
+        x = parameters_vector(best["parameters"], config.variable_names)
+        selected = evaluate_design(x, config)
         if selected["geometry_valid"]:
             try:
-                validation = validate_demo(MiuraDemo(*parameters_vector(p),
-                                                    panel_rows=config.panel_rows,
-                                                    panel_columns=config.panel_columns))
+                validation = validate_demo(build_model(x, config))
             except GeometryError as error:
                 validation = {"passed": False, "reason": str(error)}
         else:
@@ -295,8 +293,8 @@ def save_outputs(report, output_dir):
             (output_dir / f"{name}_coordinates.npz").unlink(missing_ok=True)
             continue
         p = evaluation["parameters"]
-        model = MiuraDemo(*parameters_vector(p), panel_rows=report["configuration"]["panel_rows"],
-                          panel_columns=report["configuration"]["panel_columns"])
+        model = model_from_parameters(p, panel_rows=report["configuration"]["panel_rows"],
+                                      panel_columns=report["configuration"]["panel_columns"])
         designs[name] = {"flat": model.flat_vertices,
                          "deployed": model.fold(np.pi / 2), "folded": model.fold(np.pi),
                          "faces": model.faces, "frame_origin_world": model.origin,

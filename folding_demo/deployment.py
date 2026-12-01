@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from .adapter import MiuraDemo
+from .evaluate import build_model
 from .geometry import GeometryError, check_geometry, projected_dimensions
 from .projected_coverage import coverage_geometry, target_bounds
 
@@ -29,7 +29,7 @@ def check_deployment_window(x, config, half_width_degrees):
     This is sampled coverage verification, not a continuous interval certificate.
     """
     angles = activation_grid(half_width_degrees, 401)
-    model = MiuraDemo(*x, panel_rows=config.panel_rows, panel_columns=config.panel_columns)
+    model = build_model(x, config)
     target = (target_bounds(model.fold(config.deployed_gamma), config.coverage_target)
               if config.coverage_target is not None else None)
     states, failures = [], []

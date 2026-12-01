@@ -14,12 +14,12 @@ import numpy as np
 import scipy
 from scipy.stats import qmc
 
-from .adapter import MiuraDemo, UPSTREAM_COMMIT
+from .adapter import UPSTREAM_COMMIT
 from .benchmark import collision_screen_passed, verify_candidate
 from .config import UniformMiuraConfig
 from .deployment import check_deployment_window
 from .deployment_window_study import RELATIVE_GUARD, study_config, verify_window_candidate
-from .evaluate import evaluate_design, parameters_dict, parameters_vector
+from .evaluate import build_model, evaluate_design, parameters_dict, parameters_vector
 from .geometry import GeometryError
 from .layout_sweep import CAP
 from .material_budget_sweep import active_constraints
@@ -145,7 +145,7 @@ def audit_check(x, original, window, *, featured=False):
     near = None
     if check["passed"] or (featured and geometry_valid):
         try:
-            near = screen_model(MiuraDemo(*x), angles=NEAR_GAMMAS)
+            near = screen_model(build_model(x, original), angles=NEAR_GAMMAS)
             review = next(r for r in near["states"] if r["gamma_radians"] == np.deg2rad(REVIEW_DEGREES))
             near = {k: v for k, v in near.items() if k != "states"} | {"external_review_state": review}
         except GeometryError as error:

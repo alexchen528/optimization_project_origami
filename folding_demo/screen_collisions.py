@@ -11,12 +11,12 @@ import time
 
 import numpy as np
 
-from .adapter import MiuraDemo, UPSTREAM_COMMIT
+from .adapter import UPSTREAM_COMMIT
 from .collisions import (
     COLLISION_TYPES, EVENT_TYPES, FLAGGED_TYPES, RELATIVE_TOLERANCE,
     ROUNDOFF_RELATIVE, SENSITIVITY_FACTOR, classify_panel_pair,
 )
-from .evaluate import parameters_vector
+from .evaluate import model_from_parameters
 from .geometry import GeometryError, check_geometry, panel_corner_angles, projected_dimensions
 from .output_paths import protect_inputs
 
@@ -221,7 +221,7 @@ def run_screen(uniform_report, nonuniform_report, output_dir, progress=None):
         e = saved["solver"]["returned_point"] if name == "uniform" else saved[point]
         parameters = e["parameters"]
         try:
-            model = MiuraDemo(*parameters_vector(parameters))
+            model = model_from_parameters(parameters)
             notify = (lambda checked, total: progress(name, checked, total)) if progress else None
             result = screen_model(model, progress=notify)
             save_first_flag(model, result, output_dir, name)

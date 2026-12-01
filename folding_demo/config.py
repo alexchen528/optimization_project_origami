@@ -6,6 +6,8 @@ from typing import ClassVar
 
 from .geometry import TOLERANCE, validate_panel_layout
 
+ANGLE_VARIABLES = ("alpha", "delta", "delta2", "s")
+
 
 @dataclass(frozen=True)
 class UniformMiuraConfig:
@@ -98,7 +100,7 @@ class UniformMiuraConfig:
                             "stowage_gammas", "max_stowage_height") or v is not None},
             "geometry_tolerance": TOLERANCE,
             "design_family": self.design_family,
-            "variable_order": [name + "_radians" if name in ("alpha", "delta", "delta2") else name
+            "variable_order": [name + "_radians" if name in ANGLE_VARIABLES else name
                                for name in self.variable_names],
             "sigma_branch": -1,
             "square_centimeters_per_area_unit": self.centimeters_per_unit**2,
@@ -142,3 +144,42 @@ class TwoAdjustmentMiuraConfig(NonuniformMiuraConfig):
     def to_dict(self):
         return {**super().to_dict(),
                 "boundary_adjustment": "fresh angles_bottom[:, 1] += delta; angles_bottom[:, 2] += delta2"}
+
+
+RFFQM_ANGLE_LIMIT = math.radians(15)
+RFFQM_ANGLE_BOUNDS = (-RFFQM_ANGLE_LIMIT, RFFQM_ANGLE_LIMIT)
+
+
+@dataclass(frozen=True)
+class SplitAngleMiuraConfig(NonuniformMiuraConfig):
+    variable_names: ClassVar[tuple] = (*NonuniformMiuraConfig.variable_names, "s")
+    design_family: ClassVar[str] = "split_angle_miura"
+    initial: tuple = (*NonuniformMiuraConfig.initial, 0.0)
+    bounds: tuple = UniformMiuraConfig.bounds + (RFFQM_ANGLE_BOUNDS,) * 2
+
+    def to_dict(self):
+        return {**super().to_dict(),
+                "boundary_adjustment": "angles_bottom[:, 1] += (delta+s, delta-s)",
+                "maximum_total_offset_radians": RFFQM_ANGLE_LIMIT}
+
+
+@dataclass(frozen=True)
+class RedistributedLengthMiuraConfig(NonuniformMiuraConfig):
+    variable_names: ClassVar[tuple] = (*NonuniformMiuraConfig.variable_names, "t")
+    design_family: ClassVar[str] = "redistributed_length_miura"
+    initial: tuple = (*NonuniformMiuraConfig.initial, 0.0)
+    bounds: tuple = UniformMiuraConfig.bounds + (RFFQM_ANGLE_BOUNDS, (-0.25, 0.25))
+
+    def to_dict(self):
+        return {**super().to_dict(), "bottom_lengths": "b * [1+t, 1+t, 1-t, 1-t]"}
+
+
+@dataclass(frozen=True)
+class SplitRedistributedMiuraConfig(SplitAngleMiuraConfig):
+    variable_names: ClassVar[tuple] = (*SplitAngleMiuraConfig.variable_names, "t")
+    design_family: ClassVar[str] = "split_redistributed_miura"
+    initial: tuple = (*SplitAngleMiuraConfig.initial, 0.0)
+    bounds: tuple = (*SplitAngleMiuraConfig.bounds, RedistributedLengthMiuraConfig.bounds[-1])
+
+    def to_dict(self):
+        return {**super().to_dict(), "bottom_lengths": "b * [1+t, 1+t, 1-t, 1-t]"}

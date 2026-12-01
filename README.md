@@ -28,6 +28,7 @@ environment can be checked against the pins before running the studies.
 | Study | Saved evidence |
 |---|---|
 | [Final 4×4 baseline audit](docs/Final-Baseline-Audit.md) | [Audited pairs](outputs/final_baseline_audit/summary.csv) · [Verification](outputs/final_baseline_audit/verification.json) · [Starts](outputs/final_baseline_audit/per_start.csv) |
+| [4×4 RFFQM design-space study](docs/RFFQM-Design-Space.md) | [Designs](outputs/rffqm_design_space/summary.csv) · [Verification](outputs/rffqm_design_space/verification.json) · [Flat and folded comparison](outputs/rffqm_design_space/comparison.png) |
 | [Minimum material for 38% coverage](docs/Material-Threshold-Study.md) | [Designs](outputs/material_threshold_study/designs.csv) · [Verification](outputs/material_threshold_study/report.json) · [Mechanism figure](outputs/material_threshold_study/mechanism.png) |
 | [4×6 enclosure redesign](docs/Enclosure-Redesign-Study.md) | [Before and after](outputs/enclosure_redesign_study/summary.csv) · [Verification](outputs/enclosure_redesign_study/verification.json) · [Height curves](outputs/enclosure_redesign_study/height_vs_activation.png) |
 | [Crease control under a 3° allowance](docs/Crease-Control-Study.md) | [Comparisons](outputs/crease_control_study/summary.csv) · [Verification](outputs/crease_control_study/report.json) · [Height curves](outputs/crease_control_study/height_vs_local_shortfall.png) |
@@ -45,6 +46,7 @@ conda run --no-capture-output -n origami python -m folding_demo --output-dir "$r
 conda run -n origami python -m folding_demo.checks
 
 conda run --no-capture-output -n origami python -m folding_demo.final_baseline_audit --workers 3 --output-dir "$run_dir/baseline"
+conda run --no-capture-output -n origami python -m folding_demo.rffqm_design_space --workers 4 --output-dir "$run_dir/rffqm"
 conda run --no-capture-output -n origami python -m folding_demo.material_threshold_study --workers 5 --output-dir "$run_dir/material"
 conda run --no-capture-output -n origami python -m folding_demo.enclosure_redesign_study --output-dir "$run_dir/enclosure"
 conda run --no-capture-output -n origami python -m folding_demo.crease_control_study --output-dir "$run_dir/crease_control"

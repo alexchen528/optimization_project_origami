@@ -11,11 +11,10 @@ import time
 
 import numpy as np
 
-from .adapter import MiuraDemo
 from .checks import validate_demo
 from .collisions import RELATIVE_TOLERANCE, ROUNDOFF_RELATIVE, SENSITIVITY_FACTOR
 from .config import NonuniformMiuraConfig
-from .evaluate import evaluate_design, parameters_vector
+from .evaluate import build_model, evaluate_design, parameters_vector
 from .geometry import GeometryError
 from .optimize import EvaluationCache
 from .optimize_nonuniform import UNIFORM_REPORT, optimize_nonuniform
@@ -70,7 +69,7 @@ def verify_candidate(x, config):
         path_started = time.perf_counter()
         result["attempted"]["path"] = True
         try:
-            model = MiuraDemo(*x, panel_rows=config.panel_rows, panel_columns=config.panel_columns)
+            model = build_model(x, config)
             result["path_validation"] = validate_demo(model)
         except GeometryError as error:
             result["reason"] = f"Independent path validation: {error}"

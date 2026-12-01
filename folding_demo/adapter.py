@@ -52,8 +52,24 @@ class _StableMiuraRFFQM(RFFQM):
         return gamma_1, gamma_2, -sigma * gamma_1, gamma_4
 
 
+def miura_boundaries(a, b, alpha, delta, delta2, s, t, panel_rows, panel_columns):
+    """Construct fresh lengths and angles in the pinned engine's boundary order."""
+    lengths_left = np.full(panel_rows, a, dtype=np.float64)
+    lengths_bottom = np.full(panel_columns, b, dtype=np.float64)
+    if t != 0:
+        lengths_bottom = b * np.array([1 + t, 1 + t, 1 - t, 1 - t])
+    angles_left, angles_bottom = create_miura_angles(lengths_left, lengths_bottom, alpha)
+    if s == 0:
+        angles_bottom[:, 1] += delta
+    else:
+        angles_bottom[:, 1] += (delta + s, delta - s)
+    if delta2 != 0:
+        angles_bottom[:, 2] += delta2
+    return lengths_left, lengths_bottom, angles_left, angles_bottom
+
+
 class MiuraDemo:
-    """Rectangular Miura mesh with optional adjustments in bottom columns 1 and 2.
+    """Rectangular Miura mesh with optional bottom angle and length controls.
 
     delta=0 reproduces the original uniform geometry and demo defaults.
     gamma is the upstream activation parameter (radians), not a common dihedral
@@ -61,28 +77,25 @@ class MiuraDemo:
     """
 
     def __init__(self, a=1.0, b=1.0, alpha=np.pi / 3, delta=0.0, delta2=0.0, *,
-                 panel_rows=4, panel_columns=4):
+                 s=0.0, t=0.0, panel_rows=4, panel_columns=4):
         validate_panel_layout(panel_rows, panel_columns)
         self.panel_rows, self.panel_columns = panel_rows, panel_columns
         vertex_rows, vertex_columns = panel_rows + 1, panel_columns + 1
-        parameters = np.asarray([a, b, alpha, delta, delta2], dtype=np.float64)
+        parameters = np.asarray([a, b, alpha, delta, delta2, s, t], dtype=np.float64)
         if not np.all(np.isfinite(parameters)) or a <= 0 or b <= 0 or not 0 < alpha < np.pi / 2:
             raise GeometryError("Require finite a, b > 0 and 0 < alpha < pi/2")
         if delta2 != 0 and panel_columns < 3:
             raise GeometryError("The second adjustment requires at least three bottom columns")
-        self.a, self.b, self.alpha, self.delta, self.delta2 = parameters
-        lengths_left = np.full(panel_rows, a, dtype=np.float64)
-        lengths_bottom = np.full(panel_columns, b, dtype=np.float64)
+        if t != 0 and (panel_columns != 4 or abs(t) >= 1):
+            raise GeometryError("Length redistribution requires four positive bottom lengths")
+        self.a, self.b, self.alpha, self.delta, self.delta2, self.s, self.t = parameters
         try:
             with np.errstate(invalid="raise", divide="raise", over="raise"):
-                angles_left, angles_bottom = create_miura_angles(
-                    lengths_left, lengths_bottom, alpha
+                lengths_left, lengths_bottom, angles_left, angles_bottom = miura_boundaries(
+                    a, b, alpha, delta, delta2, s, t, panel_rows, panel_columns
                 )
-                # Fresh arrays for every candidate; never mutate cached boundaries.
-                angles_bottom = angles_bottom.copy()
-                angles_bottom[:, 1] += delta
-                if delta2 != 0:
-                    angles_bottom[:, 2] += delta2
+                if np.any((angles_bottom <= 0) | (angles_bottom >= np.pi)):
+                    raise GeometryError("Bottom sector angles must lie strictly between 0 and pi")
                 marching = MarchingAlgorithm(angles_left, angles_bottom)
                 if not np.all(marching.sigmas[1:-1, 1:-1] == -1):
                     raise GeometryError("Marching changed the prescribed Miura branch")

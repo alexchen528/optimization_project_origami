@@ -3,7 +3,7 @@
 import numpy as np
 
 from .adapter import MiuraDemo
-from .config import UniformMiuraConfig
+from .config import ANGLE_VARIABLES, RFFQM_ANGLE_LIMIT, UniformMiuraConfig
 from .projected_coverage import coverage_geometry, target_bounds
 from .geometry import (
     GeometryError, TOLERANCE, check_geometry, flat_polygon_areas, material_area,
@@ -11,19 +11,37 @@ from .geometry import (
 )
 
 
-def parameters_dict(x):
-    a, b, alpha = map(float, x[:3])
-    result = {"a": a, "b": b, "alpha_radians": alpha,
-              "alpha_degrees": float(np.rad2deg(alpha))}
-    for name, value in zip(("delta", "delta2"), x[3:]):
-        result.update({f"{name}_radians": float(value), f"{name}_degrees": float(np.rad2deg(value))})
+PARAMETER_NAMES = ("a", "b", "alpha", "delta", "delta2", "s", "t")
+
+
+def parameter_key(name):
+    return f"{name}_radians" if name in ANGLE_VARIABLES else name
+
+
+def parameters_dict(x, variable_names=PARAMETER_NAMES):
+    result = {}
+    for name, value in zip(variable_names, x):
+        result[parameter_key(name)] = float(value)
+        if name in ANGLE_VARIABLES:
+            result[f"{name}_degrees"] = float(np.rad2deg(value))
     return result
 
 
-def parameters_vector(parameters):
-    """Recover engine arguments without rounding or converting through degrees."""
-    x = (parameters["a"], parameters["b"], parameters["alpha_radians"])
-    return x + tuple(parameters[key] for key in ("delta_radians", "delta2_radians") if key in parameters)
+def parameters_vector(parameters, variable_names=None):
+    """Recover the full-precision vector in the requested variable order."""
+    keys = (map(parameter_key, variable_names) if variable_names is not None
+            else (parameter_key(name) for name in PARAMETER_NAMES if parameter_key(name) in parameters))
+    return tuple(parameters[key] for key in keys)
+
+
+def build_model(x, config):
+    return MiuraDemo(**dict(zip(config.variable_names, x, strict=True)),
+                     panel_rows=config.panel_rows, panel_columns=config.panel_columns)
+
+
+def model_from_parameters(parameters, **layout):
+    return MiuraDemo(**{name: parameters[parameter_key(name)] for name in PARAMETER_NAMES
+                        if name in ("a", "b", "alpha") or parameter_key(name) in parameters}, **layout)
 
 
 def flat_features(vertices, faces):
@@ -75,12 +93,12 @@ def evaluate_design(x, config=None):
         return {"parameters": None, "geometry_valid": False,
                 "numerically_feasible": False, "failure_reason": "Nonfinite parameters",
                 "measurements": None, "max_normalized_violation": None}
-    result = {"parameters": parameters_dict(x), "geometry_valid": False,
+    result = {"parameters": parameters_dict(x, config.variable_names), "geometry_valid": False,
               "numerically_feasible": False, "failure_reason": None,
               "measurements": None, "max_normalized_violation": None}
     stage = "seed construction"
     try:
-        model = MiuraDemo(*x, panel_rows=config.panel_rows, panel_columns=config.panel_columns)
+        model = build_model(x, config)
         states = {"flat": model.flat_vertices}
         stage = "deployed gamma=pi/2 state"
         states["deployed"] = model.fold(config.deployed_gamma)
@@ -176,6 +194,12 @@ def evaluate_design(x, config=None):
         feature_margins, feature_normalized = feature_constraints(features, config)
         margins.update(feature_margins)
         constraints.update(feature_normalized)
+    if "s" in config.variable_names:
+        delta, split = x[config.variable_names.index("delta")], x[config.variable_names.index("s")]
+        for name, value in (("delta_plus_s", delta + split), ("delta_minus_s", delta - split)):
+            for side, margin in (("lower", RFFQM_ANGLE_LIMIT + value), ("upper", RFFQM_ANGLE_LIMIT - value)):
+                margins[f"{name}_{side}"] = float(margin)
+                constraints[f"{name}_{side}"] = float(margin / (2 * RFFQM_ANGLE_LIMIT))
     bounds = {}
     for name, value, (lo, hi) in zip(config.variable_names, x, config.bounds):
         bounds[f"{name}_lower"] = float((value - lo) / (hi - lo))
