@@ -21,7 +21,7 @@ def activation_grid(half_width_degrees, count):
     return tuple(map(float, values))
 
 
-def check_deployment_window(x, config, half_width_degrees):
+def check_deployment_window(x, config, half_width_degrees, *, model=None):
     """Rebuild once, reuse its flat frame, check 401 activation values (or one).
 
     Coverage passes only if the *original* signed span margins are nonnegative.
@@ -29,7 +29,7 @@ def check_deployment_window(x, config, half_width_degrees):
     This is sampled coverage verification, not a continuous interval certificate.
     """
     angles = activation_grid(half_width_degrees, 401)
-    model = build_model(x, config)
+    model = build_model(x, config) if model is None else model
     target = (target_bounds(model.fold(config.deployed_gamma), config.coverage_target)
               if config.coverage_target is not None else None)
     states, failures = [], []

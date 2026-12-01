@@ -112,7 +112,7 @@ def feature_constraints(features, config):
     return physical, normalized
 
 
-def evaluate_design(x, config=None):
+def evaluate_design(x, config=None, *, model=None):
     """Rebuild one float64 design and check flat/deployed/exact-folded states.
 
     Geometry validity and numerical feasibility are separate. Expected geometry
@@ -135,7 +135,7 @@ def evaluate_design(x, config=None):
         result["parameters"]["boundary_signs"] = config.boundary_signs
     stage = "seed construction"
     try:
-        model = build_model(x, config)
+        model = build_model(x, config) if model is None else model
         states = {"flat": model.flat_vertices}
         stage = "deployed gamma=pi/2 state"
         states["deployed"] = model.fold(config.deployed_gamma)

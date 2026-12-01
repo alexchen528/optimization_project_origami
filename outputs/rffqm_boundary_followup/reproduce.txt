@@ -1,0 +1,1 @@
+conda run --no-capture-output -n origami python -m folding_demo.rffqm_boundary_followup --workers 6 --evaluations-per-start 2200
