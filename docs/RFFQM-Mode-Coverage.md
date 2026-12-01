@@ -43,7 +43,7 @@ The pilot rescored 2,383 geometries across 253 mode signatures. The study used 6
 
 ```sh
 conda run --no-capture-output -n origami python -m folding_demo.rffqm_mode_coverage --workers 6 --primary-budget 1600 --extra-budget 1200
-conda run -n origami python -m pytest -q tests/test_rffqm_mode_coverage.py tests/test_rffqm_precision_followup.py tests/test_deployed_coverage.py
+conda run -n origami python -m pytest -q tests/studies/rffqm_modes/test_rffqm_mode_coverage.py tests/studies/rffqm_modes/test_rffqm_precision_followup.py tests/studies/layout_coverage/test_deployed_coverage.py
 conda run -n origami python -m pytest -q
 ```
 

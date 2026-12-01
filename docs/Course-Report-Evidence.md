@@ -2,7 +2,25 @@
 
 ## Common conventions
 
-Footprint is the area of the axis-aligned enclosing XY rectangle in the last-panel frame. The endpoint studies measure it at exactly 180°. A stowage study takes each face of one fixed rectangle or box over the whole sampled stop interval. Deployed spans measure at least 40 × 30 cm in the same frame. In coverage studies, a fixed 40 × 30 cm target is registered at the 90° state and coverage is the clipped projected-panel union divided by the target area. All studies use the rigid, zero-thickness model and retain the project’s panel checks, including 5–20 cm edges and 30°–80° acute-equivalent corners. The collision screens apply to their sampled states.
+Footprint is the area of the axis-aligned enclosing XY rectangle in the last-panel frame. The endpoint studies measure it at exactly 180°. A stowage study takes each face of one fixed rectangle or box over the whole sampled stop interval. The headline comparisons below require deployed spans of at least 40 × 30 cm in the same frame. Where a coverage floor applies, a fixed 40 × 30 cm target is registered at the 90° state and coverage is the clipped projected-panel union divided by the target area. The panel checks include 5–20 cm edges and 30°–80° acute-equivalent corners.
+
+## Collision scope
+
+The screen allows contact confined to an original shared crease or vertex.
+Interior crossings and positive-area coplanar overlaps before closure reject
+a finalist. Coplanar stacking is allowed at exactly 180°. Unexpected point
+and edge contacts are recorded separately. The screen rechecks ambiguous
+pairs across tolerances and at nearby activations. For the RFFQM comparisons,
+independent higher-precision checks must affirmatively clear flagged contacts.
+Unresolved flags remain in the evidence. These checks describe sampled rigid,
+zero-thickness motion. [Collision protocol](Sampled-Collision-Screen.md) ·
+[Precision rechecks](RFFQM-Boundary-Followup.md#replaying-the-saved-evidence)
+
+One rejected 4×6 T2 candidate crossed between panels **4 and 22 at 179.931°**.
+The smaller-area search candidate was excluded from the comparison. The
+accepted 4×6 T2 design in the matched 50% comparison passed the sampled path
+checks. [Crossing and accepted comparison](RFFQM-Alternate-Feasibility.md#repair-and-confirmation-results) ·
+[Full-precision witnesses](../outputs/rffqm_alternate_followup/verification.json.gz)
 
 ## 4×4 uniform baseline and one-angle adjustment
 
@@ -13,6 +31,8 @@ Footprint is the area of the axis-aligned enclosing XY rectangle in the last-pan
 **Verification.** The main pair passed the 401 deployment states, the 19 geometry states, and 361 standard plus 522 near-closure collision states. The audit retained normalized numerical tolerance on panel margins. Each main family used 66 starts. Historical rechecks and inconclusive flags for rejected candidates remain in the audit evidence.
 
 **Source commit.** `ae1bc8821480da68a80178f126e681bc8fd56a1c`. [Audit report](Final-Baseline-Audit.md) · [Full-precision rows, `window_tight`](../outputs/final_baseline_audit/summary.csv) · [Verification](../outputs/final_baseline_audit/verification.json) · [Command](../outputs/final_baseline_audit/reproduce.txt)
+
+[Flat crease patterns](../outputs/final_baseline_audit/flat_crease_top_view.svg)
 
 ## 4×4 deployment coverage reversal
 
@@ -52,3 +72,28 @@ Footprint is the area of the axis-aligned enclosing XY rectangle in the last-pan
 **Perimeter-control source commit.** `e3f78d2835baee9ab729873586f189e46d907cb9`. [Local stop study](RFFQM-Local-Stop-Control.md) · [Comparison](../outputs/rffqm_stop_control/comparison.csv) · [Verification](../outputs/rffqm_stop_control/verification.json.gz) · [Command](../outputs/rffqm_stop_control/reproduce.txt)
 
 **Sensitivity follow-up.** The final audit reuses those four designs and adds an illustrative engine shortfall ε to each mapped 3° allowance. [Final stopping-tolerance audit](RFFQM-Final-Stop-Audit.md) · [Results](../outputs/rffqm_stop_sensitivity/results.csv) · [Verification](../outputs/rffqm_stop_sensitivity/verification.json.gz) · [Command](../outputs/rffqm_stop_sensitivity/reproduce.txt)
+
+## Supporting studies
+
+- [Uniform baseline](Uniform-Miura-Baseline.md),
+  [one-angle milestone](Nonuniform-Miura-Milestone.md),
+  [matched-budget benchmark](Matched-Budget-Benchmark.md),
+  [material budgets](Material-Budget-Sweep.md), and
+  [deployment windows](Deployment-Window-Study.md).
+- [Panel layout](Panel-Layout-Sweep.md),
+  [layout verification](Layout-Verification.md),
+  [width and material](Width-Material-Study.md),
+  [deployed coverage](Deployed-Coverage-Study.md),
+  [compactness and coverage](Compactness-Coverage-Study.md),
+  [layout and coverage](Layout-Coverage-Study.md),
+  [minimum material](Material-Threshold-Study.md), and
+  [constraint sensitivity](Constraint-Sensitivity-Study.md).
+- [RFFQM design space](RFFQM-Design-Space.md),
+  [boundary lengths](RFFQM-Boundary-Lengths.md),
+  [boundary angles](RFFQM-Boundary-Angles.md),
+  [general boundary](RFFQM-General-Boundary.md), and
+  [folding modes and coverage](RFFQM-Mode-Coverage.md).
+- [Near closure](Near-Closure-Study.md),
+  [enclosure redesign](Enclosure-Redesign-Study.md),
+  [4×4 near-closure transfer](Near-Closure-Transfer-Study.md), and
+  [crease control](Crease-Control-Study.md).

@@ -63,7 +63,7 @@ All four rebuilds repeated the 401 deployment, 19 geometry, 361 standard collisi
 
 ```sh
 conda run --no-capture-output -n origami python -m folding_demo.rffqm_stop_sensitivity --workers 4 --output-dir outputs/rffqm_stop_sensitivity
-conda run -n origami python -m pytest -q tests/test_rffqm_stop_sensitivity.py tests/test_rffqm_stop_control.py tests/test_rffqm_stowage_study.py tests/test_rffqm_precision_followup.py
+conda run -n origami python -m pytest -q tests/studies/stowage/test_rffqm_stop_sensitivity.py tests/studies/stowage/test_rffqm_stop_control.py tests/studies/stowage/test_rffqm_stowage_study.py tests/studies/rffqm_modes/test_rffqm_precision_followup.py
 conda run -n origami python -m pytest -q
 ```
 

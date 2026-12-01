@@ -6,12 +6,12 @@ import mpmath as mp
 import numpy as np
 
 from .adapter import RFFQM
-from .benchmark import collision_screen_passed
+from folding_demo.studies.miura.benchmark import collision_screen_passed
 from .checks import CHECK_ANGLES
 from .collisions import COLLISION_TYPES
 from .deployment import check_deployment_window
 from .evaluate import build_model, evaluate_design
-from .final_baseline_audit import NEAR_GAMMAS, audit_check
+from folding_demo.studies.miura.final_baseline_audit import NEAR_GAMMAS, audit_check
 from .geometry import GeometryError, TOLERANCE, panel_distances, panel_planarity
 from .near_closure_creases import interior_creases, measure_rotations
 from .rffqm_precise_contacts import adjudicate, compare_pair

@@ -278,7 +278,7 @@ def optimize_uniform(config=None):
 def save_outputs(report, output_dir):
     """Write even unsuccessful solves; only export designs with valid geometry."""
     # Plot imports remain outside the numerical optimization path.
-    from .optimization_plots import save_comparison, save_convergence, save_crease_comparison
+    from folding_demo.studies.miura.optimization_plots import save_comparison, save_convergence, save_crease_comparison
     from .output_paths import protect_inputs
 
     baseline = report.get("uniform_baseline")

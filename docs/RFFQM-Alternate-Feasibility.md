@@ -48,7 +48,7 @@ The targeted repair budget is up to 2,400 geometry evaluations per mode and acti
 
 ```sh
 conda run --no-capture-output -n origami python -m folding_demo.rffqm_alternate_followup --workers 8 --evaluations 3600 --repair-evaluations 2400 --output-dir outputs/rffqm_alternate_followup
-conda run -n origami python -m pytest -q tests/test_rffqm_alternate_followup.py tests/test_rffqm_layout_transfer.py tests/test_rffqm_precision_followup.py tests/test_collisions.py
+conda run -n origami python -m pytest -q tests/studies/rffqm_modes/test_rffqm_alternate_followup.py tests/studies/rffqm_modes/test_rffqm_layout_transfer.py tests/studies/rffqm_modes/test_rffqm_precision_followup.py tests/core/test_collisions.py
 conda run -n origami python -m pytest -q
 ```
 

@@ -41,7 +41,7 @@ All acceptance checks retained the 5–20 cm panel edges, 30°–80° acute-equi
 
 ```sh
 conda run --no-capture-output -n origami python -m folding_demo.rffqm_boundary_followup --workers 6 --evaluations-per-start 2200
-conda run -n origami python -m pytest -q tests/test_rffqm_precision_followup.py
+conda run -n origami python -m pytest -q tests/studies/rffqm_modes/test_rffqm_precision_followup.py
 conda run -n origami python -m pytest -q
 ```
 

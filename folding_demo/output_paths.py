@@ -3,6 +3,9 @@
 from pathlib import Path
 
 
+REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
+
+
 def protect_inputs(output_dir, filenames, inputs):
     """Reject output paths that refer to source files, including file aliases."""
     sources = [(Path(path), Path(path).resolve()) for path in inputs]

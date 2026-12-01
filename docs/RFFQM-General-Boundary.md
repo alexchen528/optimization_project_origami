@@ -64,7 +64,7 @@ The results apply to the continuous samples, selected alternate modes, numerical
 ## Reproduce
 
 ```sh
-conda run -n origami python -m pytest -q tests/test_rffqm_general_boundary.py
+conda run -n origami python -m pytest -q tests/studies/rffqm_modes/test_rffqm_general_boundary.py
 conda run --no-capture-output -n origami python -m folding_demo.rffqm_general_boundary --workers 6
 conda run -n origami python -m pytest -q
 ```

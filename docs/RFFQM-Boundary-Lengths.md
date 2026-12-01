@@ -38,7 +38,7 @@ The result applies to these start budgets, angle controls, physical bounds, pres
 ## Reproduce
 
 ```sh
-conda run -n origami python -m pytest -q tests/test_rffqm_boundary_lengths.py
+conda run -n origami python -m pytest -q tests/studies/rffqm_modes/test_rffqm_boundary_lengths.py
 conda run --no-capture-output -n origami python -m folding_demo.rffqm_boundary_lengths --workers 6
 conda run -n origami python -m pytest -q
 ```

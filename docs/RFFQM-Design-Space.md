@@ -36,7 +36,7 @@ The coplanar endpoint rectangle encloses every panel, and folding preserves each
 ## Reproduction
 
 ```sh
-conda run -n origami python -m pytest -q tests/test_rffqm_design_space.py tests/test_folding.py tests/test_nonuniform.py tests/test_final_baseline_audit.py
+conda run -n origami python -m pytest -q tests/studies/rffqm_modes/test_rffqm_design_space.py tests/core/test_folding.py tests/studies/miura/test_nonuniform.py tests/studies/miura/test_final_baseline_audit.py
 conda run --no-capture-output -n origami python -m folding_demo.rffqm_design_space --workers 4
 conda run -n origami python -m pytest -q
 ```

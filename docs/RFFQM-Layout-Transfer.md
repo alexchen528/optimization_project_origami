@@ -62,7 +62,7 @@ The screens use the standard 19-state geometry check, 361-state collision grid, 
 
 ```sh
 conda run --no-capture-output -n origami python -m folding_demo.rffqm_layout_transfer --workers 8 --evaluations 8000 --max-attempts 64 --output-dir outputs/rffqm_layout_transfer
-conda run -n origami python -m pytest -q tests/test_rffqm_layout_transfer.py tests/test_rffqm_general_boundary.py tests/test_rffqm_precision_followup.py tests/test_rffqm_mode_coverage.py
+conda run -n origami python -m pytest -q tests/studies/rffqm_modes/test_rffqm_layout_transfer.py tests/studies/rffqm_modes/test_rffqm_general_boundary.py tests/studies/rffqm_modes/test_rffqm_precision_followup.py tests/studies/rffqm_modes/test_rffqm_mode_coverage.py
 conda run -n origami python -m pytest -q
 ```
 

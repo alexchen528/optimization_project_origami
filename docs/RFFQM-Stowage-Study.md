@@ -68,7 +68,7 @@ Every accepted design passes the 401-state deployment replay, 301-state stowage 
 
 ```sh
 conda run --no-capture-output -n origami python -m folding_demo.rffqm_stowage_study --workers 8 --evaluations 7200 --fallback-evaluations 4800 --output-dir outputs/rffqm_stowage_study
-conda run -n origami python -m pytest -q tests/test_rffqm_stowage_study.py tests/test_rffqm_alternate_followup.py tests/test_enclosure_redesign_study.py tests/test_rffqm_precision_followup.py
+conda run -n origami python -m pytest -q tests/studies/stowage/test_rffqm_stowage_study.py tests/studies/rffqm_modes/test_rffqm_alternate_followup.py tests/studies/stowage/test_enclosure_redesign_study.py tests/studies/rffqm_modes/test_rffqm_precision_followup.py
 conda run -n origami python -m pytest -q
 ```
 
