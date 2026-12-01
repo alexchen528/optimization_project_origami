@@ -1,0 +1,1 @@
+conda run --no-capture-output -n origami python -m folding_demo.rffqm_mode_coverage --workers 6 --primary-budget 1600 --extra-budget 1200

@@ -33,6 +33,7 @@ environment can be checked against the pins before running the studies.
 | [4×4 boundary-angle freedom](docs/RFFQM-Boundary-Angles.md) | [Designs](outputs/rffqm_boundary_angles/summary.csv) · [Verification](outputs/rffqm_boundary_angles/verification.json) · [Flat and folded comparison](outputs/rffqm_boundary_angles/comparison.png) |
 | [4×4 general boundary angles and folding modes](docs/RFFQM-General-Boundary.md) | [Sign coverage](outputs/rffqm_general_boundary/sign_coverage.csv) · [Verified designs](outputs/rffqm_general_boundary/summary.csv) · [Verification](outputs/rffqm_general_boundary/verification.json) |
 | [Precision follow-up for boundary modes](docs/RFFQM-Boundary-Followup.md) | [Per-mode results](outputs/rffqm_boundary_followup/per_mode.csv) · [Full-precision evidence](outputs/rffqm_boundary_followup/verification.json) |
+| [4×4 folding modes at coverage floors](docs/RFFQM-Mode-Coverage.md) | [Mode-by-coverage results](outputs/rffqm_mode_coverage/summary.csv) · [Footprint plot](outputs/rffqm_mode_coverage/footprint_vs_coverage.png) · [Full-precision evidence](outputs/rffqm_mode_coverage/verification.json.gz) |
 | [Minimum material for 38% coverage](docs/Material-Threshold-Study.md) | [Designs](outputs/material_threshold_study/designs.csv) · [Verification](outputs/material_threshold_study/report.json) · [Mechanism figure](outputs/material_threshold_study/mechanism.png) |
 | [4×6 enclosure redesign](docs/Enclosure-Redesign-Study.md) | [Before and after](outputs/enclosure_redesign_study/summary.csv) · [Verification](outputs/enclosure_redesign_study/verification.json) · [Height curves](outputs/enclosure_redesign_study/height_vs_activation.png) |
 | [Crease control under a 3° allowance](docs/Crease-Control-Study.md) | [Comparisons](outputs/crease_control_study/summary.csv) · [Verification](outputs/crease_control_study/report.json) · [Height curves](outputs/crease_control_study/height_vs_local_shortfall.png) |
@@ -55,6 +56,7 @@ conda run --no-capture-output -n origami python -m folding_demo.rffqm_boundary_l
 conda run --no-capture-output -n origami python -m folding_demo.rffqm_boundary_angles --workers 6 --output-dir "$run_dir/rffqm_angles"
 conda run --no-capture-output -n origami python -m folding_demo.rffqm_general_boundary --workers 6 --output-dir "$run_dir/rffqm_general"
 conda run --no-capture-output -n origami python -m folding_demo.rffqm_boundary_followup --workers 6 --evaluations-per-start 2200 --output-dir "$run_dir/rffqm_followup"
+conda run --no-capture-output -n origami python -m folding_demo.rffqm_mode_coverage --workers 6 --primary-budget 1600 --extra-budget 1200 --output-dir "$run_dir/rffqm_coverage"
 conda run --no-capture-output -n origami python -m folding_demo.material_threshold_study --workers 5 --output-dir "$run_dir/material"
 conda run --no-capture-output -n origami python -m folding_demo.enclosure_redesign_study --output-dir "$run_dir/enclosure"
 conda run --no-capture-output -n origami python -m folding_demo.crease_control_study --output-dir "$run_dir/crease_control"
