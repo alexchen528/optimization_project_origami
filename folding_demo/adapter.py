@@ -172,47 +172,63 @@ class MiuraDemo:
         return vertices.copy()
 
 
-BOUNDARY_VERTICES = (*((r, 0) for r in range(5)), *((0, c) for c in range(1, 5)))
+def boundary_vertices(rows, columns):
+    """Left side includes the common corner, then the bottom without it."""
+    return (*((r, 0) for r in range(rows + 1)), *((0, c) for c in range(1, columns + 1)))
+
+
+def input_crease(columns):
+    """Row-major mesh IDs for the physical input edge (1,0)–(1,1)."""
+    return columns + 1, columns + 2
+
+
+BOUNDARY_VERTICES = boundary_vertices(4, 4)
 BOUNDARY_ANGLE_GUARD = 1e-6  # radians away from 0 and pi
 CREASE_FACTOR_GUARD = 1e-8  # dimensionless near a zero half-angle numerator or denominator
-INPUT_CREASE = (5, 6)
+INPUT_CREASE = input_crease(4)
 
 
-def march_boundary(sectors, boundary_signs):
-    """March the nine (alpha, beta) pairs in left-then-bottom engine order."""
+def march_boundary(sectors, boundary_signs, *, panel_rows=4, panel_columns=4):
+    """March (alpha, beta) pairs in left-then-bottom engine order."""
+    boundary = boundary_vertices(panel_rows, panel_columns)
+    count = len(boundary)
     angles = np.asarray(sectors, dtype=np.float64)
     signs = np.asarray(boundary_signs)
-    if angles.shape != (9, 2) or not np.all(np.isfinite(angles)):
-        raise GeometryError("Require nine finite boundary sector pairs")
+    if angles.shape != (count, 2) or not np.all(np.isfinite(angles)):
+        raise GeometryError(f"Require {count} finite boundary sector pairs")
     if np.any((angles < BOUNDARY_ANGLE_GUARD) | (angles > np.pi - BOUNDARY_ANGLE_GUARD)):
         raise GeometryError("Absolute boundary angles cross the endpoint guard")
-    if signs.shape != (9,) or not np.all(np.isin(signs, (-1, 1))):
+    if signs.shape != (count,) or not np.all(np.isin(signs, (-1, 1))):
         raise GeometryError("Require one ±1 sign per L-boundary vertex")
     # Interior and far-edge entries are filled by the marcher in dependency order.
-    seed = np.zeros((5, 5))
-    seed[tuple(zip(*BOUNDARY_VERTICES))] = signs
+    seed = np.zeros((panel_rows + 1, panel_columns + 1))
+    seed[tuple(zip(*boundary))] = signs
+    left_count = panel_rows + 1
     try:
         with np.errstate(invalid="raise", divide="raise", over="raise"):
-            return MarchingAlgorithm(angles[:5].T.copy(), angles[5:].T.copy(), sigmas=seed)
+            return MarchingAlgorithm(angles[:left_count].T.copy(), angles[left_count:].T.copy(), sigmas=seed)
     except (IncompatibleError, FloatingPointError) as error:
         raise GeometryError(f"Incompatible angle march: {error}") from error
 
 
 class GeneralBoundaryRFFQM(MiuraDemo):
-    """4×4 model with absolute L-boundary data and march-determined interior signs."""
+    """Rectangular absolute L-boundary mesh with march-determined interior signs."""
 
     def __init__(self, sectors, left_lengths, bottom_lengths, boundary_signs, *,
-                 interior_signs=None, marched=None):
-        self.panel_rows = self.panel_columns = 4
+                 interior_signs=None, marched=None, panel_rows=4, panel_columns=4):
+        validate_panel_layout(panel_rows, panel_columns)
+        self.panel_rows, self.panel_columns = panel_rows, panel_columns
+        self.input_crease = input_crease(panel_columns)
         self.has_independent_lengths = self.has_sector_offsets = True
         self.left_lengths = tuple(map(float, left_lengths))
         self.bottom_lengths = tuple(map(float, bottom_lengths))
-        for lengths in (self.left_lengths, self.bottom_lengths):
-            if len(lengths) != 4 or not np.all(np.isfinite(lengths)) or min(lengths) <= 0:
-                raise GeometryError("Require four finite positive lengths per side")
+        for lengths, count in ((self.left_lengths, panel_rows), (self.bottom_lengths, panel_columns)):
+            if len(lengths) != count or not np.all(np.isfinite(lengths)) or min(lengths) <= 0:
+                raise GeometryError(f"Require {count} finite positive segment lengths on this side")
         self.boundary_signs = tuple(map(int, boundary_signs))
-        marching = marched if marched is not None else march_boundary(sectors, boundary_signs)
-        self.interior_signs = tuple(map(int, marching.sigmas[1:4, 1:4].ravel()))
+        marching = (marched if marched is not None else march_boundary(
+            sectors, boundary_signs, panel_rows=panel_rows, panel_columns=panel_columns))
+        self.interior_signs = tuple(map(int, marching.sigmas[1:-1, 1:-1].ravel()))
         if interior_signs is not None and self.interior_signs != interior_signs:
             raise GeometryError("March produced a different interior mode")
         try:
@@ -220,17 +236,19 @@ class GeneralBoundaryRFFQM(MiuraDemo):
                 self._build_from_march(marching, np.asarray(self.left_lengths), np.asarray(self.bottom_lengths))
         except (IncompatibleError, FloatingPointError) as error:
             raise GeometryError(f"Incompatible mesh: {error}") from error
-        for r in range(1, 4):
-            for c in range(1, 4):
-                alpha, beta = self._engine.angles[:, 5*r + c]
+        for r in range(1, panel_rows):
+            for c in range(1, panel_columns):
+                alpha, beta = self._engine.angles[:, (panel_columns+1)*r+c]
                 sigma = self._engine.sigmas[r, c]
                 trig = np.cos if sigma == -1 else np.sin
                 if min(abs(trig((alpha + beta) / 2)), abs(trig((alpha - beta) / 2))) < CREASE_FACTOR_GUARD:
                     raise GeometryError(f"Singular physical mode at vertex ({r},{c})")
 
     @classmethod
-    def from_vector(cls, x, boundary_signs, **kwargs):
-        return cls(np.asarray(x[8:]).reshape(9, 2), x[:4], x[4:8], boundary_signs, **kwargs)
+    def from_vector(cls, x, boundary_signs, *, panel_rows=4, panel_columns=4, **kwargs):
+        lengths = panel_rows + panel_columns
+        return cls(np.asarray(x[lengths:]).reshape(-1, 2), x[:panel_rows], x[panel_rows:lengths],
+                   boundary_signs, panel_rows=panel_rows, panel_columns=panel_columns, **kwargs)
 
     def crease_signature(self, deployed):
         creases = interior_creases(self.faces)
@@ -238,28 +256,29 @@ class GeneralBoundaryRFFQM(MiuraDemo):
         return tuple(map(int, np.sign(signed)))
 
     def check_signed_motion(self):
-        """Use panel normals to check the input and all nine signed local laws."""
+        """Use panel normals to check the input and the signed interior laws."""
         creases = interior_creases(self.faces)
         by_edge = {c.vertices: j for j, c in enumerate(creases)}
         report = []
         for degrees in (45., 90., 135.):
             gamma = np.deg2rad(degrees)
             measured, _ = measure_rotations(self.fold(gamma), self.faces, creases)
-            error = abs(measured[by_edge[INPUT_CREASE]] + gamma)
-            for r in range(1, 4):
-                for c in range(1, 4):
-                    center = 5*r + c
+            stride = self.panel_columns + 1
+            error = abs(measured[by_edge[self.input_crease]] + gamma)
+            for r in range(1, self.panel_rows):
+                for c in range(1, self.panel_columns):
+                    center = stride*r+c
                     right, up, west, down = [
-                        by_edge[tuple(sorted((center, center + offset)))] for offset in (1, 5, -1, -5)
+                        by_edge[tuple(sorted((center, center + offset)))] for offset in (1, stride, -1, -stride)
                     ]
                     a, b = self._engine.angles[:, center]
                     expected = self._engine._calc_angles_right(a, b, self._engine.sigmas[r, c], -measured[west])
                     error = max(error, float(np.max(np.abs(measured[[right, up, west, down]] + expected))))
             if error > 1e-10:
                 raise GeometryError(f"Signed crease law or input angle mismatch at {degrees:g}°: {error:g} rad")
-            report.append({"gamma_degrees": degrees, "measured_input_radians": float(measured[by_edge[INPUT_CREASE]]),
+            report.append({"gamma_degrees": degrees, "measured_input_radians": float(measured[by_edge[self.input_crease]]),
                            "max_signed_error_radians": float(error), "signed_rotations_radians": measured.tolist()})
-        return {"input_edge_ids": INPUT_CREASE, "crease_ids": [c.id for c in creases],
+        return {"input_edge_ids": self.input_crease, "crease_ids": [c.id for c in creases],
                 "interior_signs": self.interior_signs, "samples": report}
 
     def upstream_roundoff_probe(self):
@@ -274,9 +293,9 @@ class GeneralBoundaryRFFQM(MiuraDemo):
             with np.errstate(invalid="ignore", divide="ignore", over="ignore"):
                 raw = upstream.set_gamma(gamma, should_center=False).dots.T
                 errors = []
-                for r in range(1, 4):
-                    for c in range(1, 4):
-                        center = 5*r+c
+                for r in range(1, self.panel_rows):
+                    for c in range(1, self.panel_columns):
+                        center = (self.panel_columns+1)*r+c
                         a, b = self._engine.angles[:, center]
                         sigma = self._engine.sigmas[r, c]
                         omega = -measured[by_edge[(center, center+1)]]

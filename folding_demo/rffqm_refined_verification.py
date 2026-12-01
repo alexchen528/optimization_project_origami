@@ -98,7 +98,7 @@ class PreciseScreenModel:
     def __init__(self, double, mesh, cache):
         self.mesh, self.cache = mesh, cache
         self.faces = double.faces
-        self.panel_columns = 4
+        self.panel_columns = double.panel_columns
         self.flat_vertices = float_vertices(mesh.flat)
         self.interior_signs = double.interior_signs
         self.has_independent_lengths = self.has_sector_offsets = True
@@ -114,7 +114,7 @@ class PreciseScreenModel:
 def check_screen(model, meshes, cache, grid, previous=None):
     raw = previous if previous is not None else screen_model(model, angles=grid)
     raw = {k: v for k, v in raw.items() if k != "states"}
-    passed = collision_screen_passed(raw, expected_states=len(grid))
+    passed = collision_screen_passed(raw, len(model.faces), expected_states=len(grid))
     precise = None
     if raw["status"] == "inconclusive" and raw["flagged_events"] and not raw["has_unexpected_contact"]:
         precise = adjudicate(meshes, raw, cache)

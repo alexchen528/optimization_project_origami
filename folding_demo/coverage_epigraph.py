@@ -34,7 +34,8 @@ def solve_coverage(config, x, shared, limit):
         def record(point, source):
             evaluation = cache(point[:-1])
             coverage = sample_coverages(evaluation) if evaluation["geometry_valid"] else None
-            history.append({"source": source, "iteration": len(history), "parameters": parameters_dict(point[:-1]),
+            history.append({"source": source, "iteration": len(history),
+                            "parameters": parameters_dict(point[:-1], config.variable_names),
                             "t": float(point[-1]), "solve_grid_minimum": min(coverage) if coverage else None,
                             "max_normalized_geometry_constraint_violation": evaluation["max_normalized_violation"],
                             "geometry_valid": evaluation["geometry_valid"], "failure_reason": evaluation["failure_reason"],
@@ -54,9 +55,9 @@ def solve_coverage(config, x, shared, limit):
               "status": int(result.status) if result is not None else None,
               "message": str(result.message) if result is not None else
               "Geometry budget reached" if exhausted else initial["failure_reason"],
-              "returned_parameters": parameters_dict(result.x[:-1]) if result is not None else None,
+              "returned_parameters": parameters_dict(result.x[:-1], config.variable_names) if result is not None else None,
               "returned_t": float(result.x[-1]) if result is not None else None}
-    return ({"initial_parameters": parameters_dict(x), "solver": status, "history": history,
+    return ({"initial_parameters": parameters_dict(x, config.variable_names), "solver": status, "history": history,
              "geometry_evaluations_new": cache.new_evaluations, "evaluation_limit": limit,
              "geometry_failures": cache.failures, "counts": cache.counts(),
              "budget_reached": exhausted, "elapsed_seconds": time.perf_counter() - started}, cache.cache)

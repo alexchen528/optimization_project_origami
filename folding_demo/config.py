@@ -5,7 +5,7 @@ import math
 from typing import ClassVar
 
 from .geometry import TOLERANCE, validate_panel_layout
-from .adapter import BOUNDARY_ANGLE_GUARD, BOUNDARY_VERTICES
+from .adapter import BOUNDARY_ANGLE_GUARD, BOUNDARY_VERTICES, boundary_vertices
 
 LEFT_LENGTHS = tuple(f"left_{i}" for i in range(4))
 BOTTOM_LENGTHS = tuple(f"bottom_{i}" for i in range(4))
@@ -14,6 +14,15 @@ LEFT_OFFSETS = tuple(f"left_offset_{i}_{sector}" for i in range(1, 4) for sector
 ABSOLUTE_SECTORS = tuple(f"sector_{r}_{c}_{part}" for r, c in BOUNDARY_VERTICES for part in ("alpha", "beta"))
 ANGLE_VARIABLES = ("alpha", "delta", "delta2", "s", *BOTTOM_OFFSETS, *LEFT_OFFSETS, *ABSOLUTE_SECTORS)
 HISTORICAL_SIGNS = (-1,) * 9
+
+
+def general_boundary_names(rows, columns):
+    return (*[f"left_{i}" for i in range(rows)], *[f"bottom_{i}" for i in range(columns)],
+            *[f"sector_{r}_{c}_{part}" for r,c in boundary_vertices(rows, columns) for part in ("alpha", "beta")])
+
+
+def angular_variable(name):
+    return name in ANGLE_VARIABLES or name.startswith("sector_")
 
 
 @dataclass(frozen=True)
@@ -108,7 +117,7 @@ class UniformMiuraConfig:
                             "stowage_gammas", "max_stowage_height") or v is not None},
             "geometry_tolerance": TOLERANCE,
             "design_family": self.design_family,
-            "variable_order": [name + "_radians" if name in ANGLE_VARIABLES else name
+            "variable_order": [name + "_radians" if angular_variable(name) else name
                                for name in self.variable_names],
             "sigma_branch": -1,
             "square_centimeters_per_area_unit": self.centimeters_per_unit**2,
@@ -257,12 +266,27 @@ class GeneralBoundaryConfig(UniformMiuraConfig):
 
     def __post_init__(self):
         super().__post_init__()
-        if (self.panel_rows, self.panel_columns) != (4, 4):
-            raise ValueError("General boundary study requires a 4×4 mesh")
-        for options, count in ((self.boundary_signs, 9), (self.interior_signs, 9), (self.rotation_signs, 24)):
+        r, c = self.panel_rows, self.panel_columns
+        if self.variable_names != general_boundary_names(r, c):
+            raise ValueError("General boundary variables must match the panel layout")
+        for options, count in ((self.boundary_signs, r+c+1), (self.interior_signs, (r-1)*(c-1)),
+                               (self.rotation_signs, r*(c-1)+(r-1)*c)):
             if options is not None and (len(options) != count or any(sign not in (-1, 1) for sign in options)):
                 raise ValueError("Mode signatures must contain the prescribed number of ±1 signs")
 
     def to_dict(self):
-        return {**super().to_dict(), "sigma_branch": self.interior_signs, "boundary_vertices": BOUNDARY_VERTICES,
+        return {**super().to_dict(), "sigma_branch": self.interior_signs,
+                "boundary_vertices": boundary_vertices(self.panel_rows, self.panel_columns),
                 "boundary_angle_guard_radians": BOUNDARY_ANGLE_GUARD}
+
+
+@dataclass(frozen=True)
+class GeneralBoundary46Config(GeneralBoundaryConfig):
+    panel_rows: int = 4
+    panel_columns: int = 6
+    variable_names: ClassVar[tuple] = general_boundary_names(panel_rows, panel_columns)
+    initial: tuple = ((1.,) * (panel_rows+panel_columns) + (math.pi/3,) * (2*(panel_rows+1))
+                      + (2*math.pi/3, 2*math.pi/3, math.pi/3, math.pi/3) * (panel_columns//2))
+    bounds: tuple = (((.5, 2.),) * (panel_rows+panel_columns)
+                     + ((BOUNDARY_ANGLE_GUARD, math.pi-BOUNDARY_ANGLE_GUARD),) * (2*(panel_rows+panel_columns+1)))
+    boundary_signs: tuple[int, ...] = (-1,) * (panel_rows+panel_columns+1)

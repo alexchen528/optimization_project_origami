@@ -3,8 +3,9 @@
 import numpy as np
 
 from .adapter import GeneralBoundaryRFFQM, MiuraDemo
-from .config import (ABSOLUTE_SECTORS, ANGLE_VARIABLES, BOTTOM_LENGTHS, BOTTOM_OFFSETS, GeneralBoundaryConfig,
-                     LEFT_LENGTHS, LEFT_OFFSETS, RFFQM_ANGLE_LIMIT, UniformMiuraConfig)
+from .config import (ABSOLUTE_SECTORS, BOTTOM_LENGTHS, BOTTOM_OFFSETS, GeneralBoundaryConfig,
+                     LEFT_LENGTHS, LEFT_OFFSETS, RFFQM_ANGLE_LIMIT, UniformMiuraConfig,
+                     angular_variable, general_boundary_names)
 from .projected_coverage import coverage_geometry, target_bounds
 from .geometry import (
     GeometryError, TOLERANCE, check_geometry, flat_polygon_areas, material_area,
@@ -17,14 +18,14 @@ NAMED_PARAMETERS = (*PARAMETER_NAMES, *LEFT_LENGTHS, *BOTTOM_LENGTHS, *BOTTOM_OF
 
 
 def parameter_key(name):
-    return f"{name}_radians" if name in ANGLE_VARIABLES else name
+    return f"{name}_radians" if angular_variable(name) else name
 
 
 def parameters_dict(x, variable_names=PARAMETER_NAMES):
     result = {}
     for name, value in zip(variable_names, x):
         result[parameter_key(name)] = float(value)
-        if name in ANGLE_VARIABLES:
+        if angular_variable(name):
             result[f"{name}_degrees"] = float(np.rad2deg(value))
     return result
 
@@ -40,7 +41,7 @@ def parameters_vector(parameters, variable_names=None):
 def default_variable_order(parameters):
     if BOTTOM_LENGTHS[0] in parameters:
         if parameter_key(ABSOLUTE_SECTORS[0]) in parameters:
-            return GeneralBoundaryConfig.variable_names
+            return general_boundary_names(parameters.get("panel_rows", 4), parameters.get("panel_columns", 4))
         left = LEFT_LENGTHS if LEFT_LENGTHS[0] in parameters else ("a",)
         if parameter_key(BOTTOM_OFFSETS[0]) in parameters:
             return (*left, *BOTTOM_LENGTHS, "alpha", *BOTTOM_OFFSETS, *LEFT_OFFSETS)
@@ -61,15 +62,18 @@ def model_arguments(parameters):
 
 def build_model(x, config):
     if isinstance(config, GeneralBoundaryConfig):
-        return GeneralBoundaryRFFQM.from_vector(x, config.boundary_signs, interior_signs=config.interior_signs)
+        return GeneralBoundaryRFFQM.from_vector(x, config.boundary_signs, interior_signs=config.interior_signs,
+                                               panel_rows=config.panel_rows, panel_columns=config.panel_columns)
     return MiuraDemo(**model_arguments(dict(zip(config.variable_names, x, strict=True))),
                      panel_rows=config.panel_rows, panel_columns=config.panel_columns)
 
 
 def model_from_parameters(parameters, **layout):
     if parameter_key(ABSOLUTE_SECTORS[0]) in parameters:
-        x = parameters_vector(parameters, GeneralBoundaryConfig.variable_names)
-        return GeneralBoundaryRFFQM.from_vector(x, parameters["boundary_signs"])
+        rows = layout.get("panel_rows", parameters.get("panel_rows", 4))
+        columns = layout.get("panel_columns", parameters.get("panel_columns", 4))
+        x = parameters_vector(parameters, general_boundary_names(rows, columns))
+        return GeneralBoundaryRFFQM.from_vector(x, parameters["boundary_signs"], panel_rows=rows, panel_columns=columns)
     left = LEFT_LENGTHS if any(k in parameters for k in LEFT_LENGTHS) else ("a",)
     bottom = BOTTOM_LENGTHS if any(k in parameters for k in BOTTOM_LENGTHS) else ("b",)
     required = (*left, *bottom, "alpha")
@@ -133,6 +137,8 @@ def evaluate_design(x, config=None, *, model=None):
     direct = isinstance(config, GeneralBoundaryConfig)
     if direct:
         result["parameters"]["boundary_signs"] = config.boundary_signs
+        if (config.panel_rows, config.panel_columns) != (4, 4):
+            result["parameters"].update(panel_rows=config.panel_rows, panel_columns=config.panel_columns)
     stage = "seed construction"
     try:
         model = build_model(x, config) if model is None else model

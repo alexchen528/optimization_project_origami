@@ -6,7 +6,7 @@ from itertools import combinations
 import mpmath as mp
 import numpy as np
 
-from .adapter import INPUT_CREASE, RFFQM
+from .adapter import RFFQM, boundary_vertices, input_crease
 from .geometry import GeometryError
 from .near_closure_creases import interior_creases
 
@@ -44,15 +44,16 @@ def mu(a, b, sign):
     return (mp.cos(a-b)-sign)/denominator
 
 
-def flat_march(x, boundary_signs):
+def flat_march(x, boundary_signs, rows=4, columns=4):
     """Recompute the compatibility equations and positions from binary inputs."""
     a, b, s = ({}, {}, {})
-    seed = [(i, 0) for i in range(5)] + [(0, j) for j in range(1, 5)]
+    seed = boundary_vertices(rows, columns)
+    lengths = rows+columns
     for k, ij in enumerate(seed):
-        a[ij], b[ij] = map(mp.mpf, x[8+2*k:10+2*k])
+        a[ij], b[ij] = map(mp.mpf, x[lengths+2*k:lengths+2*k+2])
         s[ij] = boundary_signs[k]
-    for i in range(1, 5):
-        for j in range(1, 5):
+    for i in range(1, rows+1):
+        for j in range(1, columns+1):
             sw, north, east = (i-1, j-1), (i, j-1), (i-1, j)
             total = a[sw] + mp.pi-b[north] + b[east]
             product = (mu(a[sw], mp.pi-b[sw], -s[sw])
@@ -68,14 +69,14 @@ def flat_march(x, boundary_signs):
     for side in ("left", "bottom"):
         angle = mp.pi/2 if side == "left" else mp.pi/2-a[0, 0]
         origin = (0, 0)
-        for k in range(4):
+        for k in range(rows if side == "left" else columns):
             index = (k+1, 0) if side == "left" else (0, k+1)
-            length = mp.mpf(x[k if side == "left" else k+4])
+            length = mp.mpf(x[k if side == "left" else k+rows])
             points[index] = points[origin] + length*mp.matrix([mp.cos(angle), mp.sin(angle), 0])
             angle += a[index]-b[index] if side == "left" else mp.pi-a[index]-b[index]
             origin = index
-    for i in range(1, 5):
-        for j in range(1, 5):
+    for i in range(1, rows+1):
+        for j in range(1, columns+1):
             sw, north, east = (i-1, j-1), (i, j-1), (i-1, j)
             an, ae = mp.pi-b[north], b[east]
             total = a[sw] + an + ae
@@ -87,21 +88,23 @@ def flat_march(x, boundary_signs):
             u, v, _ = unit(points[sw]-points[east])
             points[i, j] = points[east] + length*mp.matrix(
                 [mp.cos(ae)*u+mp.sin(ae)*v, -mp.sin(ae)*u+mp.cos(ae)*v, 0])
-    return list(points[i, j] for i in range(5) for j in range(5)), tuple(s[i, j] for i in range(1, 4) for j in range(1, 4))
+    return ([points[i, j] for i in range(rows+1) for j in range(columns+1)],
+            tuple(s[i, j] for i in range(1, rows) for j in range(1, columns)))
 
 
-def crease_multipliers(flat, creases, signs, epsilon):
+def crease_multipliers(flat, creases, signs, epsilon, rows=4, columns=4):
     """Propagate tangent-half-angle factors and check all alternate paths."""
     by_edge = {edge.vertices: i for i, edge in enumerate(creases)}
     graph = [[] for _ in creases]
-    for i in range(1, 4):
-        for j in range(1, 4):
-            k = 5*i+j
-            neighbors = [k+1, k+5, k-1, k-5]
+    stride = columns+1
+    for i in range(1, rows):
+        for j in range(1, columns):
+            k = stride*i+j
+            neighbors = [k+1, k+stride, k-1, k-stride]
             e, n, w, s = [by_edge[tuple(sorted((k, v)))] for v in neighbors]
             ray = [flat[v]-flat[k] for v in neighbors]
             a, b = [mp.atan2(norm(cross(u, v)), dot(u, v)) for u, v in zip(ray[:2], ray[1:3])]
-            sign = signs[(i-1)*3+j-1]
+            sign = signs[(i-1)*(columns-1)+j-1]
             trig = mp.cos if sign == -1 else mp.sin
             kappa = mp.sign(sign*mp.cos(b)-mp.cos(a))*abs(trig((a+b)/2)/trig((a-b)/2))
             for u, v, ratio in ((w, e, -sign), (e, n, kappa), (n, s, sign)):
@@ -109,7 +112,7 @@ def crease_multipliers(flat, creases, signs, epsilon):
                     raise GeometryError(f"Independent hinge factor is zero at ({i},{j})")
                 graph[u].append((v, ratio))
                 graph[v].append((u, 1/mp.mpf(ratio)))
-    start = by_edge[INPUT_CREASE]
+    start = by_edge[input_crease(columns)]
     k = {start: mp.mpf(1)}
     queue = deque([start])
     max_gap = 0
@@ -139,9 +142,11 @@ class PreciseMesh:
         self.digits = digits
         self.faces = model.faces.tolist()
         self.creases = interior_creases(model.faces)
+        self.input_crease = input_crease(model.panel_columns)
+        rows, columns = model.panel_rows, model.panel_columns
         with mp.workdps(digits):
             self.epsilon = mp.mpf(10)**(15-digits)
-            flat, signs = flat_march(x, model.boundary_signs)
+            flat, signs = flat_march(x, model.boundary_signs, rows, columns)
             if signs != model.interior_signs:
                 raise GeometryError("Independent march changed the interior mode")
             origin, x_vertex, _, y_vertex = [flat[i] for i in self.faces[-1]]
@@ -152,7 +157,7 @@ class PreciseMesh:
             self.flat = [frame*(v-origin) for v in flat]
             self.scale = max(norm(v-u) for u, v in combinations(self.flat, 2))
             self.factors, self.hinge_cycle_residual = crease_multipliers(
-                self.flat, self.creases, signs, self.epsilon)
+                self.flat, self.creases, signs, self.epsilon, rows, columns)
             edges = [[] for _ in self.faces]
             for i, c in enumerate(self.creases):
                 edges[c.right_face].append((c.left_face, i, 1))
@@ -206,7 +211,7 @@ class PreciseMesh:
                 a, b = map(folded.__getitem__, c.vertices)
                 right, left = normals[c.right_face], normals[c.left_face]
                 signed.append(mp.atan2(dot(unit(b-a), cross(right, left)), dot(right, left)))
-            input_id = next(i for i, c in enumerate(self.creases) if c.vertices == INPUT_CREASE)
+            input_id = next(i for i, c in enumerate(self.creases) if c.vertices == self.input_crease)
             g = gamma_value(gamma)
             expected = [-2*mp.atan(k*mp.tan(g/2)) if gamma != np.pi else -mp.sign(k)*mp.pi
                         for k in self.factors]

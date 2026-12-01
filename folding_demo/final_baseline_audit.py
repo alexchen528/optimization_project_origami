@@ -151,7 +151,8 @@ def audit_check(x, original, window, *, featured=False):
         except GeometryError as error:
             near = {"status": "inconclusive", "reason": str(error)}
     passed = bool(check["passed"] and near and "states_requested" in near
-                  and collision_screen_passed(near, expected_states=len(NEAR_GAMMAS)))
+                  and collision_screen_passed(near, original.panel_rows*original.panel_columns,
+                                              expected_states=len(NEAR_GAMMAS)))
     standard = (check["finalist_verification"] or {}).get("collision_screen")
     rejection = check["rejection_stage"] if not check["passed"] else (None if passed else "near_closure_collision_screen")
     return {"x": x, "passed": passed, "rejection_stage": rejection, "original_verification": check,
