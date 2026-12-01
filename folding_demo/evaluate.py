@@ -7,6 +7,7 @@ from .config import (ABSOLUTE_SECTORS, BOTTOM_LENGTHS, BOTTOM_OFFSETS, GeneralBo
                      LEFT_LENGTHS, LEFT_OFFSETS, RFFQM_ANGLE_LIMIT, UniformMiuraConfig,
                      angular_variable, general_boundary_names)
 from .projected_coverage import coverage_geometry, target_bounds
+from .rffqm_panel_separation import repair_margins
 from .geometry import (
     GeometryError, TOLERANCE, check_geometry, flat_polygon_areas, material_area,
     panel_corner_angles, panel_distances, projected_dimensions,
@@ -202,6 +203,10 @@ def evaluate_design(x, config=None, *, model=None):
                 raise GeometryError(f"Relative material-area disagreement: {area_error}")
         stage = "flat panel features"
         features = flat_features(model.flat_vertices, model.faces)
+        stage = "targeted panel separation"
+        samples = getattr(config, "separation_samples", ())
+        if samples:
+            separation_margins, separation_constraints = repair_margins(model, samples)
     except GeometryError as error:
         result["failure_reason"] = f"{stage}: {error}"
         return result
@@ -241,6 +246,9 @@ def evaluate_design(x, config=None, *, model=None):
         feature_margins, feature_normalized = feature_constraints(features, config)
         margins.update(feature_margins)
         constraints.update(feature_normalized)
+    if samples:
+        margins.update(separation_margins)
+        constraints.update(separation_constraints)
     if "s" in config.variable_names:
         delta, split = x[config.variable_names.index("delta")], x[config.variable_names.index("s")]
         for name, value in (("delta_plus_s", delta + split), ("delta_minus_s", delta - split)):

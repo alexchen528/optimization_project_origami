@@ -1,0 +1,1 @@
+conda run --no-capture-output -n origami python -m folding_demo.rffqm_alternate_followup --workers 8 --evaluations 3600 --repair-evaluations 2400 --output-dir outputs/rffqm_alternate_followup
