@@ -41,7 +41,11 @@ def box_dimensions(model, gammas, *, folded=None, details=False):
         if g != math.pi or folded is None:
             check_geometry(model.flat_vertices, v, model.faces)
         vertices.append(v)
-    vertices = np.asarray(vertices)
+    return box_from_vertices(np.asarray(vertices),gammas,model.faces,details=details)
+
+
+def box_from_vertices(vertices, gammas, faces, *, details=False):
+    """Measure prevalidated states expressed in the same anchor frame."""
     low, high = box_bounds(vertices)
     width, length, height = high-low
     box = {"lower":low.tolist(),"upper":high.tolist(),"width":float(width),
@@ -61,7 +65,7 @@ def box_dimensions(model, gammas, *, folded=None, details=False):
             ids = np.flatnonzero(np.any(ties,axis=0))
             extrema[f"{axis}_{name}"] = {"value":float(target),"gamma_radians":float(gammas[s]),
                 "gamma_degrees":float(np.rad2deg(gammas[s])),"vertex":v,
-                "panels":np.flatnonzero(np.any(model.faces==v,axis=1)).tolist(),
+                "panels":np.flatnonzero(np.any(faces==v,axis=1)).tolist(),
                 "tied_vertices":ids.tolist(),
                 "tied_state_count":len(states),
                 "tied_gamma_range_degrees":[float(np.rad2deg(gammas[i])) for i in (states[0],states[-1])]}
