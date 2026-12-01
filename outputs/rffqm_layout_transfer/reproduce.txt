@@ -1,0 +1,1 @@
+conda run --no-capture-output -n origami python -m folding_demo.rffqm_layout_transfer --workers 8 --evaluations 8000 --max-attempts 64 --output-dir outputs/rffqm_layout_transfer

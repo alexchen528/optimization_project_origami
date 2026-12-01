@@ -87,11 +87,13 @@ def plot(rows, report, path):
             y = [next(r.get("footprint_cm2",np.nan) for r in subset
                       if r["mode"]==mode and r["coverage_floor_percent"]==floor) for floor in (45.,50.)]
             passing=np.isfinite(y)
-            ax.plot(x,y,color=COLORS[mode],label="Historical mode" if mode=="A" else mode,
-                    linewidth=1.9,marker="o")
+            label = "Historical mode" if mode=="A" else mode
+            if any(passing):
+                ax.plot(x,y,color=COLORS[mode],label=label,linewidth=1.9,marker="o")
             if not all(passing):
-                ax.scatter(x[~passing],[.06]*sum(~passing),transform=ax.get_xaxis_transform(),
-                           marker="x",color=COLORS[mode],s=42,linewidths=1.6,zorder=4)
+                ax.scatter(x[~passing],[-.035]*sum(~passing),transform=ax.get_xaxis_transform(),
+                           marker="x",color=COLORS[mode],s=42,linewidths=1.6,zorder=4,
+                           clip_on=False,label=label if not any(passing) else None)
         if layout=="4x4":
             for mode in ("A","B2"):
                 records = report["replays"]
@@ -99,6 +101,7 @@ def plot(rows, report, path):
                         "--",linewidth=1,color=COLORS[mode],alpha=.45)
         ax.set(title=layout.replace("x"," × ")+" panels",xlabel="Required worst sampled coverage (%)",
                xticks=[45,50],xlim=(43,52))
+        ax.tick_params(axis="x",pad=18)
         ax.grid(axis="y",alpha=.24)
         ax.legend(frameon=False,ncols=2,loc="upper left",fontsize=8)
     axes[0].set_ylabel("Verified folded footprint (cm²)")
