@@ -3,7 +3,7 @@
 import numpy as np
 
 from .adapter import MiuraDemo
-from .config import (ANGLE_VARIABLES, BOTTOM_LENGTHS, LEFT_LENGTHS, RFFQM_ANGLE_LIMIT,
+from .config import (ANGLE_VARIABLES, BOTTOM_LENGTHS, BOTTOM_OFFSETS, LEFT_LENGTHS, LEFT_OFFSETS, RFFQM_ANGLE_LIMIT,
                      UniformMiuraConfig)
 from .projected_coverage import coverage_geometry, target_bounds
 from .geometry import (
@@ -13,7 +13,7 @@ from .geometry import (
 
 
 PARAMETER_NAMES = ("a", "b", "alpha", "delta", "delta2", "s", "t")
-NAMED_PARAMETERS = (*PARAMETER_NAMES, *LEFT_LENGTHS, *BOTTOM_LENGTHS)
+NAMED_PARAMETERS = (*PARAMETER_NAMES, *LEFT_LENGTHS, *BOTTOM_LENGTHS, *BOTTOM_OFFSETS, *LEFT_OFFSETS)
 
 
 def parameter_key(name):
@@ -40,6 +40,8 @@ def parameters_vector(parameters, variable_names=None):
 def default_variable_order(parameters):
     if BOTTOM_LENGTHS[0] in parameters:
         left = LEFT_LENGTHS if LEFT_LENGTHS[0] in parameters else ("a",)
+        if parameter_key(BOTTOM_OFFSETS[0]) in parameters:
+            return (*left, *BOTTOM_LENGTHS, "alpha", *BOTTOM_OFFSETS, *LEFT_OFFSETS)
         return (*left, *BOTTOM_LENGTHS, "alpha", "delta", "s")
     return PARAMETER_NAMES
 
@@ -48,6 +50,10 @@ def model_arguments(parameters):
     for name, fields in (("left_lengths", LEFT_LENGTHS), ("bottom_lengths", BOTTOM_LENGTHS)):
         if any(field in parameters for field in fields):
             parameters[name] = tuple(parameters.pop(field) for field in fields)
+    for name, fields in (("left_offsets", LEFT_OFFSETS), ("bottom_offsets", BOTTOM_OFFSETS)):
+        if any(field in parameters for field in fields):
+            values = [parameters.pop(field) for field in fields]
+            parameters[name] = np.asarray(values, dtype=np.float64).reshape(-1, 2)
     return parameters
 
 
@@ -168,7 +174,7 @@ def evaluate_design(x, config=None):
         if polygon_error > TOLERANCE:
             raise GeometryError(f"Relative polygon material-area disagreement: {polygon_error}")
         analytic_area, area_error = None, None
-        if not model.has_independent_lengths and not np.any(x[3:]):
+        if not (model.has_independent_lengths or model.has_sector_offsets or np.any(x[3:])):
             stage = "analytic uniform material-area cross-check"
             analytic_area = float(config.panel_rows * config.panel_columns * x[0] * x[1] * np.sin(x[2]))
             area_error = abs(area - analytic_area) / analytic_area

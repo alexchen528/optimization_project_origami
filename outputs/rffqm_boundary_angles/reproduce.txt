@@ -1,0 +1,1 @@
+conda run --no-capture-output -n origami python -m folding_demo.rffqm_boundary_angles --workers 6

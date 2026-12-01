@@ -170,7 +170,8 @@ def check_job(args):
     return rebuild_check(x, config)
 
 
-def select(family, original, guarded, search, transfers, executor, workers):
+def select(family, original, guarded, search, transfers, executor, workers, *,
+           recovery_window_cm2=RECOVERY_WINDOW_CM2, recovery_probes=8):
     pool, effort = search
     started = time.perf_counter()
     checks, transfer_rows = {}, []
@@ -212,15 +213,15 @@ def select(family, original, guarded, search, transfers, executor, workers):
         x = winner["x"]
         winner.update(verification=checks[x], guarded_evaluation=evaluate_design(x, guarded))
         chosen_start = winner["sobol_origins"][0]["start_id"] if winner["sobol_origins"] else None
-        window = RECOVERY_WINDOW_CM2 / CM**2
+        window = recovery_window_cm2 / CM**2
         repeat_pool = [p for p in pool.values() if p["x"] != x and abs(p["footprint"] - winner["footprint"]) <= window
                        and any(o["start_id"] != chosen_start for o in p["sobol_origins"])]
         # Keep already screened candidates in the record. Limit new repeatability
-        # probes to one leading point per distinct start and at most eight points.
+        # probes to one leading point per distinct start.
         new_repeat, used_starts = [], set()
         for p in sorted(repeat_pool, key=lambda k: abs(k["footprint"] - winner["footprint"])):
             start = next(o["start_id"] for o in p["sobol_origins"] if o["start_id"] != chosen_start)
-            if p["x"] not in checks and start not in used_starts and len(new_repeat) < 8:
+            if p["x"] not in checks and start not in used_starts and len(new_repeat) < recovery_probes:
                 new_repeat.append(p)
                 used_starts.add(start)
         repeated, repeat_checks = rank([p for p in repeat_pool if p["x"] in checks] + new_repeat, "repeat")

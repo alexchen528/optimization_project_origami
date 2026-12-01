@@ -68,7 +68,7 @@ def validate_demo(model):
         "states": records,
         "collision_status": "not screened; endpoint stacking allowed in zero-thickness model",
     }
-    if model.has_independent_lengths or any((model.delta, model.delta2, model.s, model.t)):
+    if model.has_independent_lengths or model.has_sector_offsets or any((model.delta, model.delta2, model.s, model.t)):
         report["upstream_interior_agreement"] = compare_upstream_interior(model)
     return report
 

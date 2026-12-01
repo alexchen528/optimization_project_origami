@@ -6,9 +6,11 @@ from typing import ClassVar
 
 from .geometry import TOLERANCE, validate_panel_layout
 
-ANGLE_VARIABLES = ("alpha", "delta", "delta2", "s")
 LEFT_LENGTHS = tuple(f"left_{i}" for i in range(4))
 BOTTOM_LENGTHS = tuple(f"bottom_{i}" for i in range(4))
+BOTTOM_OFFSETS = tuple(f"bottom_offset_{i}_{sector}" for i in range(1, 4) for sector in ("alpha", "beta"))
+LEFT_OFFSETS = tuple(f"left_offset_{i}_{sector}" for i in range(1, 4) for sector in ("alpha", "beta"))
+ANGLE_VARIABLES = ("alpha", "delta", "delta2", "s", *BOTTOM_OFFSETS, *LEFT_OFFSETS)
 
 
 @dataclass(frozen=True)
@@ -210,3 +212,30 @@ class IndependentBoundaryMiuraConfig(IndependentBottomMiuraConfig):
     design_family: ClassVar[str] = "independent_boundary_miura"
     initial: tuple = (1.,) * 8 + IndependentBottomMiuraConfig.initial[5:]
     bounds: tuple = ((0.5, 2.0),) * 8 + SplitAngleMiuraConfig.bounds[2:]
+
+
+@dataclass(frozen=True)
+class BottomSectorMiuraConfig(IndependentBoundaryMiuraConfig):
+    variable_names: ClassVar[tuple] = (*LEFT_LENGTHS, *BOTTOM_LENGTHS, "alpha", *BOTTOM_OFFSETS)
+    design_family: ClassVar[str] = "bottom_sector_miura"
+    initial: tuple = IndependentBoundaryMiuraConfig.initial[:9] + (0.,) * 6
+    bounds: tuple = IndependentBoundaryMiuraConfig.bounds[:9] + (RFFQM_ANGLE_BOUNDS,) * 6
+
+    def to_dict(self):
+        report = super().to_dict()
+        del report["maximum_total_offset_radians"]
+        return {**report, "boundary_adjustment": "bottom (0,c) maps to angles_bottom[:,c-1], c=1,2,3",
+                "maximum_sector_offset_radians": RFFQM_ANGLE_LIMIT}
+
+
+@dataclass(frozen=True)
+class BoundarySectorMiuraConfig(BottomSectorMiuraConfig):
+    variable_names: ClassVar[tuple] = (*BottomSectorMiuraConfig.variable_names, *LEFT_OFFSETS)
+    design_family: ClassVar[str] = "boundary_sector_miura"
+    initial: tuple = BottomSectorMiuraConfig.initial + (0.,) * 6
+    bounds: tuple = BottomSectorMiuraConfig.bounds + (RFFQM_ANGLE_BOUNDS,) * 6
+
+    def to_dict(self):
+        report = super().to_dict()
+        report["boundary_adjustment"] += "; left (r,0) maps to angles_left[:,r], r=1,2,3"
+        return report

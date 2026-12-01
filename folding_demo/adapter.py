@@ -53,7 +53,7 @@ class _StableMiuraRFFQM(RFFQM):
 
 
 def miura_boundaries(a, b, alpha, delta, delta2, s, t, panel_rows, panel_columns, *,
-                     left_lengths=None, bottom_lengths=None):
+                     left_lengths=None, bottom_lengths=None, bottom_offsets=None, left_offsets=None):
     """Construct fresh lengths and angles in the pinned engine's boundary order."""
     lengths_left = np.full(panel_rows, a, dtype=np.float64)
     lengths_bottom = np.full(panel_columns, b, dtype=np.float64)
@@ -67,17 +67,32 @@ def miura_boundaries(a, b, alpha, delta, delta2, s, t, panel_rows, panel_columns
         if lengths.shape != (count,) or not np.all(np.isfinite(lengths)) or np.any(lengths <= 0):
             raise GeometryError("Require one finite positive length per boundary segment")
     angles_left, angles_bottom = create_miura_angles(lengths_left, lengths_bottom, alpha)
-    if s == 0:
+    if bottom_offsets is not None:
+        if any((delta, delta2, s)):
+            raise GeometryError("Choose legacy or direct bottom angle adjustments")
+        # angles_bottom omits the shared (0, 0) corner.
+        angles_bottom[:, :panel_columns - 1] += sector_offsets(bottom_offsets, panel_columns - 1)
+    elif s == 0:
         angles_bottom[:, 1] += delta
     else:
         angles_bottom[:, 1] += (delta + s, delta - s)
     if delta2 != 0:
         angles_bottom[:, 2] += delta2
+    if left_offsets is not None:
+        # angles_left includes the shared corner at index 0.
+        angles_left[:, 1:panel_rows] += sector_offsets(left_offsets, panel_rows - 1)
     return lengths_left, lengths_bottom, angles_left, angles_bottom
 
 
+def sector_offsets(offsets, count):
+    values = np.asarray(offsets, dtype=np.float64)
+    if values.shape != (count, 2) or not np.all(np.isfinite(values)):
+        raise GeometryError("Require one finite pair of sector offsets per non-corner boundary vertex")
+    return values.T
+
+
 class MiuraDemo:
-    """Rectangular Miura mesh with optional bottom angle and length controls.
+    """Rectangular Miura mesh with optional boundary angle and length controls.
 
     delta=0 reproduces the original uniform geometry and demo defaults.
     gamma is the upstream activation parameter (radians), not a common dihedral
@@ -85,7 +100,8 @@ class MiuraDemo:
     """
 
     def __init__(self, a=1.0, b=1.0, alpha=np.pi / 3, delta=0.0, delta2=0.0, *,
-                 s=0.0, t=0.0, panel_rows=4, panel_columns=4, left_lengths=None, bottom_lengths=None):
+                 s=0.0, t=0.0, panel_rows=4, panel_columns=4, left_lengths=None, bottom_lengths=None,
+                 bottom_offsets=None, left_offsets=None):
         validate_panel_layout(panel_rows, panel_columns)
         self.panel_rows, self.panel_columns = panel_rows, panel_columns
         vertex_rows, vertex_columns = panel_rows + 1, panel_columns + 1
@@ -100,16 +116,20 @@ class MiuraDemo:
             raise GeometryError("Choose redistribution or direct bottom lengths")
         self.a, self.b, self.alpha, self.delta, self.delta2, self.s, self.t = parameters
         self.has_independent_lengths = left_lengths is not None or bottom_lengths is not None
+        self.has_sector_offsets = bottom_offsets is not None or left_offsets is not None
         try:
             with np.errstate(invalid="raise", divide="raise", over="raise"):
                 lengths_left, lengths_bottom, angles_left, angles_bottom = miura_boundaries(
                     a, b, alpha, delta, delta2, s, t, panel_rows, panel_columns,
-                    left_lengths=left_lengths, bottom_lengths=bottom_lengths
+                    left_lengths=left_lengths, bottom_lengths=bottom_lengths,
+                    bottom_offsets=bottom_offsets, left_offsets=left_offsets
                 )
                 self.left_lengths = tuple(map(float, lengths_left))
                 self.bottom_lengths = tuple(map(float, lengths_bottom))
                 if np.any((angles_bottom <= 0) | (angles_bottom >= np.pi)):
                     raise GeometryError("Bottom sector angles must lie strictly between 0 and pi")
+                if np.any((angles_left <= 0) | (angles_left >= np.pi)):
+                    raise GeometryError("Left sector angles must lie strictly between 0 and pi")
                 marching = MarchingAlgorithm(angles_left, angles_bottom)
                 if not np.all(marching.sigmas[1:-1, 1:-1] == -1):
                     raise GeometryError("Marching changed the prescribed Miura branch")
