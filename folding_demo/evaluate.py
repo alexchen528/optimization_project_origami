@@ -2,9 +2,9 @@
 
 import numpy as np
 
-from .adapter import MiuraDemo
-from .config import (ANGLE_VARIABLES, BOTTOM_LENGTHS, BOTTOM_OFFSETS, LEFT_LENGTHS, LEFT_OFFSETS, RFFQM_ANGLE_LIMIT,
-                     UniformMiuraConfig)
+from .adapter import GeneralBoundaryRFFQM, MiuraDemo
+from .config import (ABSOLUTE_SECTORS, ANGLE_VARIABLES, BOTTOM_LENGTHS, BOTTOM_OFFSETS, GeneralBoundaryConfig,
+                     LEFT_LENGTHS, LEFT_OFFSETS, RFFQM_ANGLE_LIMIT, UniformMiuraConfig)
 from .projected_coverage import coverage_geometry, target_bounds
 from .geometry import (
     GeometryError, TOLERANCE, check_geometry, flat_polygon_areas, material_area,
@@ -39,6 +39,8 @@ def parameters_vector(parameters, variable_names=None):
 
 def default_variable_order(parameters):
     if BOTTOM_LENGTHS[0] in parameters:
+        if parameter_key(ABSOLUTE_SECTORS[0]) in parameters:
+            return GeneralBoundaryConfig.variable_names
         left = LEFT_LENGTHS if LEFT_LENGTHS[0] in parameters else ("a",)
         if parameter_key(BOTTOM_OFFSETS[0]) in parameters:
             return (*left, *BOTTOM_LENGTHS, "alpha", *BOTTOM_OFFSETS, *LEFT_OFFSETS)
@@ -58,11 +60,16 @@ def model_arguments(parameters):
 
 
 def build_model(x, config):
+    if isinstance(config, GeneralBoundaryConfig):
+        return GeneralBoundaryRFFQM.from_vector(x, config.boundary_signs, interior_signs=config.interior_signs)
     return MiuraDemo(**model_arguments(dict(zip(config.variable_names, x, strict=True))),
                      panel_rows=config.panel_rows, panel_columns=config.panel_columns)
 
 
 def model_from_parameters(parameters, **layout):
+    if parameter_key(ABSOLUTE_SECTORS[0]) in parameters:
+        x = parameters_vector(parameters, GeneralBoundaryConfig.variable_names)
+        return GeneralBoundaryRFFQM.from_vector(x, parameters["boundary_signs"])
     left = LEFT_LENGTHS if any(k in parameters for k in LEFT_LENGTHS) else ("a",)
     bottom = BOTTOM_LENGTHS if any(k in parameters for k in BOTTOM_LENGTHS) else ("b",)
     required = (*left, *bottom, "alpha")
@@ -123,12 +130,19 @@ def evaluate_design(x, config=None):
     result = {"parameters": parameters_dict(x, config.variable_names), "geometry_valid": False,
               "numerically_feasible": False, "failure_reason": None,
               "measurements": None, "max_normalized_violation": None}
+    direct = isinstance(config, GeneralBoundaryConfig)
+    if direct:
+        result["parameters"]["boundary_signs"] = config.boundary_signs
     stage = "seed construction"
     try:
         model = build_model(x, config)
         states = {"flat": model.flat_vertices}
         stage = "deployed gamma=pi/2 state"
         states["deployed"] = model.fold(config.deployed_gamma)
+        if direct:
+            rotation_signs = model.crease_signature(states["deployed"])
+            if config.rotation_signs is not None and rotation_signs != config.rotation_signs:
+                raise GeometryError("Measured crease senses changed from the prescribed mode")
         stage = "exact gamma=pi endpoint"
         states["folded"] = model.fold(config.folded_gamma)
         stage = "independent rigidity and planarity"
@@ -265,4 +279,7 @@ def evaluate_design(x, config=None):
         result["measurements"]["stowage_samples"] = stowage_samples
     if target is not None:
         result["measurements"]["coverage_target_bounds"] = target.tolist()
+    if direct:
+        result["measurements"]["interior_signs"] = model.interior_signs
+        result["measurements"]["rotation_signs"] = rotation_signs
     return result

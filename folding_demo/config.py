@@ -5,12 +5,15 @@ import math
 from typing import ClassVar
 
 from .geometry import TOLERANCE, validate_panel_layout
+from .adapter import BOUNDARY_ANGLE_GUARD, BOUNDARY_VERTICES
 
 LEFT_LENGTHS = tuple(f"left_{i}" for i in range(4))
 BOTTOM_LENGTHS = tuple(f"bottom_{i}" for i in range(4))
 BOTTOM_OFFSETS = tuple(f"bottom_offset_{i}_{sector}" for i in range(1, 4) for sector in ("alpha", "beta"))
 LEFT_OFFSETS = tuple(f"left_offset_{i}_{sector}" for i in range(1, 4) for sector in ("alpha", "beta"))
-ANGLE_VARIABLES = ("alpha", "delta", "delta2", "s", *BOTTOM_OFFSETS, *LEFT_OFFSETS)
+ABSOLUTE_SECTORS = tuple(f"sector_{r}_{c}_{part}" for r, c in BOUNDARY_VERTICES for part in ("alpha", "beta"))
+ANGLE_VARIABLES = ("alpha", "delta", "delta2", "s", *BOTTOM_OFFSETS, *LEFT_OFFSETS, *ABSOLUTE_SECTORS)
+HISTORICAL_SIGNS = (-1,) * 9
 
 
 @dataclass(frozen=True)
@@ -78,9 +81,9 @@ class UniformMiuraConfig:
                for lo, hi in self.bounds):
             raise ValueError("Bounds must be finite, strictly increasing pairs")
         bounds = dict(zip(self.variable_names, self.bounds))
-        if any(bounds[name][0] <= 0 for name in ("a", "b", *LEFT_LENGTHS, *BOTTOM_LENGTHS) if name in bounds) or not (
-            0 < bounds["alpha"][0] < bounds["alpha"][1] < math.pi / 2
-        ):
+        legacy_angle = bounds.get("alpha")
+        if (any(bounds[name][0] <= 0 for name in ("a", "b", *LEFT_LENGTHS, *BOTTOM_LENGTHS) if name in bounds)
+                or (legacy_angle is not None and not 0 < legacy_angle[0] < legacy_angle[1] < math.pi / 2)):
             raise ValueError("Keep positive lengths and sector angles below pi/2")
         if self.maxiter < 1 or any(not math.isfinite(x) or x <= 0 for x in (
             self.ftol, self.eps, self.feasibility_tolerance, self.min_width,
@@ -239,3 +242,27 @@ class BoundarySectorMiuraConfig(BottomSectorMiuraConfig):
         report = super().to_dict()
         report["boundary_adjustment"] += "; left (r,0) maps to angles_left[:,r], r=1,2,3"
         return report
+
+
+@dataclass(frozen=True)
+class GeneralBoundaryConfig(UniformMiuraConfig):
+    variable_names: ClassVar[tuple] = (*LEFT_LENGTHS, *BOTTOM_LENGTHS, *ABSOLUTE_SECTORS)
+    design_family: ClassVar[str] = "general_rffqm_boundary"
+    initial: tuple = (1.,) * 8 + (math.pi / 3,) * 10 + (2*math.pi/3, 2*math.pi/3, math.pi/3, math.pi/3) * 2
+    bounds: tuple = ((0.5, 2.),) * 8 + ((BOUNDARY_ANGLE_GUARD, math.pi - BOUNDARY_ANGLE_GUARD),) * 18
+    enforce_panel_limits: bool = True
+    boundary_signs: tuple[int, ...] = HISTORICAL_SIGNS
+    interior_signs: tuple[int, ...] | None = None
+    rotation_signs: tuple[int, ...] | None = None
+
+    def __post_init__(self):
+        super().__post_init__()
+        if (self.panel_rows, self.panel_columns) != (4, 4):
+            raise ValueError("General boundary study requires a 4×4 mesh")
+        for options, count in ((self.boundary_signs, 9), (self.interior_signs, 9), (self.rotation_signs, 24)):
+            if options is not None and (len(options) != count or any(sign not in (-1, 1) for sign in options)):
+                raise ValueError("Mode signatures must contain the prescribed number of ±1 signs")
+
+    def to_dict(self):
+        return {**super().to_dict(), "sigma_branch": self.interior_signs, "boundary_vertices": BOUNDARY_VERTICES,
+                "boundary_angle_guard_radians": BOUNDARY_ANGLE_GUARD}

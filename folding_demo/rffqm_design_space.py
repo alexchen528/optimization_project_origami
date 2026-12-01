@@ -95,10 +95,10 @@ def search_family(family):
     return pool, search_effort(pool, runs, distinct)
 
 
-def search_starts(guarded, starts):
+def search_starts(guarded, starts, *, evaluation_budget=None):
     pool, runs, distinct = {}, [], set()
     for start_id, x0 in starts:
-        result = optimize_design(replace(guarded, initial=x0))
+        result = optimize_design(replace(guarded, initial=x0), evaluation_budget=evaluation_budget)
         feasible = []
         for p in result["evaluation_trace"]:
             if p["parameters"] is None:

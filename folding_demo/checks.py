@@ -4,7 +4,7 @@ import json
 
 import numpy as np
 
-from .adapter import MiuraDemo, RFFQM
+from .adapter import GeneralBoundaryRFFQM, MiuraDemo, RFFQM
 from .geometry import GeometryError, TOLERANCE, check_geometry, panel_distances, projected_dimensions
 
 CHECK_ANGLES = np.unique(np.r_[np.linspace(0, np.pi, 17), 1e-6, np.pi - 1e-6])
@@ -70,6 +70,8 @@ def validate_demo(model):
     }
     if model.has_independent_lengths or model.has_sector_offsets or any((model.delta, model.delta2, model.s, model.t)):
         report["upstream_interior_agreement"] = compare_upstream_interior(model)
+    if isinstance(model, GeneralBoundaryRFFQM):
+        report["signed_motion"] = model.check_signed_motion()
     return report
 
 
