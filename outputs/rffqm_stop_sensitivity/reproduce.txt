@@ -1,0 +1,1 @@
+conda run --no-capture-output -n origami python -m folding_demo.rffqm_stop_sensitivity --workers 4 --output-dir outputs/rffqm_stop_sensitivity

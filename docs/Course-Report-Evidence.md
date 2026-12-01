@@ -1,0 +1,54 @@
+# Course report evidence index
+
+## Common conventions
+
+Footprint is the area of the axis-aligned enclosing XY rectangle in the last-panel frame. The endpoint studies measure it at exactly 180°. A stowage study takes each face of one fixed rectangle or box over the whole sampled stop interval. Deployed spans measure at least 40 × 30 cm in the same frame. In coverage studies, a fixed 40 × 30 cm target is registered at the 90° state and coverage is the clipped projected-panel union divided by the target area. All studies use the rigid, zero-thickness model and retain the project’s panel checks, including 5–20 cm edges and 30°–80° acute-equivalent corners. The collision screens apply to their sampled states.
+
+## 4×4 uniform baseline and one-angle adjustment
+
+**Claim.** At the tight material cap and 85°–95° activation window, one adjustable angle reduced the verified endpoint footprint by **15.13704877%**. The uniform result was **115.39648853 cm²** and the adjusted result was **97.92886578 cm²**. Their sheets used **1048.37383029 cm²** and **1046.31205805 cm²** respectively.
+
+**Benchmark.** The cap was **1048.379401448461 cm²**. The requirement was deployed spans, with no coverage floor. The window case permitted a ±15° adjustment and the winner used +11.23135476°. Nominal 90° results with the ±5° adjustment were 109.77845949 versus 104.83746431 cm² at the tight cap and 109.77850721 versus 103.56969510 cm² at 1600 cm².
+
+**Verification.** The main pair passed the 401 deployment states, the 19 geometry states, and 361 standard plus 522 near-closure collision states. The audit retained normalized numerical tolerance on panel margins. Each main family used 66 starts. Historical rechecks and inconclusive flags for rejected candidates remain in the audit evidence.
+
+**Source commit.** `ae1bc8821480da68a80178f126e681bc8fd56a1c`. [Audit report](Final-Baseline-Audit.md) · [Full-precision rows, `window_tight`](../outputs/final_baseline_audit/summary.csv) · [Verification](../outputs/final_baseline_audit/verification.json) · [Command](../outputs/final_baseline_audit/reproduce.txt)
+
+## 4×4 deployment coverage reversal
+
+**Claim.** Under matched effort, historical mode A led alternate mode B2 at 45% coverage, and B2 led at 50%.
+
+| Coverage floor | Mode A endpoint footprint (cm²) | Mode B2 endpoint footprint (cm²) |
+|---|---:|---:|
+| 45% | 91.14728410 | 91.96293414 |
+| 50% | 97.70088597 | 91.96293414 |
+
+**Benchmark.** Both floors used the shared 40 × 30 cm deployed spans and target, the 85°–95° input window, and a sheet cap of **1048.379401448461 cm²**. The signed modes had 8,000 geometry evaluations each per floor. B2's verified 50% design covered 53.08952223% and served at both floors.
+
+**Verification.** The matched rerun screened finalists on 401 deployment states, 19 geometry states, and 361 plus 522 collision states, with independent precision escalation. Independent A starts found smaller 45% packages, and an independent B2 start found the smaller 50% package. The B2 design was carried into the 45% comparison. The experiment measures the reversal at those tested floors.
+
+**Source commit.** `9cd3626942ba4f8e981a234bafdb4ffdd71acb5a`. [Matched transfer audit](RFFQM-Layout-Transfer.md) · [4×4 rows](../outputs/rffqm_layout_transfer/summary.csv) · [Full-precision verification](../outputs/rffqm_layout_transfer/verification.json.gz) · [Command](../outputs/rffqm_layout_transfer/reproduce.txt)
+
+## Matched 4×6 comparison at 50% coverage
+
+**Claim.** Alternate mode T2 reduced the verified endpoint footprint by **8.12388033%**. Mode A used **75.71746154 cm²** and T2 used **69.56626557 cm²**. Their worst sampled coverages were 50.04258206% and 53.10017839% respectively.
+
+**Benchmark.** Both designs met 50% coverage of the shared target, the 40 × 30 cm minimum spans over 85°–95°, and the **1048.379401448461 cm²** cap. The final confirmation used 3,600 geometry evaluations per mode, following the feasibility and targeted-repair searches.
+
+**Verification.** The comparison used the same 401 deployment, 19 geometry, 361 standard collision, and 522 near-closure collision states with independent precision escalation. An independent Sobol start found the compact repaired T2 design and the matched warm start verified it again. The result concerns the available searched designs.
+
+**Source commit.** `fbbc0da56a9a2edcee43780d4dce31bb13ba2346`. [Alternate-mode report](RFFQM-Alternate-Feasibility.md) · [Per-mode values](../outputs/rffqm_alternate_followup/per_mode.csv) · [Per-stage budgets](../outputs/rffqm_alternate_followup/per_stage.csv) · [Verification](../outputs/rffqm_alternate_followup/verification.json.gz) · [Command](../outputs/rffqm_alternate_followup/reproduce.txt)
+
+## Original-input and perimeter-control stowage
+
+**Original-input claim.** With a common 177°–180° engine window and 0.01° spacing, the saved A and T2 endpoint winners required fixed XY areas of **81.59642989** and **141.13279637 cm²** and heights of **6.53330372** and **10.48523115 cm**. After 7,200 matched evaluations per mode, A verified at **95.22406748 cm²** and **3.98066592 cm** high. T2 stayed unresolved under the 4 cm cap. Its 4,800-evaluation height fallback verified **141.13225237 cm²** and **10.48392910 cm** high.
+
+**Perimeter-control claim.** At a 0°–3° unsigned local stopping allowance, the leading A box uses hinges 4–11 or 25–32 and measures **75.82822491 cm²**, **1.18736432 cm** high. The leading T2 box uses 21–22 or 26–27 and measures **69.56575216 cm²**, **0.29169224 cm** high. Its area saving is **8.25876217%**. The leading boxes come from the saved A and the T2 height fallback patterns.
+
+**Benchmark and verification.** Both retained the 4×6 matched deployment benchmark of 50% coverage, 40 × 30 cm minimum deployed spans over 85°–95°, the **1048.379401448461 cm²** material cap, and the 4 cm fixed-box height limit. The stop convention changes. The perimeter sweep maps local residual to the engine activation using signed half-angle factors, measured panel normals, and exact closure. Both comparisons use the 401, 19, 361, and 522 base grids and additional sampled stowage collision states. The local study further screened the passing prefixes of the 4 cm brackets for the leaders. Perimeter endpoints are geometric candidates for mounting.
+
+**Original-input source commit.** `fa54baee437c216fec37cd896f30a0fa9362dcfc`. [Fixed stowage study](RFFQM-Stowage-Study.md) · [Comparison](../outputs/rffqm_stowage_study/comparison.csv) · [Verification](../outputs/rffqm_stowage_study/verification.json.gz) · [Command](../outputs/rffqm_stowage_study/reproduce.txt)
+
+**Perimeter-control source commit.** `e3f78d2835baee9ab729873586f189e46d907cb9`. [Local stop study](RFFQM-Local-Stop-Control.md) · [Comparison](../outputs/rffqm_stop_control/comparison.csv) · [Verification](../outputs/rffqm_stop_control/verification.json.gz) · [Command](../outputs/rffqm_stop_control/reproduce.txt)
+
+**Sensitivity follow-up.** The final audit reuses those four designs and adds an illustrative engine shortfall ε to each mapped 3° allowance. [Final stopping-tolerance audit](RFFQM-Final-Stop-Audit.md) · [Results](../outputs/rffqm_stop_sensitivity/results.csv) · [Verification](../outputs/rffqm_stop_sensitivity/verification.json.gz) · [Command](../outputs/rffqm_stop_sensitivity/reproduce.txt)

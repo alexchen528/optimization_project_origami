@@ -1,12 +1,14 @@
-# Miura folded-footprint optimization
+# RFFQM origami package optimization
 
-This project compares uniform Miura with adjustable boundary-angle designs
-for rigid, zero-thickness origami packages. It minimizes the enclosing XY
-rectangle at exactly 180° in the fixed last-panel frame. The studies also
-check deployed spans, projected coverage, material area, and stowed height.
-The 4×4 audit verified a **15.14% footprint saving** with one adjustable
-angle at the tight material cap over 85°–95° activation. Collision results
-apply to the sampled folding states.
+The project starts with uniform Miura and a one-angle adjustment, then
+compares general-boundary RFFQM designs and signed folding modes on 4×4 and
+4×6 meshes. It measures the endpoint footprint in the fixed last-panel
+frame, with limits on deployed spans, coverage and sheet area. The 4×4
+baseline audit verified a **15.14% footprint saving** from one adjustable
+angle. Later studies compare modes at matched search effort and measure
+fixed stowage boxes across engine-input and local hinge stopping intervals.
+Collision findings apply to sampled, ideal zero-thickness folding states.
+[Course report evidence index](docs/Course-Report-Evidence.md)
 
 ## Start here
 
@@ -38,6 +40,7 @@ environment can be checked against the pins before running the studies.
 | [4×6 alternate-mode feasibility and repair](docs/RFFQM-Alternate-Feasibility.md) | [Per-mode results](outputs/rffqm_alternate_followup/per_mode.csv) · [Per-stage effort](outputs/rffqm_alternate_followup/per_stage.csv) · [Verification and rejection evidence](outputs/rffqm_alternate_followup/verification.json.gz) |
 | [4×6 fixed stowage boxes for A and T2](docs/RFFQM-Stowage-Study.md) | [Comparison](outputs/rffqm_stowage_study/comparison.csv) · [Stowage dimensions](outputs/rffqm_stowage_study/stowage_dimensions.png) · [Verification](outputs/rffqm_stowage_study/verification.json.gz) |
 | [4×6 local hinge stopping control](docs/RFFQM-Local-Stop-Control.md) | [Comparison](outputs/rffqm_stop_control/comparison.csv) · [Height plot](outputs/rffqm_stop_control/height_vs_local_tolerance.png) · [Verification](outputs/rffqm_stop_control/verification.json.gz) |
+| [Final stopping-tolerance audit](docs/RFFQM-Final-Stop-Audit.md) | [Sensitivity results](outputs/rffqm_stop_sensitivity/results.csv) · [Height and footprint plot](outputs/rffqm_stop_sensitivity/box_vs_extra_shortfall.png) · [Verification](outputs/rffqm_stop_sensitivity/verification.json.gz) |
 | [Minimum material for 38% coverage](docs/Material-Threshold-Study.md) | [Designs](outputs/material_threshold_study/designs.csv) · [Verification](outputs/material_threshold_study/report.json) · [Mechanism figure](outputs/material_threshold_study/mechanism.png) |
 | [4×6 enclosure redesign](docs/Enclosure-Redesign-Study.md) | [Before and after](outputs/enclosure_redesign_study/summary.csv) · [Verification](outputs/enclosure_redesign_study/verification.json) · [Height curves](outputs/enclosure_redesign_study/height_vs_activation.png) |
 | [Crease control under a 3° allowance](docs/Crease-Control-Study.md) | [Comparisons](outputs/crease_control_study/summary.csv) · [Verification](outputs/crease_control_study/report.json) · [Height curves](outputs/crease_control_study/height_vs_local_shortfall.png) |
@@ -65,6 +68,7 @@ conda run --no-capture-output -n origami python -m folding_demo.rffqm_layout_tra
 conda run --no-capture-output -n origami python -m folding_demo.rffqm_alternate_followup --workers 8 --evaluations 3600 --repair-evaluations 2400 --output-dir "$run_dir/rffqm_alternate_followup"
 conda run --no-capture-output -n origami python -m folding_demo.rffqm_stowage_study --workers 8 --evaluations 7200 --fallback-evaluations 4800 --output-dir "$run_dir/rffqm_stowage_study"
 conda run --no-capture-output -n origami python -m folding_demo.rffqm_stop_control --workers 4 --output-dir "$run_dir/rffqm_stop_control"
+conda run --no-capture-output -n origami python -m folding_demo.rffqm_stop_sensitivity --workers 4 --output-dir "$run_dir/rffqm_stop_sensitivity"
 conda run --no-capture-output -n origami python -m folding_demo.material_threshold_study --workers 5 --output-dir "$run_dir/material"
 conda run --no-capture-output -n origami python -m folding_demo.enclosure_redesign_study --output-dir "$run_dir/enclosure"
 conda run --no-capture-output -n origami python -m folding_demo.crease_control_study --output-dir "$run_dir/crease_control"
@@ -78,6 +82,7 @@ conda run --no-capture-output -n origami python -m folding_demo.crease_control_s
 | Formulation and SLSQP | [config.py](folding_demo/config.py), [evaluate.py](folding_demo/evaluate.py), [optimize.py](folding_demo/optimize.py), [optimize_nonuniform.py](folding_demo/optimize_nonuniform.py) |
 | Deployment, coverage, and collision checks | [deployment.py](folding_demo/deployment.py), [projected_coverage.py](folding_demo/projected_coverage.py), [screen_collisions.py](folding_demo/screen_collisions.py), [collisions.py](folding_demo/collisions.py) |
 | Search and folding diagnostics | [layout_search.py](folding_demo/layout_search.py), [coverage_epigraph.py](folding_demo/coverage_epigraph.py), [near_closure_creases.py](folding_demo/near_closure_creases.py) |
+| RFFQM precision and fixed stowage | [rffqm_precision.py](folding_demo/rffqm_precision.py), [rffqm_refined_verification.py](folding_demo/rffqm_refined_verification.py), [rffqm_stowage_box.py](folding_demo/rffqm_stowage_box.py) |
 | Experiments and regression tests | [folding_demo/](folding_demo/), [tests/](tests/), [contributor conventions](AGENTS.md) |
 
 Each study document describes its parameters, input artifacts, and full
