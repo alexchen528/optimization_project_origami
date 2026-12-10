@@ -176,12 +176,12 @@ def render_frame(designs, scales, gamma, phase):
     return image.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
 
 
-def render_groups(designs, scale, frames):
+def render_groups(designs, scale, frames, *, render=render_frame):
     for (gamma, phase), same in groupby(frames):
-        yield render_frame(designs, scale, gamma, phase), len(list(same))
+        yield render(designs, scale, gamma, phase), len(list(same))
 
 
-def save_mp4(ffmpeg, path, designs, scales, frames):
+def save_mp4(ffmpeg, path, designs, scales, frames, *, render=render_frame):
     args = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo",
             "-pix_fmt", "rgb24", "-s", f"{WIDTH}x{HEIGHT}", "-r", str(FPS), "-i", "-",
             "-an", "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p",
@@ -189,7 +189,7 @@ def save_mp4(ffmpeg, path, designs, scales, frames):
     process = subprocess.Popen(args, stdin=subprocess.PIPE)
     try:
         with process.stdin as stream:
-            for frame, count in render_groups(designs, scales, frames):
+            for frame, count in render_groups(designs, scales, frames, render=render):
                 pixels = frame.tobytes()
                 for _ in range(count):
                     stream.write(pixels)
@@ -199,11 +199,11 @@ def save_mp4(ffmpeg, path, designs, scales, frames):
         raise subprocess.CalledProcessError(status, args)
 
 
-def save_gif(path, designs, scales, frames):
+def save_gif(path, designs, scales, frames, *, render=render_frame):
     images, durations = [], []
     time_ms = 0
     frame_index = 0
-    for frame, count in render_groups(designs, scales, frames):
+    for frame, count in render_groups(designs, scales, frames, render=render):
         images.append(frame.quantize(colors=128))
         frame_index += count
         # GIF delays have 10 ms resolution. Round elapsed time cumulatively.

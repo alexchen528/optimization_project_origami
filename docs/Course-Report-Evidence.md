@@ -1,5 +1,47 @@
 # Course report evidence index
 
+## Consolidated authoritative replay
+
+The [final synthesis](Final-Synthesis.md) answers the central question across
+geometry freedom, deployment coverage, and stopping tolerance. The
+[registry](../folding_demo/studies/consolidation/design_registry.json) pins eleven
+distinct designs, their archive selectors/revisions/hashes, requirements, search
+provenance, and reused roles. The original study archives below remain historical
+evidence; the current consolidated measurements are in the
+[results table](../outputs/consolidated_replay/results.csv),
+[coverage benchmarks](../outputs/consolidated_replay/coverage_benchmarks.csv),
+[stopping benchmarks](../outputs/consolidated_replay/stopping.csv), and
+[verification report](../outputs/consolidated_replay/verification_report.md).
+The [raw differences](../outputs/consolidated_replay/discrepancies.csv) compare
+identical protocols; [reconciliation](../outputs/consolidated_replay/reconciliation.csv)
+records changed designs, sampling, benchmarks, and effort accounting.
+
+The expanded bottom-angle milestone is **86.060878665 cm²**, a
+**25.42157932%** saving against the audited uniform. The later general-boundary
+best verified design found is **85.565846962 cm²**, a **25.85056265%** saving.
+These are distinct saved designs under compatible requirements and different
+search effort. [Geometry figure](../outputs/consolidated_replay/figure_1_geometry.png)
+
+The original saved T2 height **10.485231148 cm** on the 0.01° engine grid becomes
+**10.747609101 cm** after extrema refinement. The T2 fallback similarly becomes
+**10.747579836 cm**. Both remain outside the 4 cm input-window cap. The later
+local-control and sensitivity conclusions use the refined convention.
+[Stopping figure](../outputs/consolidated_replay/figure_3_stopping.png)
+
+Rebuild into a fresh directory in the documented environment:
+
+```sh
+conda run --no-capture-output -n origami python -m folding_demo.studies.consolidation.replay --workers 4 --output-dir "$(mktemp -d)/replay"
+```
+
+Every CSV and figure is generated from the serialized replay, which records the
+actual sample states, original/guarded configurations, margins, precision and
+collision outcomes, implementation hashes, and runtime. No optimization or
+historical verification-cache reuse is involved.
+The [final validation record](Consolidation-Validation.json) records 213 passing
+tests, successful required checks, zero unresolved discrepancies, and byte-identical
+historical archives and pre-existing user files.
+
 ## Common conventions
 
 Footprint is the area of the axis-aligned enclosing XY rectangle in the last-panel frame. The endpoint studies measure it at exactly 180°. A stowage study takes each face of one fixed rectangle or box over the whole sampled stop interval. The headline comparisons below require deployed spans of at least 40 × 30 cm in the same frame. Where a coverage floor applies, a fixed 40 × 30 cm target is registered at the 90° state and coverage is the clipped projected-panel union divided by the target area. The panel checks include 5–20 cm edges and 30°–80° acute-equivalent corners.

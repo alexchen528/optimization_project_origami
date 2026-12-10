@@ -1,6 +1,7 @@
 # RFFQM origami package optimization
 
-How small can a rigid origami sheet fold while still meeting deployment requirements?
+How do design freedom, deployment requirements, and stopping tolerance affect the
+smallest verified folded package within the tested RFFQM families?
 We optimized 4×4 and 4×6 meshes under limits on sheet area, panel geometry, and
 deployed spans or coverage. We measured the enclosing footprint at full closure
 and the fixed box needed when the fold can stop short.
@@ -17,9 +18,30 @@ and the fixed box needed when the fold can stop short.
    **8.26% less box area** than A and both fit under 4 cm. Under the common
    177°–180° engine-input window, T2 remained unresolved under that height cap.
 
+The shared 4×4 span/material benchmark also reproduces the expanded-angle
+milestone at **86.060878665 cm² (25.42157932% below uniform)** and the later best
+verified general-boundary design found at **85.565846962 cm² (25.85056265%)**.
+These came from different searches. The refined original-input T2 height is
+**10.747609101 cm**; the original 0.01° grid measured 10.485231148 cm.
+
 These results describe sampled rigid, zero-thickness motion.
 The [course report evidence index](docs/Course-Report-Evidence.md) gives the exact
 benchmarks, full-precision designs, verification scope, and reproduction commands.
+
+## Replay the consolidated evidence
+
+Start with the [final synthesis](docs/Final-Synthesis.md),
+[replayed table](outputs/consolidated_replay/results.csv), and
+[verification report](outputs/consolidated_replay/verification_report.md).
+The [small registry](folding_demo/studies/consolidation/design_registry.json)
+resolves eleven distinct designs to full-precision archives, retaining reused roles.
+The replay rebuilds and measures every design, repeats the verification grids,
+and generates all three figures. It performs no optimization and reuses no
+historical verification caches. Use a new output directory:
+
+```sh
+conda run --no-capture-output -n origami python -m folding_demo.studies.consolidation.replay --workers 4 --output-dir "$(mktemp -d)/replay"
+```
 
 ## Run the tests or see the animation
 

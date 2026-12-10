@@ -1,0 +1,28 @@
+{
+  "commit": "1e81086c060845395c797433b5d19f39b5bab590",
+  "status_porcelain": " M folding_demo/visualization/material_threshold_animation.py\n?? folding_demo/visualization/three_design_presentation.py\n?? outputs/final_baseline_audit/miura_folding_comparison.mp4\n?? outputs/miura_three_states.png\n?? outputs/three_design_presentation/\n",
+  "preexisting_changes": [
+    "folding_demo/visualization/material_threshold_animation.py",
+    "folding_demo/visualization/three_design_presentation.py",
+    "outputs/final_baseline_audit/miura_folding_comparison.mp4",
+    "outputs/miura_three_states.png",
+    "outputs/three_design_presentation/"
+  ],
+  "preexisting_file_sha256": {
+    "folding_demo/visualization/material_threshold_animation.py": "64c9f20f0c069b153cd04ba8ba61871b81ebc5c0c7a4ac8e7c58b8067154201f",
+    "folding_demo/visualization/three_design_presentation.py": "ed4074a36c90f57655564f0f29d76ca07a9507b2ad7ad91b329485b4128fbc63",
+    "outputs/final_baseline_audit/miura_folding_comparison.mp4": "aef122190254dee7dfe13e132e12556a7c577ef48751d33d5927f8630af0fa43",
+    "outputs/miura_three_states.png": "175848d3ebb2cc8ed06d830306d86784f38a47e741f9ae4358b3a2ca76dfc38f",
+    "outputs/three_design_presentation/uniform_miura_folded_180deg.png": "4fcd064326b6cb9091308436cb51855f938950400bfb88b5b1359837b6c28ad4",
+    "outputs/three_design_presentation/one_angle_miura_flat_0deg.png": "98543820c4bce484b37ab5756d049af914664e50a67b61090b4fa65f69773817",
+    "outputs/three_design_presentation/one_angle_miura_folded_180deg.png": "861f3b8221336258d5a5d1a61d45cb15ba802f41d52cf6dcb98dfcf3680724ca",
+    "outputs/three_design_presentation/three_design_comparison.png": "10d4285498a9e2e2b7855502f02d21b323210b69689ee25d736818b44ee0b64f",
+    "outputs/three_design_presentation/one_angle_miura_deployed_90deg.png": "785db846e11ab765970b9844a905f12ca80817109df0b97cf9c33a162a072a31",
+    "outputs/three_design_presentation/boundary_design_g_deployed_90deg.png": "76d823c6e61e692da0a04c942faccd3aa4b581892d347e885d40f6111eed5bee",
+    "outputs/three_design_presentation/uniform_miura_flat_0deg.png": "b406254546b55e4b96f136b34f871996e21b356cc555cd1a9c3c09f2062aa49f",
+    "outputs/three_design_presentation/three_design_folding.mp4": "4a4d92b07a196718ccf6943a43d0a10102510b7531f983c7e958d571ade81544",
+    "outputs/three_design_presentation/uniform_miura_deployed_90deg.png": "ffa02b3957a443d75cec7280c8a7d048f38d151a9018eb36d39f81a99327c87a",
+    "outputs/three_design_presentation/boundary_design_g_folded_180deg.png": "d820178c80ba106574de3a5a74166880efe86b458982c2ade5e26514cc08055a",
+    "outputs/three_design_presentation/boundary_design_g_flat_0deg.png": "dc50df40bfe605a9e2dd123fa6ade73ee1079d3ea1a8e170d807c0ba9194ae18"
+  }
+}
