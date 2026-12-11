@@ -28,11 +28,26 @@ These results describe sampled rigid, zero-thickness motion.
 The [course report evidence index](docs/Course-Report-Evidence.md) gives the exact
 benchmarks, full-precision designs, verification scope, and reproduction commands.
 
+## Final numerical review
+
+The [final numerical review](docs/Final-Numerical-Review.md) explains why the
+one-angle adjustment helps: at the winner's frozen base triple, it restores
+deployment feasibility while the endpoint supports and footprint stay unchanged
+over the sampled range. It also records independently verified, strictly feasible
+repairs preserving the 15.14%, 25.42%, and 25.85% rounded savings. Historical
+parameters and tolerance-based results remain separate and unchanged.
+
+The fresh [eleven-design replay](outputs/final_numerical_review/consolidated_replay_v2/verification_report.md)
+reuses no historical verification caches and reports 181 comparisons with zero
+unexplained discrepancies. The updated suite passes 226 tests.
+[Mechanism figure](outputs/final_numerical_review/study_v2/one_angle_mechanism.pdf) ·
+[Full-precision ablation CSV](outputs/final_numerical_review/study_v2/delta_sweep.csv)
+
 ## Replay the consolidated evidence
 
 Start with the [final synthesis](docs/Final-Synthesis.md),
-[replayed table](outputs/consolidated_replay/results.csv), and
-[verification report](outputs/consolidated_replay/verification_report.md).
+[replayed table](outputs/final_numerical_review/consolidated_replay_v2/results.csv), and
+[verification report](outputs/final_numerical_review/consolidated_replay_v2/verification_report.md).
 The [small registry](folding_demo/studies/consolidation/design_registry.json)
 resolves eleven distinct designs to full-precision archives, retaining reused roles.
 The replay rebuilds and measures every design, repeats the verification grids,

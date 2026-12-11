@@ -1,0 +1,79 @@
+........................................................................ [ 32%]
+........................................................................ [ 64%]
+................F....................................................... [ 96%]
+........                                                                 [100%]
+=================================== FAILURES ===================================
+___ test_repair_margin_has_the_expected_sign_for_saved_crossing_and_control ____
+
+transfer = ([{'label': '4x6_A_45_rank_1', 'design': {'x': [0.5396996579295574, 0.50603831566562, 0.5118194966156084, 0.5576173298...d3626942ba4f8e981a234bafdb4ffdd71acb5a', 'sha256': '6d4b9c8ce4cd443bd564ff317a2eb8a4e11d15aac003a11ec1d1d316412288cb'})
+
+    def test_repair_margin_has_the_expected_sign_for_saved_crossing_and_control(transfer):
+        controls, rejects, _, _ = transfer
+        samples = ((CONTROL_ANGLE,*CONTROL_PAIR),)
+        for record, expected, sign in ((controls[0],"disjoint",1),(rejects[0],"interior_crossing",-1)):
+>           check = pair_control(record)
+                    ^^^^^^^^^^^^^^^^^^^^
+
+tests/studies/rffqm_modes/test_rffqm_alternate_followup.py:24: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+folding_demo/studies/rffqm_modes/rffqm_alternate_inputs.py:80: in pair_control
+    independent = compare_pair(precise_models(p["x"],model), CONTROL_ANGLE,i,j,{})
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+folding_demo/rffqm_refined_verification.py:28: in precise_models
+    return [PreciseMesh(x, model, digits, variable_names=names) for digits in PRECISIONS]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <folding_demo.rffqm_precision.PreciseMesh object at 0x339d319a0>
+x = [0.5533810130464543, 0.5579542056142334, 0.5833652494743554, 0.5194258050591921, 0.747551173634302, 0.749311307950861, ...]
+model = <folding_demo.adapter.GeneralBoundaryRFFQM object at 0x338cae690>
+digits = 55, variable_names = None
+
+    def __init__(self, x, model, digits, *, variable_names=None):
+        self.digits = digits
+        self.faces = model.faces.tolist()
+        self.creases = interior_creases(model.faces)
+        self.input_crease = input_crease(model.panel_columns)
+        rows, columns = model.panel_rows, model.panel_columns
+        with mp.workdps(digits):
+            self.epsilon = mp.mpf(10)**(15-digits)
+            if hasattr(model, "boundary_signs"):
+                seed = list(map(mp.mpf, x))
+                self.boundary_signs = model.boundary_signs
+                expected_signs = model.interior_signs
+                self.seed_record = {"representation": "absolute boundary inputs", "input_vector": list(map(float, x))}
+            else:
+                seed = miura_seed(x, variable_names, rows, columns)
+                double_seed = np.r_[model.left_lengths, model.bottom_lengths, model.boundary_sectors.ravel()]
+                seed_gap = float(np.max(abs(np.array(list(map(float, seed))) - double_seed)))
+                seed_roundoff = 8*np.finfo(float).eps*max(1., float(np.max(abs(double_seed))))
+                if seed_gap > seed_roundoff:
+                    raise GeometryError("Independent Miura boundary inputs differ from the original design")
+                self.boundary_signs = tuple(int(model._engine.sigmas[i,j]) for i,j in boundary_vertices(rows,columns))
+                expected_signs = tuple(map(int, model._engine.sigmas[1:rows,1:columns].ravel()))
+                self.seed_record = {"representation": "independent Miura parameter arithmetic",
+                                    "variable_names": list(variable_names), "input_vector": list(map(float, x)),
+                                    "max_seed_difference_from_float64": seed_gap,
+                                    "boundary_roundoff_check_limit": seed_roundoff}
+            self.seed_record["absolute_seed_decimal"] = [mp.nstr(value, digits) for value in seed]
+            flat, signs = flat_march(seed, self.boundary_signs, rows, columns)
+            self.interior_signs = signs
+            if signs != expected_signs:
+                raise GeometryError("Independent march changed the interior mode")
+            origin, x_vertex, _, y_vertex = [flat[i] for i in self.faces[-1]]
+            x_axis = unit(x_vertex-origin)
+            z_axis = unit(cross(x_axis, y_vertex-origin))
+            y_axis = cross(z_axis, x_axis)
+            frame = mp.matrix([list(axis) for axis in (x_axis, y_axis, z_axis)])
+            self.flat = [frame*(v-origin) for v in flat]
+            self.scale = max(norm(v-u) for u, v in combinations(self.flat, 2))
+            self.flat_agreement_scaled = float(np.max(abs(float_vertices(self.flat)-model.flat_vertices)))/float(self.scale)
+            if self.flat_agreement_scaled > TOLERANCE:
+>               raise GeometryError("Independent input reconstruction changed the flat geometry")
+E               folding_demo.geometry.GeometryError: Independent input reconstruction changed the flat geometry
+
+folding_demo/rffqm_precision.py:216: GeometryError
+=========================== short test summary info ============================
+FAILED tests/studies/rffqm_modes/test_rffqm_alternate_followup.py::test_repair_margin_has_the_expected_sign_for_saved_crossing_and_control
+1 failed, 223 passed in 84.42s (0:01:24)
+ERROR conda.cli.main_run:execute(124): `conda run python -m pytest -q` failed. (See above for error)

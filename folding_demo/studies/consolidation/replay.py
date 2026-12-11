@@ -81,14 +81,15 @@ def replay_base(entry):
     d = resolve(entry)
     x, cfg = d['x'], d['original']
     if entry['representation'] in ('baseline_case', 'angles_case'):
-        verification = audit_check(x, cfg, 5.)
-        evaluation = verification['original_verification']['original_evaluation']
-        dense = check_deployment_window(x, replace(cfg, coverage_target=(4.,3.)), 5.)
+        verification = verify_refined(x, cfg)
+        evaluation, dense = verification['evaluation'], verification['dense_deployment']
     else:
         verification = verify_refined(x, cfg)
         evaluation, dense = verification['evaluation'], verification['dense_deployment']
     if not verification['passed']:
-        raise RuntimeError(f'{entry["id"]} failed replay: {verification["rejection_stage"]}')
+        return dict(entry=entry,x=x,original_config=asdict(cfg),solve_config=asdict(d['guarded']),
+                    verification=verification,evaluation=evaluation,dense_deployment=dense,
+                    failure=f'{entry["id"]} failed replay: {verification["rejection_stage"]}')
     model = build_model(x, cfg)
     # Evaluator verifies exact-pi coplanarity. No epsilon endpoint substitution.
     row = metrics(entry, cfg, evaluation, dense, model)
@@ -261,9 +262,14 @@ def run(output, workers):
                                 geometry_tolerance=TOLERANCE,precision_digits=PRECISIONS,
                                 input_original_gammas_radians=DENSE))
     with ProcessPoolExecutor(workers) as executor:
-        report['designs'] = {r['entry']['id']:r for r in executor.map(replay_base,registry['designs'])}
-        # A checkpoint preserves completed work if a later verification fails.
-        save_json(output/'base_replay.json.gz',report)
+        report['designs'] = {}
+        for result in executor.map(replay_base,registry['designs']):
+            report['designs'][result['entry']['id']] = result
+            # Preserve every completed verification, including failed witnesses.
+            save_json(output/'base_replay.json.gz',report)
+        failures=[d['failure'] for d in report['designs'].values() if d.get('failure')]
+        if failures:
+            raise RuntimeError('; '.join(failures)+'; raw evidence is in base_replay.json.gz')
         report['stopping'] = replay_stopping(registry,report['designs'],executor)
     report['elapsed_seconds'] = time.perf_counter()-started
     report['comparisons'] = [r for d in report['designs'].values() for r in d['comparisons']]+report['stopping']['comparisons']

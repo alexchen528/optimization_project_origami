@@ -8,7 +8,7 @@ import numpy as np
 
 from .collisions import COLLISION_TYPES
 from .geometry import GeometryError
-from .rffqm_precision import cross, dot, norm, unit
+from .rffqm_precision import PRECISIONS, cross, dot, norm, unit
 from .screen_collisions import RECHECK_OFFSET
 
 
@@ -137,6 +137,14 @@ def compare_pair(meshes, gamma, i, j, cache):
 
 def adjudicate(meshes, screen, cache):
     """Clear a flag only when both precisions agree at it and all nearby samples."""
+    protected = [e for e in screen["flagged_events"] if e["classification"] != "inconclusive"]
+    if screen.get("has_confirmed_collision") or screen.get("has_unexpected_contact") or protected:
+        collision = screen.get("has_confirmed_collision") or any(e["classification"] in COLLISION_TYPES for e in protected)
+        return {"passed": False, "status": "collision_detected" if collision else "unexpected_contact_detected",
+                "complete": False, "events": [], "reason": "A confirmed crossing or unexpected contact cannot be cleared"}
+    if tuple(m.digits for m in meshes) != PRECISIONS:
+        return {"passed": False, "status": "inconclusive", "complete": False, "events": [],
+                "reason": "Both prescribed independent precision levels are required"}
     events = []
     for event in screen["flagged_events"]:
         i, j = event["panel_ids"]

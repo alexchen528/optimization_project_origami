@@ -1,6 +1,21 @@
 # Course report evidence index
 
-## Consolidated authoritative replay
+## Final numerical review (December 11)
+
+Start with the [final numerical review](Final-Numerical-Review.md) for the new
+fixed-triple one-angle mechanism, strict physical-feasibility repairs, precision
+support for uniform/one-angle/G, retained raw collision flags and regression
+controls. It identifies the full-precision inputs and current experiment paths.
+The full suite now passes 226 tests. Historical archives remain unchanged.
+
+- [Ablation CSV](../outputs/final_numerical_review/study_v2/delta_sweep.csv),
+  [vector mechanism plot](../outputs/final_numerical_review/study_v2/one_angle_mechanism.pdf),
+  [analysis](../outputs/final_numerical_review/study_v2/analysis.json).
+- [Strict witness comparison](../outputs/final_numerical_review/study_v2/strict_comparison.csv)
+  and [full review/verification](../outputs/final_numerical_review/study_v2/review.json.gz).
+- [Scalar constraint brackets](../outputs/final_numerical_review/limits/limits.json).
+
+## Fresh consolidated replay
 
 The [final synthesis](Final-Synthesis.md) answers the central question across
 geometry freedom, deployment coverage, and stopping tolerance. The
@@ -8,25 +23,25 @@ geometry freedom, deployment coverage, and stopping tolerance. The
 distinct designs, their archive selectors/revisions/hashes, requirements, search
 provenance, and reused roles. The original study archives below remain historical
 evidence; the current consolidated measurements are in the
-[results table](../outputs/consolidated_replay/results.csv),
-[coverage benchmarks](../outputs/consolidated_replay/coverage_benchmarks.csv),
-[stopping benchmarks](../outputs/consolidated_replay/stopping.csv), and
-[verification report](../outputs/consolidated_replay/verification_report.md).
-The [raw differences](../outputs/consolidated_replay/discrepancies.csv) compare
-identical protocols; [reconciliation](../outputs/consolidated_replay/reconciliation.csv)
+[results table](../outputs/final_numerical_review/consolidated_replay_v2/results.csv),
+[coverage benchmarks](../outputs/final_numerical_review/consolidated_replay_v2/coverage_benchmarks.csv),
+[stopping benchmarks](../outputs/final_numerical_review/consolidated_replay_v2/stopping.csv), and
+[verification report](../outputs/final_numerical_review/consolidated_replay_v2/verification_report.md).
+The [raw differences](../outputs/final_numerical_review/consolidated_replay_v2/discrepancies.csv) compare
+identical protocols; [reconciliation](../outputs/final_numerical_review/consolidated_replay_v2/reconciliation.csv)
 records changed designs, sampling, benchmarks, and effort accounting.
 
 The expanded bottom-angle milestone is **86.060878665 cm²**, a
 **25.42157932%** saving against the audited uniform. The later general-boundary
 best verified design found is **85.565846962 cm²**, a **25.85056265%** saving.
 These are distinct saved designs under compatible requirements and different
-search effort. [Geometry figure](../outputs/consolidated_replay/figure_1_geometry.png)
+search effort. [Geometry figure](../outputs/final_numerical_review/consolidated_replay_v2/figure_1_geometry.png)
 
 The original saved T2 height **10.485231148 cm** on the 0.01° engine grid becomes
 **10.747609101 cm** after extrema refinement. The T2 fallback similarly becomes
 **10.747579836 cm**. Both remain outside the 4 cm input-window cap. The later
 local-control and sensitivity conclusions use the refined convention.
-[Stopping figure](../outputs/consolidated_replay/figure_3_stopping.png)
+[Stopping figure](../outputs/final_numerical_review/consolidated_replay_v2/figure_3_stopping.png)
 
 Rebuild into a fresh directory in the documented environment:
 
@@ -38,7 +53,7 @@ Every CSV and figure is generated from the serialized replay, which records the
 actual sample states, original/guarded configurations, margins, precision and
 collision outcomes, implementation hashes, and runtime. No optimization or
 historical verification-cache reuse is involved.
-The [final validation record](Consolidation-Validation.json) records 213 passing
+The historical [validation record](Consolidation-Validation.json) records 213 passing
 tests, successful required checks, zero unresolved discrepancies, and byte-identical
 historical archives and pre-existing user files.
 
@@ -53,7 +68,10 @@ Interior crossings and positive-area coplanar overlaps before closure reject
 a finalist. Coplanar stacking is allowed at exactly 180°. Unexpected point
 and edge contacts are recorded separately. The screen rechecks ambiguous
 pairs across tolerances and at nearby activations. For the RFFQM comparisons,
-independent higher-precision checks must affirmatively clear flagged contacts.
+independent 55/85-digit checks must affirmatively clear ambiguous contacts,
+including the earlier uniform, one-angle and G families. Confirmed crossings
+and unexpected contacts remain rejections; both precisions and nearby probes
+must agree. The original float64 classifications are preserved.
 Unresolved flags remain in the evidence. These checks describe sampled rigid,
 zero-thickness motion. [Collision protocol](Sampled-Collision-Screen.md) ·
 [Precision rechecks](RFFQM-Boundary-Followup.md#replaying-the-saved-evidence)

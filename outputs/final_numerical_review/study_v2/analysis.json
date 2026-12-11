@@ -1,0 +1,134 @@
+{
+  "sweep_points": 115,
+  "delta_max_degrees": 11.231354756087569,
+  "area_min_cm2": 97.92886578416577,
+  "area_max_cm2": 97.92886578416726,
+  "area_peak_to_peak_cm2": 1.4921397450962104e-12,
+  "x_peak_to_peak_cm": 8.171241461241152e-14,
+  "y_peak_to_peak_cm": 7.283063041541027e-14,
+  "max_x_formula_error_cm": 5.684341886080802e-14,
+  "max_y_formula_error_cm": 9.237055564881302e-14,
+  "uniform_counterfactual": {
+    "name": "fixed_winner",
+    "a": 0.5282590181954889,
+    "b": 1.2235891310806324,
+    "alpha_radians": 1.2002402816414433,
+    "delta_radians": 0.0,
+    "delta_degrees": 0.0,
+    "folded_area_cm2": 97.92886578416592,
+    "folded_x_cm": 19.88790897039336,
+    "folded_y_cm": 4.924040326710576,
+    "sheet_cm2": 964.00035596252,
+    "min_deployed_x_cm": 44.43258831378686,
+    "min_deployed_y_cm": 23.70828412189569,
+    "min_coverage_percent": 36.959625092950304,
+    "min_edge_cm": 5.282590181954863,
+    "max_edge_cm": 12.23589131080633,
+    "min_acute_corner_degrees": 68.76870253964785,
+    "max_acute_corner_degrees": 68.76870253964802,
+    "x_margin_cm": 4.4325883137868605,
+    "y_margin_cm": -6.291715878104309,
+    "material_margin_cm2": 84.37904548594108,
+    "edge_lower_margin_cm": 0.28259018195486263,
+    "edge_upper_margin_cm": 7.7641086891936695,
+    "corner_lower_margin_degrees": 38.76870253964785,
+    "corner_upper_margin_degrees": 11.231297460351982,
+    "geometry_valid": true,
+    "raw_physical_margins_nonnegative": false,
+    "collision_verified": false,
+    "predicted_x_cm": 19.88790897039335,
+    "predicted_y_cm": 4.924040326710547
+  },
+  "archived_one_angle": {
+    "name": "fixed_winner",
+    "a": 0.5282590181954889,
+    "b": 1.2235891310806324,
+    "alpha_radians": 1.2002402816414433,
+    "delta_radians": 0.19602411995325272,
+    "delta_degrees": 11.231354756087569,
+    "folded_area_cm2": 97.92886578416645,
+    "folded_x_cm": 19.88790897039336,
+    "folded_y_cm": 4.924040326710602,
+    "sheet_cm2": 1046.3120580548714,
+    "min_deployed_x_cm": 42.28099216309449,
+    "min_deployed_y_cm": 30.000132143258014,
+    "min_coverage_percent": 40.063903889219944,
+    "min_edge_cm": 5.000000704108607,
+    "max_edge_cm": 16.41496462413048,
+    "min_acute_corner_degrees": 68.7687025396479,
+    "max_acute_corner_degrees": 80.00005729573556,
+    "x_margin_cm": 2.2809921630944885,
+    "y_margin_cm": 0.00013214325801591542,
+    "material_margin_cm2": 2.06734339358956,
+    "edge_lower_margin_cm": 7.041086069747848e-07,
+    "edge_upper_margin_cm": 3.5850353758695186,
+    "corner_lower_margin_degrees": 38.768702539647904,
+    "corner_upper_margin_degrees": -5.729573555868228e-05,
+    "geometry_valid": true,
+    "raw_physical_margins_nonnegative": false,
+    "collision_verified": true,
+    "predicted_x_cm": 19.88790897039335,
+    "predicted_y_cm": 4.924040326710547
+  },
+  "common_extreme_support": {
+    "x_min": [
+      21,
+      23
+    ],
+    "x_max": [
+      0,
+      2,
+      4
+    ],
+    "y_min": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "y_max": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      10,
+      11,
+      12,
+      13,
+      14,
+      20,
+      21,
+      22,
+      23,
+      24
+    ]
+  },
+  "nearby_cases": {
+    "a_plus_0.005": {
+      "area_peak_to_peak_cm2": 8.384404281969182e-13,
+      "x_formula_error_cm": 5.684341886080802e-14,
+      "y_formula_error_cm": 8.08242361927114e-14
+    },
+    "alpha_minus_0.25deg": {
+      "area_peak_to_peak_cm2": 3.410605131648481e-13,
+      "x_formula_error_cm": 4.263256414560601e-14,
+      "y_formula_error_cm": 7.904787935331115e-14
+    },
+    "b_plus_0.005": {
+      "area_peak_to_peak_cm2": 4.831690603168681e-13,
+      "x_formula_error_cm": 2.1316282072803006e-14,
+      "y_formula_error_cm": 6.394884621840902e-14
+    }
+  },
+  "precise_area_peak_to_peak_cm2": {
+    "55": "6.003280110558642564573470580516023751245071117423449224e-53",
+    "85": "3.912143767995701977785603651838483616142368481738313348661669872598725420477059223687e-83"
+  }
+}

@@ -1,0 +1,52 @@
+       Final Project And Proposal 
+       Deadline: September 28, 2026 
+        
+       As part of this course, you will work on an optimization project worth 40% of your grade.  That 
+       project will be due at the end of the course.  The proposal (due soon!) is worth 5% of that. 
+        
+       The purpose of the proposal is to force you to take time to think about a final project and get 
+       feedback from the course staff.  We can help guide you on interesting projects and feasibility, 
+       but ultimately, what you do is up to you!  Hopefully, this is fun and educational.  For those 
+       interested in continuing to do research in this or an adjacent area, course projects can often be 
+       used as a way to explore a new idea that can (eventually) turn into a publication. 
+        
+       Here are some parameters of the course project: 
+        
+         1.  It must be related to optimization.  Topics covered in this course are a good place to start 
+          to get ideas!  See the syllabus for a list of topics covered in the course.  If you’re unsure 
+          if your project idea is compliant, feel free to ask! 
+         2.  It must involve (nontrivial) computation in some way. 
+         3.  It must satisfy one of three conditions, or a combination of them: 
+            a.  You can attempt to prove something about an optimization method or algorithm. 
+            b.  You can develop a new optimization algorithm and benchmark it. 
+            c.  You can apply an existing optimization algorithm to a novel problem. 
+          In any of these cases, your analysis/algorithm/application must be new — do a literature 
+          search to make sure you are not duplicating something that already exists!  Unless you 
+          are in the undergraduate version of this course it cannot be a pure reproduction of an 
+          existing paper. 
+         4.  On that note, if you are in the undergraduate version of this course, you may read a 
+          collection of papers and write a survey on them as a final project, if you prefer. 
+        
+       The final project should be accompanied by a written report of reasonable length, including an 
+       introduction of the problem you are trying to solve, a related work section, a description of your 
+       methodology, and results with adequate analysis.  A report will probably be 4-8 pages in 
+       “conference proceedings” style font/spacing (around 10pt font, 0.5” margins) with adequate 
+       supporting figures, but we cannot prescribe a one-size fits all length.  This report will be worth 
+       30% of your grade. 
+        
+       For the final 5% of your grade, you should be prepared to give a ~1 minute “lightning” 
+       presentation on your project.  You will need to briefly explain your project topic/problem, why it is 
+       important or interesting, and an overview of your results.   We will do presentations on the last 
+       day of class.  We will provide more details closer to the final presentations date.  It will not be 
+       hard to get the full 5% - we will not be harsh critics - but your presentation must be compact and 
+       complete.  More than anything, this is an exercise in preparation! 
+        
+       Projects may be done individually or in pairs.  If projects are done in pairs, we will expect a 
+       deeper investigation, and the report should then also have a paragraph detailing each team 
+       member’s contribution. 
+        
+       The project proposal should be 1 page long describing a) what problem you want to solve, b) a 
+       short description of how you are planning on tackling the problem, c) what you think will be the 
+       most challenging aspects, d) how you might mitigate risks of those challenges (say, with 
+       “backup strats”), and e) what you expect the outcome (with scope) of a successful project will 
+       be. 

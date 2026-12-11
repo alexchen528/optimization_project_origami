@@ -1,4 +1,4 @@
-"""Conservative precision escalation for the general-boundary follow-up."""
+"""Conservative independent precision escalation for RFFQM and Miura families."""
 
 from dataclasses import replace
 
@@ -23,11 +23,12 @@ UPSTREAM_ANGLES = (.15, .7, np.pi/2, 2.8)
 SIGNED_ANGLES = tuple(map(np.deg2rad, (45., 90., 135.)))
 
 
-def precise_models(x, model):
-    return [PreciseMesh(x, model, digits) for digits in PRECISIONS]
+def precise_models(x, model, config=None):
+    names = None if config is None else config.variable_names
+    return [PreciseMesh(x, model, digits, variable_names=names) for digits in PRECISIONS]
 
 
-def inspect_path(model, meshes, cache, prescribed_signs):
+def inspect_path(model, meshes, cache, prescribed_signs, *, require_original_agreement=False):
     """Go beyond coordinate agreement by checking the independent physical motion."""
     flat_scale = panel_distances(model.flat_vertices, model.faces)[:, 4:].max()
     original = RFFQM(model._engine.initial_dots.copy(), sigmas=model._engine.sigmas.copy())
@@ -84,8 +85,14 @@ def inspect_path(model, meshes, cache, prescribed_signs):
     arcs = [r for r in records if "precise_arccos_vs_stable_scaled" in r]
     isolated = all(r["precise_arccos_vs_stable_scaled"] is not None
                    and r["precise_arccos_vs_stable_scaled"] <= TOLERANCE for r in arcs)
-    return {"passed": agreement and all(s["passed"] for s in checks) and mode == prescribed_signs and isolated,
+    same_motion = max(r["stable_vs_independent_scaled"] for r in records) <= TOLERANCE
+    return {"passed": agreement and (same_motion or not require_original_agreement)
+                      and all(s["passed"] for s in checks) and mode == prescribed_signs and isolated,
             "precision_agreement": agreement, "isolated_arccos_arithmetic": isolated,
+            "original_motion_agreement": same_motion,
+            "original_motion_agreement_required": require_original_agreement,
+            "boundary_reconstructions": [dict(digits=m.digits, flat_agreement_scaled=m.flat_agreement_scaled,
+                                                **m.seed_record) for m in meshes],
             "original_arccos_limit_exceeded": any(r["upstream_vs_stable_scaled"] is None
                                                  or r["upstream_vs_stable_scaled"] > TOLERANCE for r in arcs),
             "mode_matches": mode == prescribed_signs, "independent_mode": list(map(int, mode)),
@@ -99,10 +106,12 @@ class PreciseScreenModel:
         self.mesh, self.cache = mesh, cache
         self.faces = double.faces
         self.panel_columns = double.panel_columns
+        self.panel_rows = double.panel_rows
         self.flat_vertices = float_vertices(mesh.flat)
-        self.interior_signs = double.interior_signs
+        self.interior_signs = mesh.interior_signs
         self.has_independent_lengths = self.has_sector_offsets = True
-        self.crease_signature = double.crease_signature
+        self.crease_signature = lambda vertices: tuple(map(int, np.sign(
+            measure_rotations(vertices, self.faces, interior_creases(self.faces))[0])))
 
     def fold(self, gamma):
         key = self.mesh.digits, gamma
@@ -116,16 +125,19 @@ def check_screen(model, meshes, cache, grid, previous=None):
     raw = {k: v for k, v in raw.items() if k != "states"}
     passed = collision_screen_passed(raw, len(model.faces), expected_states=len(grid))
     precise = None
-    if raw["status"] == "inconclusive" and raw["flagged_events"] and not raw["has_unexpected_contact"]:
+    if (raw["status"] == "inconclusive" and raw["flagged_events"]
+            and not raw["has_unexpected_contact"] and not raw["has_confirmed_collision"]):
         precise = adjudicate(meshes, raw, cache)
-        passed = precise["passed"] and raw["states_pair_checks_complete"] == len(grid)
+        passed = (precise["passed"] and raw["states_requested"] == len(grid)
+                  and raw["states_pair_checks_complete"] == len(grid)
+                  and raw["total_pair_checks"] == len(grid)*len(model.faces)*(len(model.faces)-1)//2)
     return {"passed": passed, "status": precise["status"] if precise else raw["status"],
             "raw": raw, "independent": precise}
 
 
-def verify_refined(x, original, *, control=None):
+def verify_refined(x, original, *, control=None, force_precision=False):
     original = replace(original, coverage_target=(4., 3.))
-    legacy = audit_check(x, original, 5.)
+    legacy = audit_check(x, original, 5., featured=not hasattr(original, "boundary_signs"))
     stage = legacy["original_verification"]
     result = {"x": x, "legacy": legacy, "passed": legacy["passed"], "precision_path": None,
               "standard": None, "near": None, "rejection_stage": legacy["rejection_stage"]}
@@ -138,20 +150,27 @@ def verify_refined(x, original, *, control=None):
     result["stage_reached"] = "path" if standard is None else "standard"
     if legacy["near_closure"]:
         result["stage_reached"] = "near"
-    if legacy["passed"] and control is None:
+    if legacy["passed"] and control is None and not force_precision:
         return result
     # Definitive crossings or unexpected contacts remain rejections. A known
     # crossing is also independently checked as the negative control.
     definitive = standard and (standard["has_confirmed_collision"] or standard["has_unexpected_contact"])
     if definitive and control != "B7_crossing":
         return result
+    result["passed"] = False
     cache = {}
     try:
         model = build_model(x, original)
-        meshes = precise_models(x, model)
-        result["precision_path"] = inspect_path(model, meshes, cache, original.rotation_signs)
+        meshes = precise_models(x, model, original)
+        prescribed = getattr(original, "rotation_signs", None)
+        if prescribed is None:
+            prescribed = tuple(map(int, np.sign(measure_rotations(
+                model.fold(np.pi/2), model.faces, interior_creases(model.faces))[0])))
+        result["precision_path"] = inspect_path(model, meshes, cache, prescribed,
+                                                require_original_agreement=not hasattr(original, "boundary_signs"))
         if result["precision_path"]["original_arccos_limit_exceeded"]:
-            result["arccos_location_probe"] = model.upstream_roundoff_probe()
+            if hasattr(model, "upstream_roundoff_probe"):
+                result["arccos_location_probe"] = model.upstream_roundoff_probe()
     except GeometryError as error:
         return {**result, "precision_failure": str(error)}
     if control == "B7_crossing":
@@ -165,6 +184,7 @@ def verify_refined(x, original, *, control=None):
         result["control_witness"] = compare_pair(meshes, np.deg2rad(179.796), 9, 13, cache)
         if not result["precision_path"]["passed"] or result["control_witness"]["classification"] != "allowed_shared_edge":
             raise RuntimeError("Independent checker did not reproduce the passing control")
+        result["passed"] = legacy["passed"]
         return result
     if not result["precision_path"]["passed"]:
         return {**result, "rejection_stage": "independent_motion"}

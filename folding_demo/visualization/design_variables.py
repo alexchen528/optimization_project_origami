@@ -51,10 +51,11 @@ def text(ax, x, y, label, *, size=13, color=INK, **kwargs):
     return ax.text(x, y, label, fontsize=size, color=color, **kwargs)
 
 
-def canvas(title, subtitle):
-    fig = plt.figure(figsize=(14, 8.8), facecolor="white")
-    fig.text(0.045, 0.94, title, fontsize=23, weight="bold", color=INK)
-    fig.text(0.045, 0.902, subtitle, fontsize=12.5, color=MUTED)
+def canvas(title, subtitle, *, paper=False):
+    fig = plt.figure(figsize=(6.5, 5.2) if paper else (14, 8.8), facecolor="white")
+    if not paper:
+        fig.text(0.045, 0.94, title, fontsize=23, weight="bold", color=INK)
+        fig.text(0.045, 0.902, subtitle, fontsize=12.5, color=MUTED)
     return fig
 
 
@@ -126,33 +127,34 @@ def footer(fig, line1, line2=None):
         fig.text(0.045, 0.063, line2, fontsize=11.2, color=MUTED)
 
 
-def uniform_figure(model):
+def uniform_figure(model, *, paper=False):
     fig = canvas("1  Uniform Miura: repeat one panel geometry",
-                 "Two edge lengths and one acute sector angle define the repeated parallelograms.")
-    ax = fig.add_axes([0.07, 0.18, 0.86, 0.65])
+                 "Two edge lengths and one acute sector angle define the repeated parallelograms.", paper=paper)
+    ax = fig.add_axes([0.02, 0.02, 0.96, 0.96] if paper else [0.07, 0.18, 0.86, 0.65])
     xy = sheet(ax, model, selected=(0,))
-    frame(ax, xy, (1.15, 0.55))
+    frame(ax, xy, (0.55, 0.55) if paper else (1.15, 0.55))
     inside = xy[model.faces[0]].mean(axis=0)
     dimension(ax, xy[0], xy[5], "$a$", BLUE, offset=0.23, toward=inside, fontsize=22)
     dimension(ax, xy[0], xy[1], "$b$", ORANGE, offset=0.26, toward=inside, fontsize=22)
     measured = angle(ax, xy[0], xy[1] - xy[0], xy[5] - xy[0], r"$\alpha$", PURPLE,
                      radius=0.24, label_radius=0.43, size=23)
     np.testing.assert_allclose(np.deg2rad(measured), model.alpha, atol=1e-12, rtol=0)
-    text(ax, 0.5, 1.02, r"$R=4$ panel rows  ×  $C=4$ panel columns", size=14,
-         ha="center", transform=ax.transAxes)
-    ax.annotate(r"Same $a$, $b$ and $\alpha$" + "\nin every panel", xy=xy[model.faces[6]].mean(axis=0),
-                xytext=xy[model.faces[6]].mean(axis=0) + [2.4, 0.10],
-                fontsize=14, color=INK, ha="left", va="center",
-                arrowprops=dict(arrowstyle="->", color=MUTED, lw=1.1))
-    footer(fig, r"Illustration: $a=0.8$ (8 cm), $b=1.2$ (12 cm), $\alpha=60^\circ$.  Mesh size $R\times C$ is chosen separately.",
-           r"Flat state $\gamma=0$.  Solid interior lines are creases; the outer outline is the sheet boundary.")
+    if not paper:
+        text(ax, 0.5, 1.02, r"$R=4$ panel rows  ×  $C=4$ panel columns", size=14,
+             ha="center", transform=ax.transAxes)
+        ax.annotate(r"Same $a$, $b$ and $\alpha$" + "\nin every panel", xy=xy[model.faces[6]].mean(axis=0),
+                    xytext=xy[model.faces[6]].mean(axis=0) + [2.4, 0.10],
+                    fontsize=14, color=INK, ha="left", va="center",
+                    arrowprops=dict(arrowstyle="->", color=MUTED, lw=1.1))
+        footer(fig, r"Illustration: $a=0.8$ (8 cm), $b=1.2$ (12 cm), $\alpha=60^\circ$.  Mesh size $R\times C$ is chosen separately.",
+               r"Flat state $\gamma=0$.  Solid interior lines are creases; the outer outline is the sheet boundary.")
     return fig
 
 
-def one_angle_figure(model):
+def one_angle_figure(model, *, paper=False):
     fig = canvas("2  Nonuniform Miura: one angle adjustment",
-                 r"Keep $a$, $b$ and $\alpha$ fixed; add the same scalar $\delta$ to two sectors at one bottom vertex.")
-    ax = fig.add_axes([0.04, 0.18, 0.92, 0.65])
+                 r"Keep $a$, $b$ and $\alpha$ fixed; add the same scalar $\delta$ to two sectors at one bottom vertex.", paper=paper)
+    ax = fig.add_axes([0.02, 0.02, 0.96, 0.96] if paper else [0.04, 0.18, 0.92, 0.65])
     xy = sheet(ax, model, selected=(1, 2, 5, 6, 9, 10, 13, 14))
     ax.set(xlim=(xy[:, 0].min() - 0.9, xy[:, 0].max() + 2.4),
            ylim=(xy[:, 1].min() - 0.55, xy[:, 1].max() + 0.4))
@@ -169,20 +171,24 @@ def one_angle_figure(model):
           radius=0.22, label_radius=0.46, size=18)
     angle(ax, vertex, xy[7] - vertex, xy[1] - vertex, r"$\beta^B_2$", PURPLE,
           radius=0.22, label_radius=0.46, size=18)
-    ax.annotate(r"$\delta=+5^\circ$" + "\nOne edited vertex: (0, 2)\n"
-                + r"$\alpha^B_2=\beta^B_2=\alpha+\delta=65^\circ$",
-                xy=vertex, xytext=vertex + [1.6, -0.15], color=PINK, fontsize=14,
+    label = (r"$\delta=+5^\circ$" + "\n" + r"$\alpha^B_2=\beta^B_2=\alpha+\delta$" if paper else
+             r"$\delta=+5^\circ$" + "\nOne edited vertex: (0, 2)\n"
+             + r"$\alpha^B_2=\beta^B_2=\alpha+\delta=65^\circ$")
+    ax.annotate(label,
+                xy=vertex, xytext=vertex + ([1.45, -0.35] if paper else [1.6, -0.15]),
+                color=PINK, fontsize=16 if paper else 14,
                 va="center", linespacing=1.7,
                 arrowprops=dict(arrowstyle="->", color=PINK, lw=1.2))
-    footer(fig, "The edited angles propagate through the mesh: panel shapes and interior lengths can become nonuniform.",
-           r"Flat state $\gamma=0$.  $a=0.8$, $b=1.2$ and base $\alpha=60^\circ$ are held fixed; both edited sectors increase by $\delta$.")
+    if not paper:
+        footer(fig, "The edited angles propagate through the mesh: panel shapes and interior lengths can become nonuniform.",
+               r"Flat state $\gamma=0$.  $a=0.8$, $b=1.2$ and base $\alpha=60^\circ$ are held fixed; both edited sectors increase by $\delta$.")
     return fig
 
 
-def boundary_figure(model):
+def boundary_figure(model, *, paper=False):
     fig = canvas("3  Later controls: independent lengths and boundary angles",
-                 "Specify the left and bottom boundaries; compatible marching determines the rest of the flat mesh.")
-    ax = fig.add_axes([0.02, 0.19, 0.96, 0.65])
+                 "Specify the left and bottom boundaries; compatible marching determines the rest of the flat mesh.", paper=paper)
+    ax = fig.add_axes([0.02, 0.02, 0.96, 0.96] if paper else [0.02, 0.19, 0.96, 0.65])
     xy = sheet(ax, model)
     ax.set(xlim=(xy[:, 0].min() - 2.25, xy[:, 0].max() + 2.35),
            ylim=(xy[:, 1].min() - 0.95, xy[:, 1].max() + 0.45))
@@ -220,11 +226,12 @@ def boundary_figure(model):
         ax.annotate(rf"$(\alpha^B_{j},\,\beta^B_{j})$", xy=v, xytext=location,
                     color=PURPLE, fontsize=17, ha="center", va="center",
                     arrowprops=dict(arrowstyle="->", color=PURPLE, lw=0.9))
-    text(ax, -4.50, -0.90, "Left sector pairs", size=12.5, color=PURPLE, ha="center")
-    text(ax, 3.75, -0.90, "Bottom sector pairs", size=12.5, color=PURPLE, ha="center")
-    footer(fig,
-           r"Sector split $s$: offsets $(\delta+s,\,\delta-s)$ at (0, 2).   Redistribution $t$: $c=b(1+t,1+t,1-t,1-t)$.",
-           r"Left physical sectors: $\alpha^L_i$ and $\pi-\beta^L_i$.  Squares: additional general-boundary corner seeds.  Indices start at 0.")
+    if not paper:
+        text(ax, -4.50, -0.90, "Left sector pairs", size=12.5, color=PURPLE, ha="center")
+        text(ax, 3.75, -0.90, "Bottom sector pairs", size=12.5, color=PURPLE, ha="center")
+        footer(fig,
+               r"Sector split $s$: offsets $(\delta+s,\,\delta-s)$ at (0, 2).   Redistribution $t$: $c=b(1+t,1+t,1-t,1-t)$.",
+               r"Left physical sectors: $\alpha^L_i$ and $\pi-\beta^L_i$.  Squares: additional general-boundary corner seeds.  Indices start at 0.")
     return fig
 
 
@@ -289,11 +296,12 @@ def serializable(value):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--paper", action="store_true", help="Export compact figures without titles, footers, axes or insets; include vector PDFs")
     args = parser.parse_args()
     # A new directory keeps historical outputs and earlier illustrations read-only.
     args.output_dir.mkdir(parents=True, exist_ok=False)
     plt.rcParams.update({"font.family": "DejaVu Sans", "mathtext.fontset": "dejavusans",
-                         "svg.fonttype": "none", "savefig.facecolor": "white"})
+                         "svg.fonttype": "none", "pdf.fonttype": 42, "savefig.facecolor": "white"})
     uniform = MiuraDemo(**BASE)
     nonuniform = MiuraDemo(**BASE, delta=np.pi / 36)
     boundary = MiuraDemo(**GENERAL)
@@ -302,7 +310,9 @@ def main():
     np.savez_compressed(args.output_dir / "illustrative_geometry.npz",
                         faces=uniform.faces,
                         **{f"{r['name']}_flat_vertices": m.flat_vertices for r, m in zip(records, models)})
-    figures = (uniform_figure(uniform), one_angle_figure(nonuniform), boundary_figure(boundary))
+    figures = (uniform_figure(uniform, paper=args.paper), one_angle_figure(nonuniform, paper=args.paper),
+               boundary_figure(boundary, paper=args.paper))
+    formats = ("pdf", "png", "svg") if args.paper else ("png", "svg")
     for name, fig in zip(NAMES, figures):
         if len(fig.axes) != 1:
             raise ValueError("Each illustration must have exactly one whole-sheet view")
@@ -315,8 +325,11 @@ def main():
             if (bounds.x0 < 0 or bounds.y0 < 0 or bounds.x1 > fig.bbox.width
                     or bounds.y1 > fig.bbox.height):
                 raise ValueError(f"Clipped annotation in {name}: {artist.get_text()}")
-        for suffix in ("png", "svg"):
-            fig.savefig(args.output_dir / f"{name}.{suffix}", dpi=300)
+        if args.paper and (fig.texts or fig.axes[0].axison):
+            raise ValueError("Paper figures must have no outer titles, footers or axes")
+        for suffix in formats:
+            fig.savefig(args.output_dir / f"{name}.{suffix}", dpi=300,
+                        **dict(bbox_inches="tight", pad_inches=0.035) if args.paper else {})
         plt.close(fig)
     sources = [Path(__file__).relative_to(REPOSITORY_ROOT), Path("folding_demo/adapter.py"),
                Path("folding_demo/geometry.py"), Path("folding_demo/checks.py"),
@@ -324,15 +337,16 @@ def main():
                                            "RFFQM-Design-Space.md", "RFFQM-Boundary-Lengths.md",
                                            "RFFQM-Boundary-Angles.md", "RFFQM-General-Boundary.md")]]
     report = dict(
-        command=f"conda run -n origami python -m folding_demo.visualization.design_variables --output-dir {args.output_dir}",
+        command=f"conda run -n origami python -m folding_demo.visualization.design_variables {'--paper ' if args.paper else ''}--output-dir {args.output_dir}",
         git_revision=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPOSITORY_ROOT, text=True).strip(),
         upstream_revision=UPSTREAM_COMMIT, python=platform.python_version(),
         numpy=np.__version__, matplotlib=matplotlib.__version__, clipped_annotation_count=0,
         figure_layout="one complete flat sheet per figure; annotations on the actual mesh; no insets",
+        paper_presentation=args.paper,
         source_sha256={str(p): hashlib.sha256((REPOSITORY_ROOT / p).read_bytes()).hexdigest() for p in sources},
         inputs=serializable(dict(uniform=BASE, one_angle=dict(**BASE, delta=np.pi / 36), boundary_controls=GENERAL)),
         geometry_tolerance=TOLERANCE, designs=records,
-        image_files=[f"{n}.{s}" for n in NAMES for s in ("png", "svg")],
+        image_files=[f"{n}.{s}" for n in NAMES for s in formats],
     )
     (args.output_dir / "provenance.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     (args.output_dir / "captions.txt").write_text(CAPTIONS, encoding="utf-8")

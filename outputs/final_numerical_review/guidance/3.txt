@@ -1,0 +1,49 @@
+                           Area and Fold Pattern Optimization for Rigidly and Flat-foldable Quadrilateral Mesh Origami  
+                                                                                             Alexander Chen 
+                         a) Origami is a Japanese traditional art or technique of folding paper. For most of its history, origami 
+                         has been made for aesthetic purposes. However, in recent years, origami has been used to solve 
+                         engineering problems. A specific type of origami that is perhaps the most useful kind for engineering 
+                         is a rigidly flat-foldable quadrilateral mesh origami or RFFQM. This type of origami fold has two 
+                         properties. One, a RFFQM must have a flat initial state, then can be in its deployed state, and then 
+                         into a folded state, all without any stretching or bending the panels. Second, an RFFQM can be 
+                         unfolded with one degree of freedom only (Dang, Xiangxin, et al). The problem I want to solve in this 
+                         project is a practical problem regarding RFFQM: given constraints on the minimum length and width 
+                         of the deployed state, a maximum area on the flat initial state, and that the folding generates a valid, 
+                         physically possible RFFQM, what is the achievable minimum initial state area, and what 
+                         corresponding RFFQM fold pattern can achieve this minimum area? 
+                                                                                         Ì†µÌ±öÌ†µÌ±ñÌ†µÌ±õ   Ì†µÌ∞¥        (Ì†µÌ±•)  
+                                                                                               Ì†µÌ±•   Ì†µÌ±ìÌ†µÌ±úÌ†µÌ±ôÌ†µÌ±ëÌ†µÌ±íÌ†µÌ±ë
+                                                                                Ì†µÌ±†Ì†µÌ±¢Ì†µÌ±èÌ†µÌ±óÌ†µÌ±íÌ†µÌ±êÌ†µÌ±° Ì†µÌ±°Ì†µÌ±ú  Ì†µÌ±ä         (Ì†µÌ±•)  ‚â•  Ì†µÌ±ä          
+                                                                                                     Ì†µÌ±ëÌ†µÌ±íÌ†µÌ±ùÌ†µÌ±ôÌ†µÌ±úÌ†µÌ±¶Ì†µÌ±íÌ†µÌ±ë          Ì†µÌ±öÌ†µÌ±ñÌ†µÌ±õ
+                                                                                                     Ì†µÌ∞ø       (Ì†µÌ±•)  ‚â•  Ì†µÌ∞ø         
+                                                                                                    Ì†µÌ±ëÌ†µÌ±íÌ†µÌ±ùÌ†µÌ±ôÌ†µÌ±úÌ†µÌ±¶Ì†µÌ±íÌ†µÌ±ë         Ì†µÌ±öÌ†µÌ±ñÌ†µÌ±õ
+                                                                                                     Ì†µÌ∞¥    (Ì†µÌ±•)  ‚â§  Ì†µÌ∞¥          
+                                                                                                    Ì†µÌ±ñÌ†µÌ±õÌ†µÌ±ñÌ†µÌ±°Ì†µÌ±ñÌ†µÌ±éÌ†µÌ±ô        Ì†µÌ±öÌ†µÌ±éÌ†µÌ±•
+                                                                                                        Ì†µÌ±• Ì†µÌ±îÌ†µÌ±íÌ†µÌ±õÌ†µÌ±íÌ†µÌ±üÌ†µÌ±éÌ†µÌ±°Ì†µÌ±í Ì†µÌ±£Ì†µÌ±éÌ†µÌ±ôÌ†µÌ±ñÌ†µÌ±ë Ì†µÌ±ÖÌ†µÌ∞πÌ†µÌ∞πÌ†µÌ±ÑÌ†µÌ±Ä 
+                         Where A, W, L are area, width, and length respectively; initial, deployed, and folded are the three 
+                         states of the fold; min and max are some arbitrarily chosen constraints, and x is the crease design 
+                         parameters. 
+                         b) To tackle this problem, I will be building fold patterns using the marching algorithm. I will first 
+                         generate a baseline valid fold that is under the constraint. Second, I will use sequential quadratic 
+                         programming to edit the design details such as crease angle and length. Third, I will use the 
+                         marching algorithm again to refold. Fourth, compare the current fold to a baseline fold like the Miura 
+                         fold, by measuring area, length, and width. Lastly, repeat.  
+                         c) There are two main challenges. First, generating a valid RFFQM is not trivial. Second, the 
+                         optimization problem is not convex and can be non-smooth at boundary conditions.  
+                         d) If the marching algorithm is failing or simply takes too much compute, I will first validate the design 
+                         on a Miura-ori fold which is more basic. Then, instead of generating folds from scratch, I would 
+                         instead pick folds from a subset which narrows down the possible design. If the SQP is stuck on 
+                         converging, I will try different starting baseline folds.  
+                         e) A successful project will return a foldable pattern that is under any reasonable constraints given to 
+                         it. I also expect the program to show the trend and relationship between material size budget and 
+                         folded area. I am hoping to have a nice visualization of the fold too. Finally, I expect the computation 
+                         to be doable with just my laptop.   
+                                       
+                         Citation: 
+                         Dang, Xiangxin, et al. ‚ÄúInverse Design of Deployable Origami Structures That Approximate a General 
+                         Surface.‚Äù arXiv, 7 Sept. 2021, arxiv.org/pdf/2008.02349. 
+                         AI and other sources: 
+                         ChatGPT 6.0 Sol was used to aid the background understanding and brainstorming process of this 
+                         proposal. The technique of using SQP to optimize the fold pattern and generate the actual fold using the 
+                         marching algorithm is inspired by the paper cited above (Dang, Xiangxin, et al.). However, the 
+                         optimization objective is different from that in the paper; hence, this is not a reproduction.  

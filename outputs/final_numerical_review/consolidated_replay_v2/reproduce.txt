@@ -1,0 +1,1 @@
+conda run --no-capture-output -n origami python -m folding_demo.studies.consolidation.replay --workers 3 --output-dir outputs/final_numerical_review/consolidated_replay_v2

@@ -1,0 +1,99 @@
+{
+  "source": {
+    "path": "outputs/final_baseline_audit/verification.json",
+    "selector": [
+      "results",
+      {
+        "name": "window_tight",
+        "family": "nonuniform"
+      }
+    ],
+    "revision": "ae1bc8821480da68a80178f126e681bc8fd56a1c",
+    "sha256": "f45dfa6acb510243136939460c5258755b5e439b711b629260678847446bf7fb"
+  },
+  "base_x": [
+    0.5282590181954889,
+    1.2235891310806324,
+    1.2002402816414433,
+    0.19602411995325272
+  ],
+  "bounds_degrees": [
+    0.0,
+    15.0
+  ],
+  "brackets": {
+    "length": {
+      "delta_radians": [
+        0.19601916066008201,
+        0.19601916066103442
+      ],
+      "delta_degrees": [
+        11.23107060951952,
+        11.231070609574088
+      ],
+      "signed_margins": [
+        -1.334043986389588e-12,
+        1.199040866595169e-12
+      ]
+    },
+    "corner": {
+      "delta_radians": [
+        0.1960231199535739,
+        0.19602311995452631
+      ],
+      "delta_degrees": [
+        11.23129746032646,
+        11.231297460381027
+      ],
+      "signed_margins": [
+        4.438671652451376e-13,
+        -5.067057884389214e-13
+      ]
+    },
+    "edge": {
+      "delta_radians": [
+        0.19602491859897087,
+        0.19602491859992327
+      ],
+      "delta_degrees": [
+        11.231400515116546,
+        11.231400515171114
+      ],
+      "signed_margins": [
+        3.774758283725532e-14,
+        -4.5852210917018965e-14
+      ]
+    },
+    "material": {
+      "delta_radians": [
+        0.20119714513725273,
+        0.20119714513820514
+      ],
+      "delta_degrees": [
+        11.527747266445656,
+        11.527747266500224
+      ],
+      "signed_margins": [
+        6.572520305780927e-14,
+        -3.7339020764193265e-12
+      ]
+    }
+  },
+  "units": {
+    "length": "model length; multiply by 10 for cm",
+    "corner": "radians",
+    "edge": "model length; multiply by 10 for cm",
+    "material": "model area; multiply by 100 for cm\u00b2"
+  },
+  "scope": "Scalar-margin brackets on the sampled deployment grid; only the separately verified repair has full collision clearance",
+  "implementation_sha256": "02fcdac252f58b26a82edc32d19c378a054115421f896612744099658d9bceaf",
+  "evaluation_counts": {
+    "distinct_design_evaluations": 120,
+    "requests": 168,
+    "cache_hits": 48,
+    "geometry_failures": 0,
+    "valid_geometry": 120,
+    "numerically_feasible": 46,
+    "valid_but_infeasible": 74
+  }
+}

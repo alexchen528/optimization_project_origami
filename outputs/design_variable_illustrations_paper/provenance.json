@@ -1,0 +1,846 @@
+{
+  "command": "conda run -n origami python -m folding_demo.visualization.design_variables --paper --output-dir outputs/design_variable_illustrations_paper",
+  "git_revision": "945f89edcfc0ae29cb85d202e6b09ba7552f19c2",
+  "upstream_revision": "9a9566f0fb0f636c02ac07138a07fa027c78a133",
+  "python": "3.12.16",
+  "numpy": "2.5.4",
+  "matplotlib": "3.11.2",
+  "clipped_annotation_count": 0,
+  "figure_layout": "one complete flat sheet per figure; annotations on the actual mesh; no insets",
+  "paper_presentation": true,
+  "source_sha256": {
+    "folding_demo/visualization/design_variables.py": "7a16c27eea4c608f2ce67b11c77f599b4555491b34d9d8aa646c1ed41ad05a23",
+    "folding_demo/adapter.py": "c8def0ff8bfd5665a31bab2e8661473bb258a5bbdc379d56e604550a65912d2b",
+    "folding_demo/geometry.py": "9b5ff551592b7f456e9a8f828117ccc75dfe088cf200fe535fb3c20933774199",
+    "folding_demo/checks.py": "197a801d95263529432b862fcb4965b1551036e519f7336b3f87a8629e5f59c3",
+    "docs/Uniform-Miura-Baseline.md": "9657b9097248174706b437a6788c715ad4a0ebfa43015a1505c18c279c2f5c70",
+    "docs/Nonuniform-Miura-Milestone.md": "aeba31b068630d20310ed3c52b57d63a98453045c3fe2cf5cbda6821c92e67a0",
+    "docs/RFFQM-Design-Space.md": "2a7d5f0684977d659a5db2439e66c961178e6a53f1ff0d9daaaa9a606dad4b80",
+    "docs/RFFQM-Boundary-Lengths.md": "a5cd005befb53df2545f64851fee48eca2b877f806dd5f86539e42796f03b702",
+    "docs/RFFQM-Boundary-Angles.md": "a2ef95fd880f48cc46f869e50ab690b12e5501655dfc6ea78d6f28778f8f6be6",
+    "docs/RFFQM-General-Boundary.md": "53ffa1d53b2a2aabafd97fc1e4aad372117e002b169f3dc43dec27cd673e2f9f"
+  },
+  "inputs": {
+    "uniform": {
+      "a": 0.8,
+      "b": 1.2,
+      "alpha": 1.0471975511965976
+    },
+    "one_angle": {
+      "a": 0.8,
+      "b": 1.2,
+      "alpha": 1.0471975511965976,
+      "delta": 0.08726646259971647
+    },
+    "boundary_controls": {
+      "a": 0.8,
+      "b": 1.2,
+      "alpha": 1.0471975511965976,
+      "left_lengths": [
+        0.76,
+        0.84,
+        0.8,
+        0.88
+      ],
+      "bottom_lengths": [
+        1.12,
+        1.26,
+        1.18,
+        1.32
+      ],
+      "bottom_offsets": [
+        [
+          0.008726646259971648,
+          -0.005235987755982988
+        ],
+        [
+          0.05235987755982989,
+          0.03490658503988659
+        ],
+        [
+          -0.008726646259971648,
+          0.013962634015954637
+        ]
+      ],
+      "left_offsets": [
+        [
+          0.005235987755982988,
+          -0.003490658503988659
+        ],
+        [
+          -0.006981317007977318,
+          0.005235987755982988
+        ],
+        [
+          0.003490658503988659,
+          0.006981317007977318
+        ]
+      ]
+    }
+  },
+  "geometry_tolerance": 1e-10,
+  "designs": [
+    {
+      "name": "uniform",
+      "left_lengths": [
+        0.8,
+        0.8,
+        0.8,
+        0.8
+      ],
+      "bottom_lengths": [
+        1.2,
+        1.2,
+        1.2,
+        1.2
+      ],
+      "boundary_sectors_radians": [
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          2.0943951023931957,
+          2.0943951023931957
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          2.0943951023931957,
+          2.0943951023931957
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ]
+      ],
+      "measured_bottom_noncorner_sectors_radians": [
+        [
+          2.0943951023931953,
+          2.094395102393196
+        ],
+        [
+          1.0471975511965979,
+          1.0471975511965974
+        ],
+        [
+          2.094395102393196,
+          2.094395102393196
+        ]
+      ],
+      "reconstructed_left_noncorner_sectors_radians": [
+        [
+          1.0471975511965983,
+          1.0471975511965983
+        ],
+        [
+          1.0471975511965987,
+          1.0471975511965983
+        ],
+        [
+          1.0471975511965983,
+          1.0471975511965987
+        ]
+      ],
+      "material_area_model_units": 13.302150202128976,
+      "shoelace_area_model_units": 13.302150202128976,
+      "geometry_gamma_radians": [
+        0.0,
+        1e-06,
+        0.19634954084936207,
+        0.39269908169872414,
+        0.5890486225480862,
+        0.7853981633974483,
+        0.9817477042468103,
+        1.1780972450961724,
+        1.3744467859455345,
+        1.5707963267948966,
+        1.7671458676442586,
+        1.9634954084936207,
+        2.1598449493429825,
+        2.356194490192345,
+        2.552544031041707,
+        2.748893571891069,
+        2.945243112740431,
+        3.141591653589793,
+        3.141592653589793
+      ],
+      "geometry_checks": {
+        "passed": true,
+        "panel_count": 16,
+        "angle_count": 19,
+        "tolerance": 1e-10,
+        "max_relative_edge_error": 4.163336342344337e-15,
+        "max_relative_diagonal_error": 3.3569988834012603e-15,
+        "max_scaled_planarity_error": 1.4008644647490636e-15,
+        "max_repeat_coordinate_error": 0.0,
+        "max_folded_plane_distance": 4.2423009548996237e-16,
+        "states": [
+          {
+            "gamma_radians": 0.0,
+            "max_relative_edge_error": 6.938893903907229e-16,
+            "max_relative_diagonal_error": 2.547026299543751e-16,
+            "max_scaled_planarity_error": 0.0
+          },
+          {
+            "gamma_radians": 1e-06,
+            "max_relative_edge_error": 9.25185853854297e-16,
+            "max_relative_diagonal_error": 1.0490621510628944e-15,
+            "max_scaled_planarity_error": 1.0930651042887576e-21
+          },
+          {
+            "gamma_radians": 0.19634954084936207,
+            "max_relative_edge_error": 1.665334536937735e-15,
+            "max_relative_diagonal_error": 8.392497208503144e-16,
+            "max_scaled_planarity_error": 1.4360608590572677e-16
+          },
+          {
+            "gamma_radians": 0.39269908169872414,
+            "max_relative_edge_error": 1.6653345369377348e-15,
+            "max_relative_diagonal_error": 7.641078898631253e-16,
+            "max_scaled_planarity_error": 3.207202585227898e-16
+          },
+          {
+            "gamma_radians": 0.5890486225480862,
+            "max_relative_edge_error": 1.3877787807814457e-15,
+            "max_relative_diagonal_error": 8.392497208503155e-16,
+            "max_scaled_planarity_error": 6.510142561059617e-16
+          },
+          {
+            "gamma_radians": 0.7853981633974483,
+            "max_relative_edge_error": 1.5265566588595904e-15,
+            "max_relative_diagonal_error": 8.392497208503157e-16,
+            "max_scaled_planarity_error": 5.265556483209972e-16
+          },
+          {
+            "gamma_radians": 0.9817477042468103,
+            "max_relative_edge_error": 1.942890293094024e-15,
+            "max_relative_diagonal_error": 8.914592048403125e-16,
+            "max_scaled_planarity_error": 7.276041685890153e-16
+          },
+          {
+            "gamma_radians": 1.1780972450961724,
+            "max_relative_edge_error": 2.7755575615628914e-15,
+            "max_relative_diagonal_error": 6.367565748859378e-16,
+            "max_scaled_planarity_error": 9.382264279174144e-16
+          },
+          {
+            "gamma_radians": 1.3744467859455345,
+            "max_relative_edge_error": 1.942890293094024e-15,
+            "max_relative_diagonal_error": 2.098124302125788e-15,
+            "max_scaled_planarity_error": 1.1461618347946873e-15
+          },
+          {
+            "gamma_radians": 1.5707963267948966,
+            "max_relative_edge_error": 2.4980018054066022e-15,
+            "max_relative_diagonal_error": 1.049062151062894e-15,
+            "max_scaled_planarity_error": 8.914592048403127e-16
+          },
+          {
+            "gamma_radians": 1.7671458676442586,
+            "max_relative_edge_error": 3.0531133177191805e-15,
+            "max_relative_diagonal_error": 1.258874581275474e-15,
+            "max_scaled_planarity_error": 7.641078898631245e-16
+          },
+          {
+            "gamma_radians": 1.9634954084936207,
+            "max_relative_edge_error": 4.163336342344337e-15,
+            "max_relative_diagonal_error": 1.1461618347946874e-15,
+            "max_scaled_planarity_error": 8.424890373135967e-16
+          },
+          {
+            "gamma_radians": 2.1598449493429825,
+            "max_relative_edge_error": 2.3592239273284576e-15,
+            "max_relative_diagonal_error": 1.468687011488053e-15,
+            "max_scaled_planarity_error": 1.4008644647490636e-15
+          },
+          {
+            "gamma_radians": 2.356194490192345,
+            "max_relative_edge_error": 3.0531133177191805e-15,
+            "max_relative_diagonal_error": 1.888311871913211e-15,
+            "max_scaled_planarity_error": 1.018810519817499e-15
+          },
+          {
+            "gamma_radians": 2.552544031041707,
+            "max_relative_edge_error": 2.775557561562892e-15,
+            "max_relative_diagonal_error": 2.098124302125788e-15,
+            "max_scaled_planarity_error": 8.914592048403121e-16
+          },
+          {
+            "gamma_radians": 2.748893571891069,
+            "max_relative_edge_error": 3.3306690738754704e-15,
+            "max_relative_diagonal_error": 1.888311871913211e-15,
+            "max_scaled_planarity_error": 6.367565748859367e-16
+          },
+          {
+            "gamma_radians": 2.945243112740431,
+            "max_relative_edge_error": 4.024558464266191e-15,
+            "max_relative_diagonal_error": 2.3079367323383667e-15,
+            "max_scaled_planarity_error": 3.8803561129109565e-16
+          },
+          {
+            "gamma_radians": 3.141591653589793,
+            "max_relative_edge_error": 3.3306690738754704e-15,
+            "max_relative_diagonal_error": 3.3569988834012603e-15,
+            "max_scaled_planarity_error": 3.0074084807535124e-21
+          },
+          {
+            "gamma_radians": 3.141592653589793,
+            "max_relative_edge_error": 4.024558464266191e-15,
+            "max_relative_diagonal_error": 2.09812430212579e-15,
+            "max_scaled_planarity_error": 1.4455420329761146e-31
+          }
+        ],
+        "collision_status": "not screened; endpoint stacking allowed in zero-thickness model"
+      },
+      "exact_pi_normal_extent": 4.2423009548996237e-16,
+      "engineering_benchmark_feasibility": "not assessed; illustrative designs",
+      "collision_status": "not screened; flat-pattern illustration"
+    },
+    {
+      "name": "one_angle",
+      "left_lengths": [
+        0.8,
+        0.8,
+        0.8,
+        0.8
+      ],
+      "bottom_lengths": [
+        1.2,
+        1.2,
+        1.2,
+        1.2
+      ],
+      "boundary_sectors_radians": [
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          2.0943951023931957,
+          2.0943951023931957
+        ],
+        [
+          1.134464013796314,
+          1.134464013796314
+        ],
+        [
+          2.0943951023931957,
+          2.0943951023931957
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ]
+      ],
+      "measured_bottom_noncorner_sectors_radians": [
+        [
+          2.0943951023931957,
+          2.0943951023931953
+        ],
+        [
+          1.1344640137963145,
+          1.1344640137963136
+        ],
+        [
+          2.0943951023931957,
+          2.094395102393196
+        ]
+      ],
+      "reconstructed_left_noncorner_sectors_radians": [
+        [
+          1.0471975511965979,
+          1.0471975511965979
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965979
+        ],
+        [
+          1.0471975511965985,
+          1.0471975511965974
+        ]
+      ],
+      "material_area_model_units": 14.154957454874902,
+      "shoelace_area_model_units": 14.154957454874902,
+      "geometry_gamma_radians": [
+        0.0,
+        1e-06,
+        0.19634954084936207,
+        0.39269908169872414,
+        0.5890486225480862,
+        0.7853981633974483,
+        0.9817477042468103,
+        1.1780972450961724,
+        1.3744467859455345,
+        1.5707963267948966,
+        1.7671458676442586,
+        1.9634954084936207,
+        2.1598449493429825,
+        2.356194490192345,
+        2.552544031041707,
+        2.748893571891069,
+        2.945243112740431,
+        3.141591653589793,
+        3.141592653589793
+      ],
+      "geometry_checks": {
+        "passed": true,
+        "panel_count": 16,
+        "angle_count": 19,
+        "tolerance": 1e-10,
+        "max_relative_edge_error": 3.747002708109904e-15,
+        "max_relative_diagonal_error": 1.5067627743370132e-15,
+        "max_scaled_planarity_error": 9.956688622797036e-16,
+        "max_repeat_coordinate_error": 0.0,
+        "max_folded_plane_distance": 4.2423009548996296e-16,
+        "states": [
+          {
+            "gamma_radians": 0.0,
+            "max_relative_edge_error": 5.551115123125783e-16,
+            "max_relative_diagonal_error": 1.0490621510628932e-15,
+            "max_scaled_planarity_error": 0.0
+          },
+          {
+            "gamma_radians": 1e-06,
+            "max_relative_edge_error": 1.2490009027033013e-15,
+            "max_relative_diagonal_error": 8.392497208503146e-16,
+            "max_scaled_planarity_error": 1.0591065702479236e-21
+          },
+          {
+            "gamma_radians": 0.19634954084936207,
+            "max_relative_edge_error": 1.5975630521128126e-15,
+            "max_relative_diagonal_error": 1.049062151062894e-15,
+            "max_scaled_planarity_error": 1.3403234684534465e-16
+          },
+          {
+            "gamma_radians": 0.39269908169872414,
+            "max_relative_edge_error": 9.25185853854297e-16,
+            "max_relative_diagonal_error": 1.0490621510628942e-15,
+            "max_scaled_planarity_error": 2.7763843275107204e-16
+          },
+          {
+            "gamma_radians": 0.5890486225480862,
+            "max_relative_edge_error": 8.713980284251705e-16,
+            "max_relative_diagonal_error": 8.392497208503151e-16,
+            "max_scaled_planarity_error": 3.063596499322167e-16
+          },
+          {
+            "gamma_radians": 0.7853981633974483,
+            "max_relative_edge_error": 1.5975630521128126e-15,
+            "max_relative_diagonal_error": 1.049062151062894e-15,
+            "max_scaled_planarity_error": 6.893092123474874e-16
+          },
+          {
+            "gamma_radians": 0.9817477042468103,
+            "max_relative_edge_error": 1.9428902930940243e-15,
+            "max_relative_diagonal_error": 1.0490621510628942e-15,
+            "max_scaled_planarity_error": 5.16981909260615e-16
+          },
+          {
+            "gamma_radians": 1.1780972450961724,
+            "max_relative_edge_error": 2.081668171172169e-15,
+            "max_relative_diagonal_error": 8.392497208503151e-16,
+            "max_scaled_planarity_error": 5.543988701851171e-16
+          },
+          {
+            "gamma_radians": 1.3744467859455345,
+            "max_relative_edge_error": 2.4980018054066022e-15,
+            "max_relative_diagonal_error": 1.258874581275472e-15,
+            "max_scaled_planarity_error": 6.127192998644338e-16
+          },
+          {
+            "gamma_radians": 1.5707963267948966,
+            "max_relative_edge_error": 1.8041124150158798e-15,
+            "max_relative_diagonal_error": 8.392497208503159e-16,
+            "max_scaled_planarity_error": 8.041940810720701e-16
+          },
+          {
+            "gamma_radians": 1.7671458676442586,
+            "max_relative_edge_error": 2.914335439641036e-15,
+            "max_relative_diagonal_error": 1.0196855466423767e-15,
+            "max_scaled_planarity_error": 9.956688622797036e-16
+          },
+          {
+            "gamma_radians": 1.9634954084936207,
+            "max_relative_edge_error": 1.6653345369377352e-15,
+            "max_relative_diagonal_error": 8.392497208503164e-16,
+            "max_scaled_planarity_error": 4.595394748983251e-16
+          },
+          {
+            "gamma_radians": 2.1598449493429825,
+            "max_relative_edge_error": 3.747002708109904e-15,
+            "max_relative_diagonal_error": 1.0208928584591669e-15,
+            "max_scaled_planarity_error": 6.747442054578197e-16
+          },
+          {
+            "gamma_radians": 2.356194490192345,
+            "max_relative_edge_error": 2.0816681711721685e-15,
+            "max_relative_diagonal_error": 1.3595807288565023e-15,
+            "max_scaled_planarity_error": 8.424890373135955e-16
+          },
+          {
+            "gamma_radians": 2.552544031041707,
+            "max_relative_edge_error": 1.9428902930940243e-15,
+            "max_relative_diagonal_error": 1.5067627743370132e-15,
+            "max_scaled_planarity_error": 9.683067986079233e-16
+          },
+          {
+            "gamma_radians": 2.748893571891069,
+            "max_relative_edge_error": 2.468961080537983e-15,
+            "max_relative_diagonal_error": 8.914592048403129e-16,
+            "max_scaled_planarity_error": 3.8040624231025547e-16
+          },
+          {
+            "gamma_radians": 2.945243112740431,
+            "max_relative_edge_error": 2.6141940852755073e-15,
+            "max_relative_diagonal_error": 1.0196855466423767e-15,
+            "max_scaled_planarity_error": 4.4039199677756333e-16
+          },
+          {
+            "gamma_radians": 3.141591653589793,
+            "max_relative_edge_error": 1.9428902930940243e-15,
+            "max_relative_diagonal_error": 1.0490621510628932e-15,
+            "max_scaled_planarity_error": 1.3194555980455765e-21
+          },
+          {
+            "gamma_radians": 3.141592653589793,
+            "max_relative_edge_error": 1.387778780781446e-15,
+            "max_relative_diagonal_error": 1.258874581275472e-15,
+            "max_scaled_planarity_error": 1.3179942065370464e-31
+          }
+        ],
+        "collision_status": "not screened; endpoint stacking allowed in zero-thickness model",
+        "upstream_interior_agreement": {
+          "passed": true,
+          "tolerance": 1e-10,
+          "states": [
+            {
+              "gamma_radians": 0.15,
+              "max_scaled_coordinate_error": 3.6440203420000814e-15
+            },
+            {
+              "gamma_radians": 0.7,
+              "max_scaled_coordinate_error": 7.940277788015743e-16
+            },
+            {
+              "gamma_radians": 1.5707963267948966,
+              "max_scaled_coordinate_error": 6.805952389727779e-16
+            },
+            {
+              "gamma_radians": 2.8,
+              "max_scaled_coordinate_error": 9.074603186303705e-16
+            }
+          ],
+          "max_scaled_coordinate_error": 3.6440203420000814e-15
+        }
+      },
+      "exact_pi_normal_extent": 4.2423009548996296e-16,
+      "engineering_benchmark_feasibility": "not assessed; illustrative designs",
+      "collision_status": "not screened; flat-pattern illustration"
+    },
+    {
+      "name": "boundary_controls",
+      "left_lengths": [
+        0.76,
+        0.84,
+        0.8,
+        0.88
+      ],
+      "bottom_lengths": [
+        1.12,
+        1.26,
+        1.18,
+        1.32
+      ],
+      "boundary_sectors_radians": [
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          1.0524335389525805,
+          1.043706892692609
+        ],
+        [
+          1.0402162341886203,
+          1.0524335389525805
+        ],
+        [
+          1.0506882097005863,
+          1.054178868204575
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          2.1031217486531673,
+          2.0891591146372126
+        ],
+        [
+          1.0995574287564276,
+          1.0821041362364843
+        ],
+        [
+          2.085668456133224,
+          2.1083577364091504
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ]
+      ],
+      "measured_bottom_noncorner_sectors_radians": [
+        [
+          2.1031217486531673,
+          2.089159114637212
+        ],
+        [
+          1.0995574287564283,
+          1.0821041362364843
+        ],
+        [
+          2.085668456133224,
+          2.10835773640915
+        ]
+      ],
+      "reconstructed_left_noncorner_sectors_radians": [
+        [
+          1.052433538952581,
+          1.0437068926926094
+        ],
+        [
+          1.0402162341886225,
+          1.052433538952581
+        ],
+        [
+          1.050688209700589,
+          1.0541788682045778
+        ]
+      ],
+      "material_area_model_units": 14.270515614294478,
+      "shoelace_area_model_units": 14.270515614294478,
+      "geometry_gamma_radians": [
+        0.0,
+        1e-06,
+        0.19634954084936207,
+        0.39269908169872414,
+        0.5890486225480862,
+        0.7853981633974483,
+        0.9817477042468103,
+        1.1780972450961724,
+        1.3744467859455345,
+        1.5707963267948966,
+        1.7671458676442586,
+        1.9634954084936207,
+        2.1598449493429825,
+        2.356194490192345,
+        2.552544031041707,
+        2.748893571891069,
+        2.945243112740431,
+        3.141591653589793,
+        3.141592653589793
+      ],
+      "geometry_checks": {
+        "passed": true,
+        "panel_count": 16,
+        "angle_count": 19,
+        "tolerance": 1e-10,
+        "max_relative_edge_error": 3.3720599897966267e-15,
+        "max_relative_diagonal_error": 2.396313167185549e-15,
+        "max_scaled_planarity_error": 1.0839008765199174e-15,
+        "max_repeat_coordinate_error": 0.0,
+        "max_folded_plane_distance": 4.1118914390783286e-16,
+        "states": [
+          {
+            "gamma_radians": 0.0,
+            "max_relative_edge_error": 2.775557561562891e-16,
+            "max_relative_diagonal_error": 4.387590985754958e-16,
+            "max_scaled_planarity_error": 0.0
+          },
+          {
+            "gamma_radians": 1e-06,
+            "max_relative_edge_error": 1.4565819535967395e-15,
+            "max_relative_diagonal_error": 1.0089334264576605e-15,
+            "max_scaled_planarity_error": 1.2175080734057428e-21
+          },
+          {
+            "gamma_radians": 0.19634954084936207,
+            "max_relative_edge_error": 1.1830181926578362e-15,
+            "max_relative_diagonal_error": 1.1210371405085117e-15,
+            "max_scaled_planarity_error": 1.8707024198088168e-16
+          },
+          {
+            "gamma_radians": 0.39269908169872414,
+            "max_relative_edge_error": 9.251858538542968e-16,
+            "max_relative_diagonal_error": 9.288517068667032e-16,
+            "max_scaled_planarity_error": 2.434397176831846e-16
+          },
+          {
+            "gamma_radians": 0.5890486225480862,
+            "max_relative_edge_error": 8.864756088696516e-16,
+            "max_relative_diagonal_error": 5.608416935371045e-16,
+            "max_scaled_planarity_error": 4.0586097900119306e-16
+          },
+          {
+            "gamma_radians": 0.7853981633974483,
+            "max_relative_edge_error": 9.75101462605313e-16,
+            "max_relative_diagonal_error": 5.7857584605484625e-16,
+            "max_scaled_planarity_error": 3.7858335377355047e-16
+          },
+          {
+            "gamma_radians": 0.9817477042468103,
+            "max_relative_edge_error": 1.1317507827664393e-15,
+            "max_relative_diagonal_error": 8.713866062492905e-16,
+            "max_scaled_planarity_error": 6.162313853487874e-16
+          },
+          {
+            "gamma_radians": 1.1780972450961724,
+            "max_relative_edge_error": 9.714451465470118e-16,
+            "max_relative_diagonal_error": 1.0892332578116132e-15,
+            "max_scaled_planarity_error": 8.783334689040676e-16
+          },
+          {
+            "gamma_radians": 1.3744467859455345,
+            "max_relative_edge_error": 1.3216940769347096e-15,
+            "max_relative_diagonal_error": 7.785446430300984e-16,
+            "max_scaled_planarity_error": 7.380631341631484e-16
+          },
+          {
+            "gamma_radians": 1.5707963267948966,
+            "max_relative_edge_error": 1.9825411154020645e-15,
+            "max_relative_diagonal_error": 7.248189143381747e-16,
+            "max_scaled_planarity_error": 6.353901689944319e-16
+          },
+          {
+            "gamma_radians": 1.7671458676442586,
+            "max_relative_edge_error": 1.5265566588595898e-15,
+            "max_relative_diagonal_error": 8.713866062492905e-16,
+            "max_scaled_planarity_error": 7.922974954484407e-16
+          },
+          {
+            "gamma_radians": 1.9634954084936207,
+            "max_relative_edge_error": 2.1231488824645427e-15,
+            "max_relative_diagonal_error": 1.5356568450142354e-15,
+            "max_scaled_planarity_error": 8.222696304633847e-16
+          },
+          {
+            "gamma_radians": 2.1598449493429825,
+            "max_relative_edge_error": 2.7476044361305847e-15,
+            "max_relative_diagonal_error": 1.5249265609362583e-15,
+            "max_scaled_planarity_error": 9.155218064483603e-16
+          },
+          {
+            "gamma_radians": 2.356194490192345,
+            "max_relative_edge_error": 2.3790493384824773e-15,
+            "max_relative_diagonal_error": 1.0089334264576605e-15,
+            "max_scaled_planarity_error": 6.727660612882237e-16
+          },
+          {
+            "gamma_radians": 2.552544031041707,
+            "max_relative_edge_error": 3.3720599897966267e-15,
+            "max_relative_diagonal_error": 1.9606198640609036e-15,
+            "max_scaled_planarity_error": 1.0839008765199174e-15
+          },
+          {
+            "gamma_radians": 2.748893571891069,
+            "max_relative_edge_error": 2.1231488824645427e-15,
+            "max_relative_diagonal_error": 1.890751275930239e-15,
+            "max_scaled_planarity_error": 6.358135021400945e-16
+          },
+          {
+            "gamma_radians": 2.945243112740431,
+            "max_relative_edge_error": 3.3720599897966267e-15,
+            "max_relative_diagonal_error": 2.396313167185549e-15,
+            "max_scaled_planarity_error": 6.700001656283257e-16
+          },
+          {
+            "gamma_radians": 3.141591653589793,
+            "max_relative_edge_error": 2.7476044361305847e-15,
+            "max_relative_diagonal_error": 1.779530612640225e-15,
+            "max_scaled_planarity_error": 2.875804152612925e-16
+          },
+          {
+            "gamma_radians": 3.141592653589793,
+            "max_relative_edge_error": 3.2471688790634187e-15,
+            "max_relative_diagonal_error": 1.668309949350211e-15,
+            "max_scaled_planarity_error": 1.8268928944877815e-18
+          }
+        ],
+        "collision_status": "not screened; endpoint stacking allowed in zero-thickness model",
+        "upstream_interior_agreement": {
+          "passed": true,
+          "tolerance": 1e-10,
+          "states": [
+            {
+              "gamma_radians": 0.15,
+              "max_scaled_coordinate_error": 4.9479003971285855e-15
+            },
+            {
+              "gamma_radians": 0.7,
+              "max_scaled_coordinate_error": 4.498091270116895e-16
+            },
+            {
+              "gamma_radians": 1.5707963267948966,
+              "max_scaled_coordinate_error": 6.747136905175344e-16
+            },
+            {
+              "gamma_radians": 2.8,
+              "max_scaled_coordinate_error": 1.799236508046758e-15
+            }
+          ],
+          "max_scaled_coordinate_error": 4.9479003971285855e-15
+        }
+      },
+      "exact_pi_normal_extent": 4.1118914390783286e-16,
+      "engineering_benchmark_feasibility": "not assessed; illustrative designs",
+      "collision_status": "not screened; flat-pattern illustration"
+    }
+  ],
+  "image_files": [
+    "figure_1_uniform.pdf",
+    "figure_1_uniform.png",
+    "figure_1_uniform.svg",
+    "figure_2_one_angle.pdf",
+    "figure_2_one_angle.png",
+    "figure_2_one_angle.svg",
+    "figure_3_boundary_controls.pdf",
+    "figure_3_boundary_controls.png",
+    "figure_3_boundary_controls.svg"
+  ]
+}

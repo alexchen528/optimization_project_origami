@@ -10,15 +10,15 @@ Interpreting a compact endpoint as a usable package required an explicit stoppin
 convention: the same angular allowance at different hinges permitted very
 different physical configurations.
 
-The authoritative consolidation is the
-[replayed results table](../outputs/consolidated_replay/results.csv),
-[verification and provenance report](../outputs/consolidated_replay/verification_report.md),
-[coverage benchmarks](../outputs/consolidated_replay/coverage_benchmarks.csv), and
-[stopping benchmarks](../outputs/consolidated_replay/stopping.csv).
+The December 11 uncached reproduction of the saved designs is the
+[replayed results table](../outputs/final_numerical_review/consolidated_replay_v2/results.csv),
+[verification and provenance report](../outputs/final_numerical_review/consolidated_replay_v2/verification_report.md),
+[coverage benchmarks](../outputs/final_numerical_review/consolidated_replay_v2/coverage_benchmarks.csv), and
+[stopping benchmarks](../outputs/final_numerical_review/consolidated_replay_v2/stopping.csv).
 The [registry](../folding_demo/studies/consolidation/design_registry.json) identifies
 eleven distinct saved designs and all reused roles. It references exact archive
 records; it does not replace their full-precision inputs with rounded report values.
-The [starting snapshot](Consolidation-Starting-State.json) records commit
+The historical [starting snapshot](Consolidation-Starting-State.json) records commit
 `1e81086c060845395c797433b5d19f39b5bab590` and the pre-existing visualization changes.
 
 ## One optimization problem, several engineering requirements
@@ -53,7 +53,7 @@ keeps descriptive family names separate from measured folding-mode identities.
 
 ## Geometry freedom
 
-![Replay of the shared 4×4 benchmark: footprint, material and coverage](../outputs/consolidated_replay/figure_1_geometry.png)
+![Replay of the shared 4×4 benchmark: footprint, material and coverage](../outputs/final_numerical_review/consolidated_replay_v2/figure_1_geometry.png)
 
 The paired uniform and one-angle audit reproduced 115.396488528 and
 97.928865784 cm² endpoint areas, a 15.13704877% reduction. Both families used
@@ -75,9 +75,32 @@ The later general-boundary design uses about 898.423 cm² of sheet and covers
 about 38.257% of the target. The shared cap permits unequal material use, and span
 feasibility alone does not establish a useful continuous deployed surface.
 
+## Fixed-parameter mechanism and strict witnesses
+
+The [final numerical review](Final-Numerical-Review.md) freezes the one-angle
+winner's a, b and alpha and varies only delta at 128 values, with 401 deployment
+states each. Its delta=0 counterfactual has the same 97.928866 cm² endpoint but
+only 23.7083 cm minimum Y span, so it is infeasible. At the winning delta, Y
+reaches 30.0001 cm. The endpoint area spread through that delta is only
+1.49e-12 cm²; 55/85-digit representative calculations and unchanged extremum
+support vertices explain the numerical plateau. Three nearby base triples show
+the same local behavior. This supports an indirect gain through deployment
+feasibility, not a general invariance theorem. Actual material increases along
+the sweep, and the counterfactual is distinct from the optimized uniform baseline.
+
+Nearby strict repairs remove the tiny historical signed panel-bound violations.
+One angle uses delta minus 0.0001 degrees; bounded minimum-displacement SLSQP
+repairs G and general in 49/82 geometry evaluations. All raw margins are
+nonnegative on both original and independent paths, and complete sampled
+verification passes. Strict areas are 97.928865784, 86.060877957 and
+85.565903085 cm². Rounded savings remain 15.14%, 25.42% and 25.85%; historical
+results above remain the saved tolerance-based designs. The
+[review](Final-Numerical-Review.md) also records the precision extension to the
+earlier Miura families, raw flags, real rejected controls and 226 passing tests.
+
 ## Deployment coverage
 
-![Discrete verified mode comparisons at the tested coverage requirements](../outputs/consolidated_replay/figure_2_coverage.png)
+![Discrete verified mode comparisons at the tested coverage requirements](../outputs/final_numerical_review/consolidated_replay_v2/figure_2_coverage.png)
 
 At 45% required coverage, the verified 4×4 mode A design is slightly smaller than
 B2: 91.147284096 versus 91.962934141 cm². At 50%, A needs a different design with
@@ -103,7 +126,7 @@ that an alternate mode is uniformly superior across requirements or layouts.
 
 ## A usable package depends on the stopping convention
 
-![Refined stopping dimensions and added-engine-shortfall sensitivity](../outputs/consolidated_replay/figure_3_stopping.png)
+![Refined stopping dimensions and added-engine-shortfall sensitivity](../outputs/final_numerical_review/consolidated_replay_v2/figure_3_stopping.png)
 
 The four designs in Figure 3 are fixed throughout replay. A saved and T2 saved
 are the endpoint winners. A redesigned was previously optimized for XY box area

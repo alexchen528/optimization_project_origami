@@ -1,0 +1,8 @@
+{
+  "status": "failed diagnostic run",
+  "blocking_design": "rffqm_4x4_b2_45_50",
+  "rejection_stage": "independent_motion",
+  "cause": "An added global float64-coordinate agreement gate also applied to existing mixed-mode precision recovery. Exact-input independent flat reconstruction differs from float64 marching; the diagnostic is retained separately. Existing general-mode precision acceptance is preserved in the final implementation.",
+  "diagnostic": "../b2_motion_diagnostic.json",
+  "next_run": "../consolidated_replay_v2"
+}

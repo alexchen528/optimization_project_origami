@@ -1,0 +1,1 @@
+conda run --no-capture-output -n origami python -m folding_demo.studies.miura.final_numerical_review --workers 4 --output-dir NEW_DIRECTORY

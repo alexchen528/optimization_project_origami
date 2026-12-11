@@ -1,0 +1,45 @@
+       Final Report Guidance 
+       18-460/660: Optimization 
+       Final Reports: Due 12/13/2026 
+        
+       Final Project presentations will be in class on December 2.  But, this is many ways, more of a 
+       status update, since we don’t expect everything to be done at that point.  However, the full final 
+       report is to be feature complete, as much as possible, and is due on 13 December, 11:59PM 
+       EDT. 
+       There is no prescribed format for the final project write-up, but we will make a recommendation 
+       here. 
+         ●  It will likely be in the range of 4-8 pages long. 
+         ●  You likely want to include the following sections: 
+            ○  An introduction that motivates the project.  Why is it important or interesting (at 
+              least, to you)?  How is the problem solved today, even if manually (or is it 
+              unsolved)?  At a high level, how did you address the problem?  What makes the 
+              problem or your solution to the problem unique? 
+            ○  Any background information that is important.  Anything outside the pre-reqs of 
+              the class or the class content should go here.  If we do not understand the 
+              problem or solution and we cannot learn it with outside resources, it will be 
+              difficult for us to grade your project highly!  So the best thing to do is to tell us 
+              what we need to know. 
+            ○  A detailed description of your methodology.  You do not need to explain 
+              everything you tried, but if things that did not bring success in solving the problem 
+              were still useful in solving the problem, present them here in a pedagogical way.  
+              For instance, “At first, it may seem that method X would be a natural way to solve 
+              problem Y, but we observed that X has the following 
+              incompatibilities/drawbacks…” 
+            ○  A results section.  Provide compelling evidence your approach works — or if it 
+              doesn’t work, explain your insights as to why not.  Explain any design choices 
+              through ablation studies or argumentation.  If you are presenting a new approach 
+              to an old problem, present any relevant baselines, i.e. compare your approach to 
+              an existing method.  You should also formulate a relevant baseline for a new 
+              problem — often, though, this can be something simple, like random guessing. 
+            ○  A related work section, contrasting your work with existing work.  We don’t need 
+              a survey of a field — just provide some nearest neighbor comparisons in 
+              methodology (if it’s a novel solution) and/or domain (if it’s a novel problem). 
+            ○  A conclusion/discussion section.  You don’t need to resummarize everything we 
+              just read, but paint the landscape of future investigations your project reveals. 
+            ○  Use figures to tell your story clearly and concisely.  A picture is worth 1,000 
+              words, though there is no word min or max. 
+         ●  Please use a readable typesetting.  We recommend ACM journal double column, or a 
+          similar template. 
+         ●  If you have any cool videos you want to show us, feel free to submit them! 
+         ●  Try to have fun with it!  Writing doesn’t have to be scary or boring!  Let us know if you 
+          have any questions or concerns. 

@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-11",
+  "starting_commit": "945f89edcfc0ae29cb85d202e6b09ba7552f19c2",
+  "tests": {
+    "passed": 226,
+    "elapsed_seconds": 91.75,
+    "log": "test_results_final.txt"
+  },
+  "checks": {
+    "pip": "No broken requirements found",
+    "geometry_19_states": true,
+    "git_diff_check": true
+  },
+  "replay": {
+    "designs": 11,
+    "comparisons": 181,
+    "unresolved": [],
+    "additional_collision_states": 7182,
+    "implementation_hashes_match": true,
+    "sha256": "c26d9ca4d815ed8ff41124fa2b5acb5838b406d4b19b81e9892a5ac56bc17976"
+  },
+  "integrity": {
+    "preexisting_files_verified": 235,
+    "historical_and_visualization_files_unchanged": true,
+    "paper_unchanged_until_guarded_install": true,
+    "untouched_original_files_verified_after_install": 227,
+    "paper_manual_edits_preserved": true
+  },
+  "paper": {
+    "pages": 8,
+    "all_pages_visually_inspected": true,
+    "no_overfull_boxes": true,
+    "no_undefined_references": true,
+    "source_staging": "/private/tmp/origami_final_review_paper_20261211",
+    "pdf_sha256": "6e21085a97703ea8d17474f485f8873035a2253124f3ad99a466de83dceef8c9",
+    "guarded_install_completed": true,
+    "installed_files": 15,
+    "target": "/Users/alexchen/Desktop/cmu_fall_2026/optimization/final_project/paper",
+    "target_matches_inspected_pdf": true,
+    "manifest_files_verified": 37
+  },
+  "current_authoritative_outputs": [
+    "study_v2",
+    "consolidated_replay_v2",
+    "limits"
+  ],
+  "scope": "Ready for the sampled rigid zero-thickness course-project model; author should review attribution and unavailable separate professor feedback."
+}

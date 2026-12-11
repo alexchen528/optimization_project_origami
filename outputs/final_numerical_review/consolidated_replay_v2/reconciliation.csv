@@ -1,0 +1,12 @@
+case,quantity,before,after,difference,classification,explanation
+G milestone versus later best,endpoint_cm2,86.0608786645201,85.56584696217341,-0.4950317023466937,different benchmark or design,Same span/material benchmark; different saved design and later search/precision effort
+A_saved,input_height_cm,6.5333037220450425,6.53330372204503,-1.2434497875801753e-14,changed sampling or numerical precision,Original 0.01 degree input grid versus refined extrema; cap decision unchanged
+A_saved,earliest_engine_activation_degrees,177.0,179.4616222143771,2.4616222143770794,different benchmark or design,3 degrees input shortfall versus 3 degrees selected-perimeter residual
+A_redesigned,input_height_cm,3.9806659157079776,3.9806659157079736,-3.9968028886505635e-15,changed sampling or numerical precision,Original 0.01 degree input grid versus refined extrema; cap decision unchanged
+A_redesigned,earliest_engine_activation_degrees,177.0,179.2216681829667,2.2216681829667033,different benchmark or design,3 degrees input shortfall versus 3 degrees selected-perimeter residual
+T2_saved,input_height_cm,10.485231147611135,10.747609100655396,0.26237795304426115,changed sampling or numerical precision,Original 0.01 degree input grid versus refined extrema; cap decision unchanged
+T2_saved,earliest_engine_activation_degrees,177.0,179.9996414649651,2.999641464965091,different benchmark or design,3 degrees input shortfall versus 3 degrees selected-perimeter residual
+T2_fallback,input_height_cm,10.483929098972409,10.747579836146329,0.2636507371739203,changed sampling or numerical precision,Original 0.01 degree input grid versus refined extrema; cap decision unchanged
+T2_fallback,earliest_engine_activation_degrees,177.0,179.9996411811289,2.999641181128905,different benchmark or design,3 degrees input shortfall versus 3 degrees selected-perimeter residual
+rffqm_4x6_a_endpoint,geometry_evaluations_in_followup,3600,3600,0,different benchmark or design,Confirmation versus followup discovery+repair+confirmation; earlier studies and setup are additional
+rffqm_4x6_t2_endpoint,geometry_evaluations_in_followup,3600,18000,14400,different benchmark or design,Confirmation versus followup discovery+repair+confirmation; earlier studies and setup are additional

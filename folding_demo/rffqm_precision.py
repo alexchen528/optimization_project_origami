@@ -7,11 +7,46 @@ import mpmath as mp
 import numpy as np
 
 from .adapter import RFFQM, boundary_vertices, input_crease
-from .geometry import GeometryError
+from .geometry import GeometryError, TOLERANCE
 from .near_closure_creases import interior_creases
 
 
 PRECISIONS = (55, 85)
+
+
+def miura_seed(x, variable_names, rows, columns):
+    """Rebuild Miura-referenced boundary inputs at the current working precision.
+
+    Only the boundary parameter arithmetic is specialized here. The independent
+    march, hinge propagation and contact predicates are shared by all families.
+    Inputs are the exact saved binary floats; pi and sums are evaluated by mp.
+    """
+    if variable_names is None:
+        raise ValueError("Miura precision reconstruction requires the parameter names")
+    p = dict(zip(variable_names, map(mp.mpf, x), strict=True))
+    alpha = p["alpha"]
+    left = [p.get(f"left_{i}", p.get("a")) for i in range(rows)]
+    bottom = [p.get(f"bottom_{j}", p.get("b")) for j in range(columns)]
+    if p.get("t", 0):
+        if columns != 4:
+            raise ValueError("The redistribution parameter requires four columns")
+        bottom = [p["b"] * (1 + sign*p["t"]) for sign in (1, 1, -1, -1)]
+    pairs = [[alpha, alpha] for _ in range(rows+1)]
+    for i in range(1, rows):
+        for sector, name in enumerate(("alpha", "beta")):
+            pairs[i][sector] += p.get(f"left_offset_{i}_{name}", 0)
+    for j in range(1, columns+1):
+        reference = mp.pi-alpha if j % 2 else alpha
+        pair = [reference, reference]
+        for sector, name in enumerate(("alpha", "beta")):
+            if f"bottom_offset_{j}_{name}" in p:
+                pair[sector] += p[f"bottom_offset_{j}_{name}"]
+            elif j == 2:
+                pair[sector] += p.get("delta", 0) + (1 if sector == 0 else -1)*p.get("s", 0)
+            if j == 3:
+                pair[sector] += p.get("delta2", 0)
+        pairs.append(pair)
+    return [*left, *bottom, *(value for pair in pairs for value in pair)]
 
 
 def dot(a, b):
@@ -138,7 +173,7 @@ def rotation(axis, sine, cosine):
 class PreciseMesh:
     """Use independent rigid panel transforms rooted at the physical anchor."""
 
-    def __init__(self, x, model, digits):
+    def __init__(self, x, model, digits, *, variable_names=None):
         self.digits = digits
         self.faces = model.faces.tolist()
         self.creases = interior_creases(model.faces)
@@ -146,8 +181,28 @@ class PreciseMesh:
         rows, columns = model.panel_rows, model.panel_columns
         with mp.workdps(digits):
             self.epsilon = mp.mpf(10)**(15-digits)
-            flat, signs = flat_march(x, model.boundary_signs, rows, columns)
-            if signs != model.interior_signs:
+            if hasattr(model, "boundary_signs"):
+                seed = list(map(mp.mpf, x))
+                self.boundary_signs = model.boundary_signs
+                expected_signs = model.interior_signs
+                self.seed_record = {"representation": "absolute boundary inputs", "input_vector": list(map(float, x))}
+            else:
+                seed = miura_seed(x, variable_names, rows, columns)
+                double_seed = np.r_[model.left_lengths, model.bottom_lengths, model.boundary_sectors.ravel()]
+                seed_gap = float(np.max(abs(np.array(list(map(float, seed))) - double_seed)))
+                seed_roundoff = 8*np.finfo(float).eps*max(1., float(np.max(abs(double_seed))))
+                if seed_gap > seed_roundoff:
+                    raise GeometryError("Independent Miura boundary inputs differ from the original design")
+                self.boundary_signs = tuple(int(model._engine.sigmas[i,j]) for i,j in boundary_vertices(rows,columns))
+                expected_signs = tuple(map(int, model._engine.sigmas[1:rows,1:columns].ravel()))
+                self.seed_record = {"representation": "independent Miura parameter arithmetic",
+                                    "variable_names": list(variable_names), "input_vector": list(map(float, x)),
+                                    "max_seed_difference_from_float64": seed_gap,
+                                    "boundary_roundoff_check_limit": seed_roundoff}
+            self.seed_record["absolute_seed_decimal"] = [mp.nstr(value, digits) for value in seed]
+            flat, signs = flat_march(seed, self.boundary_signs, rows, columns)
+            self.interior_signs = signs
+            if signs != expected_signs:
                 raise GeometryError("Independent march changed the interior mode")
             origin, x_vertex, _, y_vertex = [flat[i] for i in self.faces[-1]]
             x_axis = unit(x_vertex-origin)
@@ -156,6 +211,14 @@ class PreciseMesh:
             frame = mp.matrix([list(axis) for axis in (x_axis, y_axis, z_axis)])
             self.flat = [frame*(v-origin) for v in flat]
             self.scale = max(norm(v-u) for u, v in combinations(self.flat, 2))
+            self.flat_agreement_scaled = float(np.max(abs(float_vertices(self.flat)-model.flat_vertices)))/float(self.scale)
+            # The established general-mode checker deliberately reconstructs
+            # ill-conditioned float64 marches from their exact boundary inputs.
+            # Record that static discrepancy; do not require its corrected mesh
+            # to reproduce float64 marching error. The newly supported Miura
+            # families additionally require agreement with their valid flat path.
+            if not hasattr(model, "boundary_signs") and self.flat_agreement_scaled > TOLERANCE:
+                raise GeometryError("Independent input reconstruction changed the flat geometry")
             self.factors, self.hinge_cycle_residual = crease_multipliers(
                 self.flat, self.creases, signs, self.epsilon, rows, columns)
             edges = [[] for _ in self.faces]
