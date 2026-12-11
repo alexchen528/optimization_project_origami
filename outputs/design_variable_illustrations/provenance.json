@@ -1,0 +1,629 @@
+{
+  "command": "conda run -n origami python -m folding_demo.visualization.design_variables --output-dir outputs/design_variable_illustrations",
+  "git_revision": "8e7f631d8f441779c41ca78aa59a046ca2de6b8b",
+  "upstream_revision": "9a9566f0fb0f636c02ac07138a07fa027c78a133",
+  "python": "3.12.16",
+  "numpy": "2.5.4",
+  "matplotlib": "3.11.2",
+  "clipped_annotation_count": 0,
+  "source_sha256": {
+    "folding_demo/visualization/design_variables.py": "7bc80bf8b9a52943d3251b1e6a94f5e8a93c17c2c54882fb170f5ef5db718548",
+    "folding_demo/adapter.py": "c8def0ff8bfd5665a31bab2e8661473bb258a5bbdc379d56e604550a65912d2b",
+    "folding_demo/geometry.py": "9b5ff551592b7f456e9a8f828117ccc75dfe088cf200fe535fb3c20933774199",
+    "docs/Uniform-Miura-Baseline.md": "9657b9097248174706b437a6788c715ad4a0ebfa43015a1505c18c279c2f5c70",
+    "docs/Nonuniform-Miura-Milestone.md": "aeba31b068630d20310ed3c52b57d63a98453045c3fe2cf5cbda6821c92e67a0",
+    "docs/RFFQM-Design-Space.md": "2a7d5f0684977d659a5db2439e66c961178e6a53f1ff0d9daaaa9a606dad4b80",
+    "docs/RFFQM-Boundary-Lengths.md": "a5cd005befb53df2545f64851fee48eca2b877f806dd5f86539e42796f03b702",
+    "docs/RFFQM-Boundary-Angles.md": "a2ef95fd880f48cc46f869e50ab690b12e5501655dfc6ea78d6f28778f8f6be6",
+    "docs/RFFQM-General-Boundary.md": "53ffa1d53b2a2aabafd97fc1e4aad372117e002b169f3dc43dec27cd673e2f9f"
+  },
+  "inputs": {
+    "uniform": {
+      "a": 0.8,
+      "b": 1.2,
+      "alpha": 1.0471975511965976
+    },
+    "one_angle": {
+      "a": 0.8,
+      "b": 1.2,
+      "alpha": 1.0471975511965976,
+      "delta": 0.08726646259971647
+    },
+    "boundary_controls": {
+      "a": 0.8,
+      "b": 1.2,
+      "alpha": 1.0471975511965976,
+      "left_lengths": [
+        0.76,
+        0.84,
+        0.8,
+        0.88
+      ],
+      "bottom_lengths": [
+        1.12,
+        1.26,
+        1.18,
+        1.32
+      ],
+      "bottom_offsets": [
+        [
+          0.008726646259971648,
+          -0.005235987755982988
+        ],
+        [
+          0.05235987755982989,
+          0.03490658503988659
+        ],
+        [
+          -0.008726646259971648,
+          0.013962634015954637
+        ]
+      ],
+      "left_offsets": [
+        [
+          0.005235987755982988,
+          -0.003490658503988659
+        ],
+        [
+          -0.006981317007977318,
+          0.005235987755982988
+        ],
+        [
+          0.003490658503988659,
+          0.006981317007977318
+        ]
+      ]
+    }
+  },
+  "geometry_tolerance": 1e-10,
+  "designs": [
+    {
+      "name": "uniform",
+      "left_lengths": [
+        0.8,
+        0.8,
+        0.8,
+        0.8
+      ],
+      "bottom_lengths": [
+        1.2,
+        1.2,
+        1.2,
+        1.2
+      ],
+      "boundary_sectors_radians": [
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          2.0943951023931957,
+          2.0943951023931957
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          2.0943951023931957,
+          2.0943951023931957
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ]
+      ],
+      "measured_bottom_vertex_0_2_sectors_radians": [
+        1.0471975511965979,
+        1.0471975511965974
+      ],
+      "material_area_model_units": 13.302150202128976,
+      "shoelace_area_model_units": 13.302150202128976,
+      "geometry_gamma_radians": [
+        0.0,
+        0.17453292519943295,
+        0.3490658503988659,
+        0.5235987755982988,
+        0.6981317007977318,
+        0.8726646259971648,
+        1.0471975511965976,
+        1.2217304763960306,
+        1.3962634015954636,
+        1.5707963267948966,
+        1.7453292519943295,
+        1.9198621771937625,
+        2.0943951023931953,
+        2.2689280275926285,
+        2.443460952792061,
+        2.6179938779914944,
+        2.792526803190927,
+        2.96705972839036,
+        3.141592653589793
+      ],
+      "geometry_checks": [
+        {
+          "max_relative_edge_error": 0.0,
+          "max_relative_diagonal_error": 0.0,
+          "max_scaled_planarity_error": 0.0
+        },
+        {
+          "max_relative_edge_error": 9.71445146547012e-16,
+          "max_relative_diagonal_error": 1.049062151062893e-15,
+          "max_scaled_planarity_error": 1.2445860778496324e-16
+        },
+        {
+          "max_relative_edge_error": 1.1102230246251573e-15,
+          "max_relative_diagonal_error": 8.392497208503151e-16,
+          "max_scaled_planarity_error": 3.063596499322173e-16
+        },
+        {
+          "max_relative_edge_error": 1.3877787807814457e-15,
+          "max_relative_diagonal_error": 1.2588745812754732e-15,
+          "max_scaled_planarity_error": 5.552768655021448e-16
+        },
+        {
+          "max_relative_edge_error": 7.401486830834376e-16,
+          "max_relative_diagonal_error": 1.0490621510628944e-15,
+          "max_scaled_planarity_error": 5.094052599087507e-16
+        },
+        {
+          "max_relative_edge_error": 1.5265566588595902e-15,
+          "max_relative_diagonal_error": 8.392497208503157e-16,
+          "max_scaled_planarity_error": 4.5953947489832605e-16
+        },
+        {
+          "max_relative_edge_error": 1.3877787807814457e-15,
+          "max_relative_diagonal_error": 1.049062151062893e-15,
+          "max_scaled_planarity_error": 7.65899124830542e-16
+        },
+        {
+          "max_relative_edge_error": 2.220446049250313e-15,
+          "max_relative_diagonal_error": 8.392497208503144e-16,
+          "max_scaled_planarity_error": 5.0940525990875e-16
+        },
+        {
+          "max_relative_edge_error": 2.4980018054066022e-15,
+          "max_relative_diagonal_error": 1.2588745812754728e-15,
+          "max_scaled_planarity_error": 6.031455608040525e-16
+        },
+        {
+          "max_relative_edge_error": 2.4980018054066022e-15,
+          "max_relative_diagonal_error": 1.049062151062894e-15,
+          "max_scaled_planarity_error": 8.914592048403127e-16
+        },
+        {
+          "max_relative_edge_error": 3.0531133177191805e-15,
+          "max_relative_diagonal_error": 1.049062151062894e-15,
+          "max_scaled_planarity_error": 9.765213841589412e-16
+        },
+        {
+          "max_relative_edge_error": 3.3306690738754696e-15,
+          "max_relative_diagonal_error": 1.258874581275474e-15,
+          "max_scaled_planarity_error": 8.914592048403113e-16
+        },
+        {
+          "max_relative_edge_error": 3.608224830031759e-15,
+          "max_relative_diagonal_error": 1.4686870114880527e-15,
+          "max_scaled_planarity_error": 1.1461618347946876e-15
+        },
+        {
+          "max_relative_edge_error": 3.0531133177191805e-15,
+          "max_relative_diagonal_error": 1.6784994417006301e-15,
+          "max_scaled_planarity_error": 1.1461618347946886e-15
+        },
+        {
+          "max_relative_edge_error": 3.0531133177191805e-15,
+          "max_relative_diagonal_error": 1.888311871913211e-15,
+          "max_scaled_planarity_error": 9.573739060381724e-16
+        },
+        {
+          "max_relative_edge_error": 3.0531133177191805e-15,
+          "max_relative_diagonal_error": 2.3079367323383667e-15,
+          "max_scaled_planarity_error": 9.551348623289053e-16
+        },
+        {
+          "max_relative_edge_error": 3.3306690738754704e-15,
+          "max_relative_diagonal_error": 2.09812430212579e-15,
+          "max_scaled_planarity_error": 8.27783547351718e-16
+        },
+        {
+          "max_relative_edge_error": 3.469446951953615e-15,
+          "max_relative_diagonal_error": 2.937374022976106e-15,
+          "max_scaled_planarity_error": 2.967859108718331e-16
+        },
+        {
+          "max_relative_edge_error": 4.024558464266191e-15,
+          "max_relative_diagonal_error": 2.09812430212579e-15,
+          "max_scaled_planarity_error": 1.4455420329761146e-31
+        }
+      ],
+      "exact_pi_normal_extent": 4.2423009548996237e-16,
+      "engineering_benchmark_feasibility": "not assessed; illustrative designs",
+      "collision_status": "not screened; flat-pattern illustration"
+    },
+    {
+      "name": "one_angle",
+      "left_lengths": [
+        0.8,
+        0.8,
+        0.8,
+        0.8
+      ],
+      "bottom_lengths": [
+        1.2,
+        1.2,
+        1.2,
+        1.2
+      ],
+      "boundary_sectors_radians": [
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          2.0943951023931957,
+          2.0943951023931957
+        ],
+        [
+          1.134464013796314,
+          1.134464013796314
+        ],
+        [
+          2.0943951023931957,
+          2.0943951023931957
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ]
+      ],
+      "measured_bottom_vertex_0_2_sectors_radians": [
+        1.1344640137963145,
+        1.1344640137963136
+      ],
+      "material_area_model_units": 14.154957454874902,
+      "shoelace_area_model_units": 14.154957454874902,
+      "geometry_gamma_radians": [
+        0.0,
+        0.17453292519943295,
+        0.3490658503988659,
+        0.5235987755982988,
+        0.6981317007977318,
+        0.8726646259971648,
+        1.0471975511965976,
+        1.2217304763960306,
+        1.3962634015954636,
+        1.5707963267948966,
+        1.7453292519943295,
+        1.9198621771937625,
+        2.0943951023931953,
+        2.2689280275926285,
+        2.443460952792061,
+        2.6179938779914944,
+        2.792526803190927,
+        2.96705972839036,
+        3.141592653589793
+      ],
+      "geometry_checks": [
+        {
+          "max_relative_edge_error": 0.0,
+          "max_relative_diagonal_error": 0.0,
+          "max_scaled_planarity_error": 0.0
+        },
+        {
+          "max_relative_edge_error": 1.1618640379002274e-15,
+          "max_relative_diagonal_error": 1.4686870114880521e-15,
+          "max_scaled_planarity_error": 2.0104852026801712e-16
+        },
+        {
+          "max_relative_edge_error": 1.1618640379002274e-15,
+          "max_relative_diagonal_error": 1.0490621510628938e-15,
+          "max_scaled_planarity_error": 4.882606920794711e-16
+        },
+        {
+          "max_relative_edge_error": 1.2490009027033013e-15,
+          "max_relative_diagonal_error": 1.1920881982563e-15,
+          "max_scaled_planarity_error": 6.510142561059596e-16
+        },
+        {
+          "max_relative_edge_error": 1.2952601953960157e-15,
+          "max_relative_diagonal_error": 1.2588745812754728e-15,
+          "max_scaled_planarity_error": 9.095052107362667e-16
+        },
+        {
+          "max_relative_edge_error": 1.665334536937734e-15,
+          "max_relative_diagonal_error": 1.8883118719132087e-15,
+          "max_scaled_planarity_error": 8.542929958700495e-16
+        },
+        {
+          "max_relative_edge_error": 1.3877787807814453e-15,
+          "max_relative_diagonal_error": 5.9604409912815e-16,
+          "max_scaled_planarity_error": 7.084566904682506e-16
+        },
+        {
+          "max_relative_edge_error": 1.942890293094023e-15,
+          "max_relative_diagonal_error": 1.2588745812754724e-15,
+          "max_scaled_planarity_error": 6.904359311661413e-16
+        },
+        {
+          "max_relative_edge_error": 1.1102230246251567e-15,
+          "max_relative_diagonal_error": 1.39076956463235e-15,
+          "max_scaled_planarity_error": 1.0339638185212306e-15
+        },
+        {
+          "max_relative_edge_error": 1.8041124150158798e-15,
+          "max_relative_diagonal_error": 8.392497208503159e-16,
+          "max_scaled_planarity_error": 8.041940810720701e-16
+        },
+        {
+          "max_relative_edge_error": 2.498001805406603e-15,
+          "max_relative_diagonal_error": 1.888311871913209e-15,
+          "max_scaled_planarity_error": 8.041940810720671e-16
+        },
+        {
+          "max_relative_edge_error": 1.942890293094024e-15,
+          "max_relative_diagonal_error": 1.13007208075276e-15,
+          "max_scaled_planarity_error": 8.807839935551235e-16
+        },
+        {
+          "max_relative_edge_error": 1.9428902930940216e-15,
+          "max_relative_diagonal_error": 1.0188105198175004e-15,
+          "max_scaled_planarity_error": 6.031455608040531e-16
+        },
+        {
+          "max_relative_edge_error": 2.359223927328458e-15,
+          "max_relative_diagonal_error": 8.39249720850315e-16,
+          "max_scaled_planarity_error": 8.041940810720692e-16
+        },
+        {
+          "max_relative_edge_error": 2.081668171172169e-15,
+          "max_relative_diagonal_error": 1.4686870114880521e-15,
+          "max_scaled_planarity_error": 4.785976341038023e-16
+        },
+        {
+          "max_relative_edge_error": 1.8041124150158798e-15,
+          "max_relative_diagonal_error": 9.9340683188025e-16,
+          "max_scaled_planarity_error": 7.102897805636804e-16
+        },
+        {
+          "max_relative_edge_error": 2.3237280758004547e-15,
+          "max_relative_diagonal_error": 1.39076956463235e-15,
+          "max_scaled_planarity_error": 5.528834307370475e-16
+        },
+        {
+          "max_relative_edge_error": 2.468961080537983e-15,
+          "max_relative_diagonal_error": 2.18549503013655e-15,
+          "max_scaled_planarity_error": 4.116707795964167e-16
+        },
+        {
+          "max_relative_edge_error": 1.387778780781446e-15,
+          "max_relative_diagonal_error": 1.258874581275472e-15,
+          "max_scaled_planarity_error": 1.3179942065370464e-31
+        }
+      ],
+      "exact_pi_normal_extent": 4.2423009548996296e-16,
+      "engineering_benchmark_feasibility": "not assessed; illustrative designs",
+      "collision_status": "not screened; flat-pattern illustration"
+    },
+    {
+      "name": "boundary_controls",
+      "left_lengths": [
+        0.76,
+        0.84,
+        0.8,
+        0.88
+      ],
+      "bottom_lengths": [
+        1.12,
+        1.26,
+        1.18,
+        1.32
+      ],
+      "boundary_sectors_radians": [
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          1.0524335389525805,
+          1.043706892692609
+        ],
+        [
+          1.0402162341886203,
+          1.0524335389525805
+        ],
+        [
+          1.0506882097005863,
+          1.054178868204575
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ],
+        [
+          2.1031217486531673,
+          2.0891591146372126
+        ],
+        [
+          1.0995574287564276,
+          1.0821041362364843
+        ],
+        [
+          2.085668456133224,
+          2.1083577364091504
+        ],
+        [
+          1.0471975511965976,
+          1.0471975511965976
+        ]
+      ],
+      "measured_bottom_vertex_0_2_sectors_radians": [
+        1.0995574287564283,
+        1.0821041362364843
+      ],
+      "material_area_model_units": 14.270515614294478,
+      "shoelace_area_model_units": 14.270515614294478,
+      "geometry_gamma_radians": [
+        0.0,
+        0.17453292519943295,
+        0.3490658503988659,
+        0.5235987755982988,
+        0.6981317007977318,
+        0.8726646259971648,
+        1.0471975511965976,
+        1.2217304763960306,
+        1.3962634015954636,
+        1.5707963267948966,
+        1.7453292519943295,
+        1.9198621771937625,
+        2.0943951023931953,
+        2.2689280275926285,
+        2.443460952792061,
+        2.6179938779914944,
+        2.792526803190927,
+        2.96705972839036,
+        3.141592653589793
+      ],
+      "geometry_checks": [
+        {
+          "max_relative_edge_error": 0.0,
+          "max_relative_diagonal_error": 0.0,
+          "max_scaled_planarity_error": 0.0
+        },
+        {
+          "max_relative_edge_error": 1.387778780781445e-15,
+          "max_relative_diagonal_error": 6.5813864786324395e-16,
+          "max_scaled_planarity_error": 1.4855578039658263e-16
+        },
+        {
+          "max_relative_edge_error": 1.1920247955271379e-15,
+          "max_relative_diagonal_error": 7.714344614064616e-16,
+          "max_scaled_planarity_error": 2.536631118757454e-16
+        },
+        {
+          "max_relative_edge_error": 1.2816500269125203e-15,
+          "max_relative_diagonal_error": 1.4573482826610651e-15,
+          "max_scaled_planarity_error": 2.1553321145328545e-16
+        },
+        {
+          "max_relative_edge_error": 9.902819349206343e-16,
+          "max_relative_diagonal_error": 8.968297124068092e-16,
+          "max_scaled_planarity_error": 4.671986536723755e-16
+        },
+        {
+          "max_relative_edge_error": 1.1240199965988756e-15,
+          "max_relative_diagonal_error": 1.0892332578116132e-15,
+          "max_scaled_planarity_error": 7.042644403986138e-16
+        },
+        {
+          "max_relative_edge_error": 9.991288858656673e-16,
+          "max_relative_diagonal_error": 8.77518197150992e-16,
+          "max_scaled_planarity_error": 4.538061653993495e-16
+        },
+        {
+          "max_relative_edge_error": 1.387778780781445e-15,
+          "max_relative_diagonal_error": 8.77518197150992e-16,
+          "max_scaled_planarity_error": 4.587960023176328e-16
+        },
+        {
+          "max_relative_edge_error": 1.942890293094023e-15,
+          "max_relative_diagonal_error": 1.3003923896133844e-15,
+          "max_scaled_planarity_error": 8.59645522757173e-16
+        },
+        {
+          "max_relative_edge_error": 1.718202300015123e-15,
+          "max_relative_diagonal_error": 7.248189143381747e-16,
+          "max_scaled_planarity_error": 6.353901689944319e-16
+        },
+        {
+          "max_relative_edge_error": 1.2490009027033005e-15,
+          "max_relative_diagonal_error": 6.535399546869678e-16,
+          "max_scaled_planarity_error": 9.717731996385442e-16
+        },
+        {
+          "max_relative_edge_error": 1.9982577717313346e-15,
+          "max_relative_diagonal_error": 1.742773212498581e-15,
+          "max_scaled_planarity_error": 1.0465249842261263e-15
+        },
+        {
+          "max_relative_edge_error": 1.718202300015123e-15,
+          "max_relative_diagonal_error": 1.1146220482400438e-15,
+          "max_scaled_planarity_error": 7.8489373816959395e-16
+        },
+        {
+          "max_relative_edge_error": 2.1231488824645427e-15,
+          "max_relative_diagonal_error": 8.837261838903571e-16,
+          "max_scaled_planarity_error": 1.1586526611074955e-15
+        },
+        {
+          "max_relative_edge_error": 2.872495546863793e-15,
+          "max_relative_diagonal_error": 1.5249265609362583e-15,
+          "max_scaled_planarity_error": 7.181154818884693e-16
+        },
+        {
+          "max_relative_edge_error": 1.9982577717313346e-15,
+          "max_relative_diagonal_error": 1.742773212498581e-15,
+          "max_scaled_planarity_error": 1.1960285534012877e-15
+        },
+        {
+          "max_relative_edge_error": 2.3729311039309596e-15,
+          "max_relative_diagonal_error": 2.0019719392202533e-15,
+          "max_scaled_planarity_error": 8.596455227571752e-16
+        },
+        {
+          "max_relative_edge_error": 2.6227133253973766e-15,
+          "max_relative_diagonal_error": 2.1784665156232265e-15,
+          "max_scaled_planarity_error": 4.592189316640287e-16
+        },
+        {
+          "max_relative_edge_error": 3.2471688790634187e-15,
+          "max_relative_diagonal_error": 1.755036394301984e-15,
+          "max_scaled_planarity_error": 1.8268928944877815e-18
+        }
+      ],
+      "exact_pi_normal_extent": 4.1118914390783286e-16,
+      "engineering_benchmark_feasibility": "not assessed; illustrative designs",
+      "collision_status": "not screened; flat-pattern illustration"
+    }
+  ],
+  "image_files": [
+    "figure_1_uniform.png",
+    "figure_1_uniform.svg",
+    "figure_2_one_angle.png",
+    "figure_2_one_angle.svg",
+    "figure_3_boundary_controls.png",
+    "figure_3_boundary_controls.svg"
+  ]
+}
