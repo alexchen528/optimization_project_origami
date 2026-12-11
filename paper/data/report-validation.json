@@ -1,0 +1,11 @@
+{
+  "pages": 6,
+  "repo_commit": "8e7f631d8f441779c41ca78aa59a046ca2de6b8b",
+  "arithmetic_checked": true,
+  "all_pages_visually_reviewed": true,
+  "no_overfull_boxes": true,
+  "no_undefined_citations_or_references": true,
+  "fresh_geometry_endpoint_agreement_cm2": 1e-10,
+  "full_repository_tests_rerun": false,
+  "new_optimization_run": false
+}

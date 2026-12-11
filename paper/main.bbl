@@ -1,0 +1,68 @@
+\begin{thebibliography}{6}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Chen(2026)]{chen2026}
+Alexander Chen.
+\newblock {RFFQM} origami package optimization: Code and consolidated evidence.
+\newblock
+  \href{https://github.com/alexchen528/optimization_project_origami/tree/8e7f631d8f441779c41ca78aa59a046ca2de6b8b}{GitHub
+  repository}, snapshot \texttt{8e7f631}, 2026.
+\newblock Accessed December 10, 2026; private repository.
+
+\bibitem[Feng et~al.(2020)Feng, Dang, James, and Plucinsky]{feng2020}
+Fan Feng, Xiangxin Dang, Richard~D. James, and Paul Plucinsky.
+\newblock The designs and deformations of rigidly and flat-foldable
+  quadrilateral mesh origami.
+\newblock \emph{Journal of the Mechanics and Physics of Solids}, 142:\penalty0
+  104018, 2020.
+\newblock \doi{10.1016/j.jmps.2020.104018}.
+\newblock \href{https://arxiv.org/abs/2003.12896}{Author preprint:
+  arXiv:2003.12896}.
+
+\bibitem[Dang et~al.(2022)Dang, Feng, Plucinsky, James, Duan, and
+  Wang]{dang2022}
+Xiangxin Dang, Fan Feng, Paul Plucinsky, Richard~D. James, Huiling Duan, and
+  Jianxiang Wang.
+\newblock Inverse design of deployable origami structures that approximate a
+  general surface.
+\newblock \emph{International Journal of Solids and Structures},
+  234--235:\penalty0 111224, 2022.
+\newblock \doi{10.1016/j.ijsolstr.2021.111224}.
+\newblock \href{https://arxiv.org/abs/2008.02349}{Author preprint:
+  arXiv:2008.02349}.
+
+\bibitem[Lau et~al.(2011)Lau, Ohgawara, Mitani, and Igarashi]{lau2011}
+Manfred Lau, Akira Ohgawara, Jun Mitani, and Takeo Igarashi.
+\newblock Converting {3D} furniture models to fabricatable parts and
+  connectors.
+\newblock \emph{ACM Transactions on Graphics}, 30\penalty0 (4):\penalty0
+  85:1--85:6, 2011.
+\newblock \doi{10.1145/2010324.1964980}.
+\newblock
+  \href{https://www.jst.go.jp/erato/igarashi/en/projects/furniture/}{Author
+  project page}.
+
+\bibitem[Sardas(n.d.)]{sardas}
+Alon Sardas.
+\newblock {RFFQMOrigami}: Numerical marching and folding implementation.
+\newblock
+  \href{https://github.com/AlonSardas/RFFQMOrigami/tree/9a9566f0fb0f636c02ac07138a07fa027c78a133}{GitHub
+  repository}, pinned snapshot \texttt{9a9566f}, n.d.
+\newblock Pinned upstream snapshot; GNU GPL version 3; accessed December 10,
+  2026.
+
+\bibitem[{The SciPy Community}(2026)]{scipySLSQP}
+{The SciPy Community}.
+\newblock \texttt{minimize(method='SLSQP')}: Sequential least squares
+  programming.
+\newblock
+  \href{https://docs.scipy.org/doc/scipy/reference/optimize.minimize-slsqp.html}{SciPy
+  optimization reference}, 2026.
+\newblock Accessed December 10, 2026; project dependency snapshot uses SciPy
+  1.18.1.
+
+\end{thebibliography}

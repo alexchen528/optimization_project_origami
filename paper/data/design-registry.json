@@ -1,0 +1,644 @@
+{
+  "schema_version": 1,
+  "conventions": {
+    "length_unit_cm": 10,
+    "area_unit_cm2": 100,
+    "frame": "flat last panel: corner 0 origin, x=0->1, y orthogonalized toward 3, z=x cross y; reused along path; should_center=False",
+    "angles": "radians; gamma is engine activation; boundary sectors define the flat pattern; local residual is unsigned hinge rotation remaining to closure",
+    "coverage": "fixed 4x3 target centered in projected enclosing rectangle at gamma=pi/2; retained over 85-95 degrees; clipped projected-panel union",
+    "objective": "fixed-axis enclosing rectangle, including empty space; exact-pi coplanarity required",
+    "requirements": {
+      "span_cm": [
+        40,
+        30
+      ],
+      "material_cap_cm2": 1048.379401448461,
+      "panel_edges_cm": [
+        5,
+        20
+      ],
+      "acute_equivalent_corners_deg": [
+        30,
+        80
+      ]
+    },
+    "verification": {
+      "deployment_states": 401,
+      "geometry_states": 19,
+      "geometry_tolerance": 1e-10,
+      "normalized_feasibility_tolerance": 1e-06,
+      "relative_solve_guard": 5e-06,
+      "standard_collision_states": 361,
+      "near_closure_states": 522,
+      "precision_digits": [
+        55,
+        85
+      ],
+      "collision": "shared original features allowed; stacking only at exact pi; unexpected contacts and unresolved flags reject; nearby probes +/-0.05 degrees"
+    },
+    "original_verification_scope": "same base grids for each selected design; stop studies add their recorded stopping states; final replay repeats verification without historical cache reuse"
+  },
+  "designs": [
+    {
+      "id": "miura_4x4_uniform_window",
+      "mesh": [
+        4,
+        4
+      ],
+      "design_family": "uniform_miura",
+      "folding_mode": "historical",
+      "source": {
+        "path": "outputs/final_baseline_audit/verification.json",
+        "selector": [
+          "results",
+          {
+            "name": "window_tight",
+            "family": "uniform"
+          }
+        ],
+        "revision": "ae1bc8821480da68a80178f126e681bc8fd56a1c",
+        "sha256": "f45dfa6acb510243136939460c5258755b5e439b711b629260678847446bf7fb"
+      },
+      "representation": "baseline_case",
+      "roles": [
+        "geometry_freedom"
+      ],
+      "original_requirements": {
+        "profile": "span_material",
+        "coverage_floor": null,
+        "stowage_height_limit_cm": null
+      },
+      "original_objective": "endpoint XY enclosing rectangle at exact pi",
+      "search_provenance": {
+        "starts": 66,
+        "evaluations": 2755,
+        "unique_parameter_keys": 2755,
+        "seed": 78421,
+        "record": "runs; winner; ranked_checks; checks; original_config; guarded_config"
+      },
+      "aliases": [],
+      "conventions_ref": "#/conventions",
+      "original_verification_scope": {
+        "base": "401 deployment, 19 geometry, 361 standard and 522 near-closure collision states; normalized feasibility 1e-6, geometry 1e-10",
+        "precision": "historical float64 acceptance",
+        "stopping": null
+      }
+    },
+    {
+      "id": "miura_4x4_one_angle_window",
+      "mesh": [
+        4,
+        4
+      ],
+      "design_family": "one_boundary_angle_miura",
+      "folding_mode": "historical",
+      "source": {
+        "path": "outputs/final_baseline_audit/verification.json",
+        "selector": [
+          "results",
+          {
+            "name": "window_tight",
+            "family": "nonuniform"
+          }
+        ],
+        "revision": "ae1bc8821480da68a80178f126e681bc8fd56a1c",
+        "sha256": "f45dfa6acb510243136939460c5258755b5e439b711b629260678847446bf7fb"
+      },
+      "representation": "baseline_case",
+      "roles": [
+        "geometry_freedom"
+      ],
+      "original_requirements": {
+        "profile": "span_material",
+        "coverage_floor": null,
+        "stowage_height_limit_cm": null
+      },
+      "original_objective": "endpoint XY enclosing rectangle at exact pi",
+      "search_provenance": {
+        "starts": 66,
+        "evaluations": 5306,
+        "unique_parameter_keys": 5286,
+        "seed": 78421,
+        "record": "runs; winner; ranked_checks; checks; original_config; guarded_config"
+      },
+      "aliases": [],
+      "conventions_ref": "#/conventions",
+      "original_verification_scope": {
+        "base": "401 deployment, 19 geometry, 361 standard and 522 near-closure collision states; normalized feasibility 1e-6, geometry 1e-10",
+        "precision": "historical float64 acceptance",
+        "stopping": null
+      }
+    },
+    {
+      "id": "rffqm_4x4_bottom_offsets_g",
+      "mesh": [
+        4,
+        4
+      ],
+      "design_family": "independent_boundary_lengths_and_bottom_sector_offsets",
+      "folding_mode": "historical",
+      "source": {
+        "path": "outputs/rffqm_boundary_angles/verification.json",
+        "selector": [
+          "families",
+          {
+            "family": "G"
+          }
+        ],
+        "revision": "96b487fe22c1a8d384a9d11c141598224d391028",
+        "sha256": "b42001f1c89f66b0795659774ac9b32eb7f5a0c7d4854a16cda0564c6c0d6b0b"
+      },
+      "representation": "angles_case",
+      "roles": [
+        "geometry_freedom",
+        "expanded_boundary_angle_milestone",
+        "H_transfer_same_geometry"
+      ],
+      "original_requirements": {
+        "profile": "span_material",
+        "coverage_floor": null,
+        "stowage_height_limit_cm": null
+      },
+      "original_objective": "endpoint XY enclosing rectangle at exact pi",
+      "search_provenance": {
+        "starts": 64,
+        "evaluations": 81724,
+        "seed": 73171,
+        "H_evaluations": 183144,
+        "record": "starts; start_preparation; pilot; checks; transfers; repeat_checks"
+      },
+      "aliases": [
+        {
+          "source": {
+            "path": "outputs/rffqm_boundary_angles/verification.json",
+            "selector": [
+              "families",
+              {
+                "family": "H"
+              }
+            ],
+            "revision": "96b487fe22c1a8d384a9d11c141598224d391028",
+            "sha256": "b42001f1c89f66b0795659774ac9b32eb7f5a0c7d4854a16cda0564c6c0d6b0b"
+          },
+          "representation": "left_offsets_case",
+          "role": "H transfer; six left offsets remain zero"
+        }
+      ],
+      "conventions_ref": "#/conventions",
+      "original_verification_scope": {
+        "base": "401 deployment, 19 geometry, 361 standard and 522 near-closure collision states; normalized feasibility 1e-6, geometry 1e-10",
+        "precision": "historical float64 acceptance",
+        "stopping": null
+      }
+    },
+    {
+      "id": "rffqm_4x4_general_best",
+      "mesh": [
+        4,
+        4
+      ],
+      "design_family": "absolute_general_boundary",
+      "folding_mode": "historical",
+      "source": {
+        "path": "outputs/rffqm_boundary_followup/verification.json",
+        "selector": [
+          "modes",
+          {
+            "mode": "A"
+          },
+          "winner"
+        ],
+        "revision": "271f30c6b0e4476307f461861fc8f4b77eb12935",
+        "sha256": "d23ec2d4472c328e378d87c79e972d39b60b930d4f5c8ed548e4ad54d1713d99"
+      },
+      "representation": "refined_record",
+      "roles": [
+        "geometry_freedom",
+        "later_best_saved_4x4"
+      ],
+      "original_requirements": {
+        "profile": "span_material",
+        "coverage_floor": null,
+        "stowage_height_limit_cm": null
+      },
+      "original_objective": "endpoint XY enclosing rectangle at exact pi",
+      "search_provenance": {
+        "starts": 8,
+        "evaluations": 17469,
+        "recovery_evaluations": 4400,
+        "seed": 254163,
+        "record": "modes[mode=A]; prior pilot/replays; targeted recovery did not reproduce within 0.02 cm2"
+      },
+      "aliases": [],
+      "conventions_ref": "#/conventions",
+      "original_verification_scope": {
+        "base": "401 deployment, 19 geometry, 361 standard and 522 near-closure collision states; normalized feasibility 1e-6, geometry 1e-10",
+        "precision": "float64 plus independent 55/85 digits for flagged RFFQM states",
+        "stopping": null
+      }
+    },
+    {
+      "id": "rffqm_4x4_a_45",
+      "mesh": [
+        4,
+        4
+      ],
+      "design_family": "absolute_general_boundary",
+      "folding_mode": "A",
+      "source": {
+        "path": "outputs/rffqm_layout_transfer/verification.json.gz",
+        "selector": [
+          "verified_by_mode",
+          "4x4_A",
+          {
+            "label": "4x4_A_45_rank_1"
+          }
+        ],
+        "revision": "9cd3626942ba4f8e981a234bafdb4ffdd71acb5a",
+        "sha256": "6d4b9c8ce4cd443bd564ff317a2eb8a4e11d15aac003a11ec1d1d316412288cb"
+      },
+      "representation": "refined_record",
+      "roles": [
+        "coverage_4x4_45"
+      ],
+      "original_requirements": {
+        "profile": "coverage",
+        "coverage_floor": 0.45,
+        "stowage_height_limit_cm": null
+      },
+      "original_objective": "endpoint XY enclosing rectangle at exact pi",
+      "search_provenance": {
+        "evaluations_per_floor": 8000,
+        "actual_evaluations": 8000,
+        "compatibility_setup": 4,
+        "seed": 816433,
+        "record": "cells; attempts; runs; refinements; checks; eligible_verified_labels",
+        "reused_at_45": false
+      },
+      "aliases": [],
+      "conventions_ref": "#/conventions",
+      "original_verification_scope": {
+        "base": "401 deployment, 19 geometry, 361 standard and 522 near-closure collision states; normalized feasibility 1e-6, geometry 1e-10",
+        "precision": "float64 plus independent 55/85 digits for flagged RFFQM states",
+        "stopping": null
+      }
+    },
+    {
+      "id": "rffqm_4x4_a_50",
+      "mesh": [
+        4,
+        4
+      ],
+      "design_family": "absolute_general_boundary",
+      "folding_mode": "A",
+      "source": {
+        "path": "outputs/rffqm_layout_transfer/verification.json.gz",
+        "selector": [
+          "verified_by_mode",
+          "4x4_A",
+          {
+            "label": "4x4_A_50_rank_1"
+          }
+        ],
+        "revision": "9cd3626942ba4f8e981a234bafdb4ffdd71acb5a",
+        "sha256": "6d4b9c8ce4cd443bd564ff317a2eb8a4e11d15aac003a11ec1d1d316412288cb"
+      },
+      "representation": "refined_record",
+      "roles": [
+        "coverage_4x4_50"
+      ],
+      "original_requirements": {
+        "profile": "coverage",
+        "coverage_floor": 0.5,
+        "stowage_height_limit_cm": null
+      },
+      "original_objective": "endpoint XY enclosing rectangle at exact pi",
+      "search_provenance": {
+        "evaluations_per_floor": 8000,
+        "actual_evaluations": 8000,
+        "compatibility_setup": 3,
+        "seed": 816533,
+        "record": "cells; attempts; runs; refinements; checks; eligible_verified_labels",
+        "reused_at_45": false
+      },
+      "aliases": [],
+      "conventions_ref": "#/conventions",
+      "original_verification_scope": {
+        "base": "401 deployment, 19 geometry, 361 standard and 522 near-closure collision states; normalized feasibility 1e-6, geometry 1e-10",
+        "precision": "float64 plus independent 55/85 digits for flagged RFFQM states",
+        "stopping": null
+      }
+    },
+    {
+      "id": "rffqm_4x4_b2_45_50",
+      "mesh": [
+        4,
+        4
+      ],
+      "design_family": "absolute_general_boundary",
+      "folding_mode": "B2",
+      "source": {
+        "path": "outputs/rffqm_layout_transfer/verification.json.gz",
+        "selector": [
+          "verified_by_mode",
+          "4x4_B2",
+          {
+            "label": "4x4_B2_50_rank_1"
+          }
+        ],
+        "revision": "9cd3626942ba4f8e981a234bafdb4ffdd71acb5a",
+        "sha256": "6d4b9c8ce4cd443bd564ff317a2eb8a4e11d15aac003a11ec1d1d316412288cb"
+      },
+      "representation": "refined_record",
+      "roles": [
+        "coverage_4x4_45",
+        "coverage_4x4_50"
+      ],
+      "original_requirements": {
+        "profile": "coverage",
+        "coverage_floor": 0.5,
+        "stowage_height_limit_cm": null
+      },
+      "original_objective": "endpoint XY enclosing rectangle at exact pi",
+      "search_provenance": {
+        "evaluations_per_floor": 8000,
+        "actual_evaluations": 8000,
+        "compatibility_setup": 63,
+        "seed": 816534,
+        "record": "cells; attempts; runs; refinements; checks; eligible_verified_labels",
+        "reused_at_45": true
+      },
+      "aliases": [],
+      "conventions_ref": "#/conventions",
+      "original_verification_scope": {
+        "base": "401 deployment, 19 geometry, 361 standard and 522 near-closure collision states; normalized feasibility 1e-6, geometry 1e-10",
+        "precision": "float64 plus independent 55/85 digits for flagged RFFQM states",
+        "stopping": null
+      }
+    },
+    {
+      "id": "rffqm_4x6_a_endpoint",
+      "mesh": [
+        4,
+        6
+      ],
+      "design_family": "absolute_general_boundary",
+      "folding_mode": "A",
+      "source": {
+        "path": "outputs/rffqm_alternate_followup/verification.json.gz",
+        "selector": [
+          "verified",
+          "A",
+          {
+            "label": "A_50_confirm_1"
+          }
+        ],
+        "revision": "fbbc0da56a9a2edcee43780d4dce31bb13ba2346",
+        "sha256": "d10adb40eaa2eb6977ebbb2eea9ee05d0c4b557f4d24574f7e54e245659a41a8"
+      },
+      "representation": "refined_record",
+      "roles": [
+        "coverage_4x6_50",
+        "final_stop_audit_A_saved"
+      ],
+      "original_requirements": {
+        "profile": "coverage",
+        "coverage_floor": 0.5,
+        "stowage_height_limit_cm": null
+      },
+      "original_objective": "endpoint XY enclosing rectangle at exact pi",
+      "search_provenance": {
+        "discovery_ordinary_evaluations": 0,
+        "repair_evaluations": 0,
+        "confirmation_evaluations": 3600,
+        "record": "stages[].rounds; confirmation; provenance also includes prior layout-transfer effort"
+      },
+      "aliases": [
+        {
+          "source": {
+            "path": "outputs/rffqm_stowage_study/verification.json.gz",
+            "selector": [
+              "controls",
+              "A"
+            ],
+            "revision": "fa54baee437c216fec37cd896f30a0fa9362dcfc",
+            "sha256": "b5f9eea3d5e47bd4c0856a7a35a6b9edd7b6117236571aa43a35a108daa9cb7c"
+          },
+          "representation": "stowage_record",
+          "role": "A_saved"
+        },
+        {
+          "source": {
+            "path": "outputs/rffqm_stop_sensitivity/verification.json.gz",
+            "selector": [
+              "designs",
+              "A_saved"
+            ],
+            "revision": "bb3dcda4a7a220035fba6bedeaba8d8001bf7a9c",
+            "sha256": "99e8fe256fb492507bba967cecd59b46da05728fb23d32401f8d9ca2ca5e5dbb"
+          },
+          "representation": "sensitivity_record",
+          "role": "A_saved"
+        }
+      ],
+      "conventions_ref": "#/conventions",
+      "original_verification_scope": {
+        "base": "401 deployment, 19 geometry, 361 standard and 522 near-closure collision states; normalized feasibility 1e-6, geometry 1e-10",
+        "precision": "float64 plus independent 55/85 digits for flagged RFFQM states",
+        "stopping": "301 original input states plus recorded refined local/epsilon states",
+        "original_input_precision": "original archive precision_path selects independently rebuilt 55/85-digit flat frame for every original input-grid state; local-control replay records float64 and escalations separately"
+      }
+    },
+    {
+      "id": "rffqm_4x6_t2_endpoint",
+      "mesh": [
+        4,
+        6
+      ],
+      "design_family": "absolute_general_boundary",
+      "folding_mode": "T2",
+      "source": {
+        "path": "outputs/rffqm_alternate_followup/verification.json.gz",
+        "selector": [
+          "verified",
+          "T2",
+          {
+            "label": "T2_50_confirm_1"
+          }
+        ],
+        "revision": "fbbc0da56a9a2edcee43780d4dce31bb13ba2346",
+        "sha256": "d10adb40eaa2eb6977ebbb2eea9ee05d0c4b557f4d24574f7e54e245659a41a8"
+      },
+      "representation": "refined_record",
+      "roles": [
+        "coverage_4x6_50",
+        "final_stop_audit_T2_saved"
+      ],
+      "original_requirements": {
+        "profile": "coverage",
+        "coverage_floor": 0.5,
+        "stowage_height_limit_cm": null
+      },
+      "original_objective": "endpoint XY enclosing rectangle at exact pi",
+      "search_provenance": {
+        "discovery_ordinary_evaluations": 10800,
+        "repair_evaluations": 3600,
+        "confirmation_evaluations": 3600,
+        "record": "stages[].rounds; confirmation; provenance also includes prior layout-transfer effort"
+      },
+      "aliases": [
+        {
+          "source": {
+            "path": "outputs/rffqm_stowage_study/verification.json.gz",
+            "selector": [
+              "controls",
+              "T2"
+            ],
+            "revision": "fa54baee437c216fec37cd896f30a0fa9362dcfc",
+            "sha256": "b5f9eea3d5e47bd4c0856a7a35a6b9edd7b6117236571aa43a35a108daa9cb7c"
+          },
+          "representation": "stowage_record",
+          "role": "T2_saved"
+        },
+        {
+          "source": {
+            "path": "outputs/rffqm_stop_sensitivity/verification.json.gz",
+            "selector": [
+              "designs",
+              "T2_saved"
+            ],
+            "revision": "bb3dcda4a7a220035fba6bedeaba8d8001bf7a9c",
+            "sha256": "99e8fe256fb492507bba967cecd59b46da05728fb23d32401f8d9ca2ca5e5dbb"
+          },
+          "representation": "sensitivity_record",
+          "role": "T2_saved"
+        }
+      ],
+      "conventions_ref": "#/conventions",
+      "original_verification_scope": {
+        "base": "401 deployment, 19 geometry, 361 standard and 522 near-closure collision states; normalized feasibility 1e-6, geometry 1e-10",
+        "precision": "float64 plus independent 55/85 digits for flagged RFFQM states",
+        "stopping": "301 original input states plus recorded refined local/epsilon states",
+        "original_input_precision": "original archive precision_path selects independently rebuilt 55/85-digit flat frame for every original input-grid state; local-control replay records float64 and escalations separately"
+      }
+    },
+    {
+      "id": "rffqm_4x6_a_box_redesign",
+      "mesh": [
+        4,
+        6
+      ],
+      "design_family": "absolute_general_boundary",
+      "folding_mode": "A",
+      "source": {
+        "path": "outputs/rffqm_stowage_study/verification.json.gz",
+        "selector": [
+          "verified",
+          "A",
+          {
+            "label": "A_50_box3_candidate1"
+          }
+        ],
+        "revision": "fa54baee437c216fec37cd896f30a0fa9362dcfc",
+        "sha256": "b5f9eea3d5e47bd4c0856a7a35a6b9edd7b6117236571aa43a35a108daa9cb7c"
+      },
+      "representation": "stowage_record",
+      "roles": [
+        "final_stop_audit_A_redesigned"
+      ],
+      "original_requirements": {
+        "profile": "coverage",
+        "coverage_floor": 0.5,
+        "stowage_height_limit_cm": 4,
+        "solve_guard_height_limit_cm": 3.99998
+      },
+      "original_objective": "fixed XY box over 177-180 degrees; height <=4 cm",
+      "search_provenance": {
+        "matched_box_evaluations": 7200,
+        "fallback_evaluations": 0,
+        "record": "rounds; fallback_rounds; seed_witnesses; verification; historical endpoint search is additional effort"
+      },
+      "aliases": [
+        {
+          "source": {
+            "path": "outputs/rffqm_stop_sensitivity/verification.json.gz",
+            "selector": [
+              "designs",
+              "A_redesigned"
+            ],
+            "revision": "bb3dcda4a7a220035fba6bedeaba8d8001bf7a9c",
+            "sha256": "99e8fe256fb492507bba967cecd59b46da05728fb23d32401f8d9ca2ca5e5dbb"
+          },
+          "representation": "sensitivity_record",
+          "role": "A_redesigned"
+        }
+      ],
+      "conventions_ref": "#/conventions",
+      "original_verification_scope": {
+        "base": "401 deployment, 19 geometry, 361 standard and 522 near-closure collision states; normalized feasibility 1e-6, geometry 1e-10",
+        "precision": "float64 plus independent 55/85 digits for flagged RFFQM states",
+        "stopping": "301 original input states plus recorded refined local/epsilon states",
+        "original_input_precision": "original archive precision_path selects independently rebuilt 55/85-digit flat frame for every original input-grid state; local-control replay records float64 and escalations separately"
+      }
+    },
+    {
+      "id": "rffqm_4x6_t2_height_fallback",
+      "mesh": [
+        4,
+        6
+      ],
+      "design_family": "absolute_general_boundary",
+      "folding_mode": "T2",
+      "source": {
+        "path": "outputs/rffqm_stowage_study/verification.json.gz",
+        "selector": [
+          "fallback_verified",
+          "T2",
+          {
+            "label": "T2_50_height2_candidate2"
+          }
+        ],
+        "revision": "fa54baee437c216fec37cd896f30a0fa9362dcfc",
+        "sha256": "b5f9eea3d5e47bd4c0856a7a35a6b9edd7b6117236571aa43a35a108daa9cb7c"
+      },
+      "representation": "stowage_record",
+      "roles": [
+        "final_stop_audit_T2_fallback"
+      ],
+      "original_requirements": {
+        "profile": "coverage",
+        "coverage_floor": 0.5,
+        "stowage_height_limit_cm": null
+      },
+      "original_objective": "minimum fixed-box height over 177-180 degrees; no height feasibility claim",
+      "search_provenance": {
+        "matched_box_evaluations": 7200,
+        "fallback_evaluations": 4800,
+        "record": "rounds; fallback_rounds; seed_witnesses; verification; historical endpoint search is additional effort"
+      },
+      "aliases": [
+        {
+          "source": {
+            "path": "outputs/rffqm_stop_sensitivity/verification.json.gz",
+            "selector": [
+              "designs",
+              "T2_fallback"
+            ],
+            "revision": "bb3dcda4a7a220035fba6bedeaba8d8001bf7a9c",
+            "sha256": "99e8fe256fb492507bba967cecd59b46da05728fb23d32401f8d9ca2ca5e5dbb"
+          },
+          "representation": "sensitivity_record",
+          "role": "T2_fallback"
+        }
+      ],
+      "conventions_ref": "#/conventions",
+      "original_verification_scope": {
+        "base": "401 deployment, 19 geometry, 361 standard and 522 near-closure collision states; normalized feasibility 1e-6, geometry 1e-10",
+        "precision": "float64 plus independent 55/85 digits for flagged RFFQM states",
+        "stopping": "301 original input states plus recorded refined local/epsilon states",
+        "original_input_precision": "original archive precision_path selects independently rebuilt 55/85-digit flat frame for every original input-grid state; local-control replay records float64 and escalations separately"
+      }
+    }
+  ]
+}
+
